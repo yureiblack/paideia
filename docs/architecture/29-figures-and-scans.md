@@ -112,6 +112,13 @@ a paragraph about a figure and is no caption.
   size; a caption continued on a line of its own joins it only in that size.
 - **The figure** takes in its labels: short blocks within it, beside it, or
   just above it, such as a row of plot titles.
+  - *Amended 2026-12-05.* "Beside it" was taken as overlapping it side to
+    side, so a label wholly to one side was left out: the numbers of the
+    colour scale at the right of the data chapter's Figure 2.4 (10, 15, 20,
+    25, 30) stood in the page's text under the figure, and its picture cut
+    them off. A short block (at most 24 characters) within 6 points of the
+    figure's side, in its band, is now its own. Of the 7 figures in the
+    owner's documents, only Figure 2.4 changed.
 
 On the data mining chapter all 29 figures and drawn tables were found, each
 with its caption; on the two linear algebra chapters, all 20, and one

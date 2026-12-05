@@ -59,6 +59,21 @@ its picture is there as soon as the text is read.
     set out of order ("Table 2.11. | L∞ distance matrix") is found by the
     figure's name. A paragraph with no word or number, such as a stray
     fence, is the figure's only between two that are.
+  - *Amended 2026-12-04.* The model may leave a table's caption out and
+    still write out its rows. Then the figure's text is the run of
+    paragraphs that each say only what the figure's own text says and
+    that, together, say at least half of what is written inside the figure
+    (its caption aside), if it has at least eight words and numbers inside.
+    Before this, such a figure went at the end of the page, and its rows
+    stayed in the page as text: Table 2.2 of the data chapter's second part
+    showed as rows split by "|" at the top of page 5, and as its picture at
+    the bottom.
+  - *Amended 2026-12-05.* A figure read that the finder no longer finds
+    stays where it was read, unless the finder now finds the same figure
+    with another area (most of the smaller lying in both), as after record
+    29's amendment of the same day. Then the figure as found now keeps the
+    old reading until it is read itself, and once it is, its newer
+    accepted reading is the one in use. Before, such a figure showed twice.
   - A figure with no text at all is placed where its height puts it.
 - **Its picture has an address of its own**, by the document, the figure's
   page and place, and the file's version:

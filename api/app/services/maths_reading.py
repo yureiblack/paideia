@@ -223,8 +223,14 @@ def transcribe_page(
                     page_number=page_number,
                     status=reading.status,
                     content=reading.page.text if reading.page else None,
+                    # Each paragraph as [start, end, heading, marks]: where
+                    # the model set it bold or italic (record 33). Rows kept
+                    # before that have no marks.
                     blocks=(
-                        [[b.start, b.end, b.is_heading] for b in reading.page.blocks]
+                        [
+                            [b.start, b.end, b.is_heading, [list(m) for m in b.marks]]
+                            for b in reading.page.blocks
+                        ]
                         if reading.page
                         else None
                     ),
@@ -287,6 +293,13 @@ def apply(
         }
 
 
+def _block(stored: list) -> parsing.ParsedBlock:
+    """A paragraph of a stored transcription, with its marks if it has any."""
+    start, end, heading, *rest = stored
+    marks = tuple((s, e, kind) for s, e, kind in rest[0]) if rest else ()
+    return parsing.ParsedBlock(start, end, bool(heading), marks=marks)
+
+
 def with_transcriptions(
     session: Session, document: Document, parsed: parsing.ParsedDocument
 ) -> parsing.ParsedDocument:
@@ -304,8 +317,7 @@ def with_transcriptions(
             number=page.number,
             text=accepted[page.number].content or "",
             blocks=tuple(
-                parsing.ParsedBlock(start, end, bool(heading))
-                for start, end, heading in accepted[page.number].blocks or []
+                _block(stored) for stored in accepted[page.number].blocks or []
             ),
         )
         if page.number in accepted

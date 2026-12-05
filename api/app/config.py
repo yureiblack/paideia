@@ -60,12 +60,32 @@ class Settings(BaseSettings):
     # only ever permits a page running on this same machine.
     cors_origins: str = "http://localhost:3000"
 
+    @field_validator("cors_origins")
+    @classmethod
+    def no_wildcard_origin(cls, value: str) -> str:
+        """Refuse "*": the page signs in with a cookie (decision record 32),
+        and a wildcard would let any site make requests that carry it."""
+        if any(origin.strip() == "*" for origin in value.split(",")):
+            raise ValueError(
+                "CORS_ORIGINS may not be *: name the page's address, such as "
+                "https://paideia.example.com"
+            )
+        return value
+
     @property
     def cors_origin_list(self) -> list[str]:
         """cors_origins as a clean list, ignoring blanks and stray spaces."""
         return [
             origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
         ]
+
+    # Signing in (decision record 32). A session lasts session_days from the
+    # moment of signing in. session_cookie_secure sends the session's cookie
+    # only over HTTPS. Unset, it follows the request: secure when the request
+    # came over HTTPS. Behind a proxy that ends HTTPS and forwards plain HTTP,
+    # the API cannot tell, so a deployment sets it to true.
+    session_days: int = Field(default=30, gt=0)
+    session_cookie_secure: bool | None = None
 
     # Where uploaded PDFs are stored, under uploads/<environment id>/. Outside
     # the database on purpose: Postgres holds the extracted text, the disk holds

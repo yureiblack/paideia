@@ -9,8 +9,20 @@ Every response carries an `X-Request-ID` header, and every error answers
 request in the API's log. A caller may send its own `X-Request-ID`; it is
 kept if it is at most 64 letters, digits, dots, dashes and underscores.
 
+Every `/api` endpoint except the three under `/api/auth` needs a signed-in
+browser (decision record 32) and answers 401, `"Sign in to continue."`,
+without one. Signing in sets the `paideia_session` cookie (HttpOnly,
+SameSite=Lax, Secure over HTTPS), which the page sends with every request.
+A request that changes something from a page that is neither the API itself
+nor named in `CORS_ORIGINS` is refused with 403. The health checks stay
+open. Accounts are made from the terminal (setup.md, step 7), never over
+HTTP.
+
 | Method | Path | Purpose |
 |---|---|---|
+| GET | `/api/auth/session` | Who this browser is signed in as: `email`, null when nobody, and `has_accounts`, whether any account exists yet. Never 401. |
+| POST | `/api/auth/sign-in` | Body: `email` (matched in any case) and `password`. Sets the session's cookie and returns the session. 401 for a wrong email or password, the same for both; after five wrong passwords in a row, 429 with `Retry-After` for five minutes, the right password included. |
+| POST | `/api/auth/sign-out` | Ends this browser's session, so its cookie stops working even if copied, and clears the cookie. Returns 204, signed in or not. |
 | GET | `/health` | Is the API process alive. Touches nothing else. |
 | GET | `/health/db` | Can the API reach Postgres, and is pgvector available. Returns 503 if not. |
 | GET | `/health/worker` | Is a background worker running. Returns 503 with what to do if not. |
@@ -23,7 +35,7 @@ kept if it is at most 64 letters, digits, dots, dashes and underscores.
 | POST | `/api/environments/{id}/documents?filename=...` | Upload a PDF as the raw request body. Returns 201; reading happens in the background: its text, then its maths and figures by the vision model, then what is made from it. |
 | GET | `/api/environments/{id}/documents` | The environment's documents, newest first, with their status. |
 | GET | `/api/documents/{id}` | One document: status is `uploaded`, `processing`, `ready` or `failed`. |
-| GET | `/api/documents/{id}/pages` | The extracted text, page by page, numbered from 1. Paragraphs are separated by a blank line. Each page's `figures` give each figure's `key`, its `caption`, and where all its text is in the page (`start`, `end`), which the reader shows as its picture. |
+| GET | `/api/documents/{id}/pages` | The extracted text, page by page, numbered from 1. Paragraphs are separated by a blank line. Each page's `figures` give each figure's `key`, its `caption`, and where all its text is in the page (`start`, `end`), which the reader shows as its picture. Its `styles` say how the reader sets it, each `[start, end, kind]` in `content`, `kind` being `heading`, `bold` or `italic`; empty for a page read before record 33. |
 | GET | `/api/documents/{id}/figures/{key}/image?version={sha256}` | A figure's picture, with its caption, as a PNG, for that version of the file. 404 for another version or a figure the page does not hold. |
 | GET | `/api/documents/{id}/chunks` | The passages the document was cut into, in reading order, each with its heading and exact position in the pages. |
 | POST | `/api/documents/{id}/reprocess` | Read a document again, for example after a failure, with any of its maths and figures not read yet. Returns 202. |

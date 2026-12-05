@@ -23,6 +23,8 @@ import type {
   RoadmapState,
   StudyPlan,
   SearchResponse,
+  SessionState,
+  SignInInput,
   SourcePreview,
 } from "@/lib/types";
 
@@ -64,15 +66,26 @@ async function errorMessage(response: Response): Promise<string> {
   return `Request failed with status ${response.status}`;
 }
 
+// Said on the window when the API refuses a request for want of a session
+// (decision record 32): it expired, or this browser was signed out
+// elsewhere. The session gate hears it and goes to the sign-in page.
+export const SIGNED_OUT_EVENT = "paideia-signed-out";
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, init);
+    // credentials: the session's cookie goes with every request, to an API
+    // on another port or host of the same site.
+    response = await fetch(`${API_BASE_URL}${path}`, { ...init, credentials: "include" });
   } catch {
     // fetch only throws when no response arrived: the API is down or
     // unreachable. The browser's own wording, "Failed to fetch", says nothing
     // useful to a reader, so replace it.
     throw new ApiError(0, "Could not reach the API. Is the backend running?");
+  }
+  // A wrong password at sign-in is a 401 too, but not a session ending.
+  if (response.status === 401 && !path.startsWith("/api/auth/")) {
+    window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
   }
   if (!response.ok) {
     throw new ApiError(
@@ -119,6 +132,15 @@ export const pageFigureUrl = (documentId: string, key: string, version: string) 
   `${API_BASE_URL}${documentPath(documentId)}/figures/${encodeURIComponent(key)}/image?version=${encodeURIComponent(version)}`;
 
 export const api = {
+  // Signing in and out (decision record 32). The session's cookie is set
+  // and cleared by the API; the page never sees it.
+  getSession: () => request<SessionState>("/api/auth/session"),
+
+  signIn: (input: SignInInput) =>
+    request<SessionState>("/api/auth/sign-in", withJson("POST", input)),
+
+  signOut: () => request<void>("/api/auth/sign-out", { method: "POST" }),
+
   listEnvironments: () => request<Environment[]>("/api/environments"),
 
   getEnvironment: (id: string) => request<Environment>(environmentPath(id)),

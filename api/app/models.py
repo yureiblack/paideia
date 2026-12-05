@@ -183,6 +183,11 @@ class DocumentPage(Base):
     # shows as its picture. Pages read before record 31 list only figures
     # read, as {"id": reading id, "start", "end"}.
     figures: Mapped[list | None] = mapped_column(JSONB)
+    # How the reader sets the page (record 33): [start, end, kind] in
+    # content, kind "heading", "bold" or "italic". The content stays plain,
+    # so search and everything written from it are as they were. Null for a
+    # page read before record 33, until its document is read again.
+    styles: Mapped[list | None] = mapped_column(JSONB)
 
 
 class PageTranscription(Base):
@@ -865,3 +870,61 @@ class Job(Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Account(Base):
+    """Someone who may sign in (decision record 32). Every account sees the
+    same environments: Paideia keeps one learner per installation, and the
+    account decides who gets in, not whose material it is.
+
+    email is kept trimmed and in lower case, so it is matched without regard
+    to case. password_hash is scrypt's (app/passwords.py), never the
+    password. failed_attempts counts wrong passwords since the last right
+    one; from the fifth, signing in is refused until locked_until.
+    """
+
+    __tablename__ = "accounts"
+    __table_args__ = (
+        CheckConstraint("email = lower(btrim(email))", name="email_normalized"),
+        CheckConstraint("failed_attempts >= 0", name="failed_attempts"),
+    )
+    __mapper_args__: Mapping[str, Any] = {"eager_defaults": True}
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    email: Mapped[str] = mapped_column(Text, unique=True)
+    password_hash: Mapped[str] = mapped_column(Text)
+    failed_attempts: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.statement_timestamp(),
+    )
+
+
+class AccountSession(Base):
+    """One signed-in browser (decision record 32). The browser holds the
+    token in a cookie; this row holds only its SHA-256, so the database alone
+    signs nobody in. Signing out deletes the row, so the cookie stops working
+    even if it was copied. A session ends at expires_at, and with its account.
+    """
+
+    __tablename__ = "account_sessions"
+    __mapper_args__: Mapping[str, Any] = {"eager_defaults": True}
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    account_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("accounts.id", ondelete="CASCADE"), index=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

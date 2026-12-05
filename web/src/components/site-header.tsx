@@ -1,7 +1,8 @@
 "use client";
 
 // The masthead across the top of every page: the wordmark, today's date,
-// the guide, the health of the system and the theme.
+// the guide, the health of the system, the theme and, once signed in,
+// Sign out (decision record 32).
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,6 +10,7 @@ import { useSyncExternalStore } from "react";
 
 import { ApiStatus } from "@/components/api-status";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useSession, useSignOut } from "@/hooks/use-session";
 
 // Today's date in the reader's own time zone, so it is written in the
 // browser; the server renders nothing there.
@@ -27,6 +29,26 @@ function Dateline() {
   return <p className="label hidden flex-1 text-center text-ink-3 tab:block">{today}</p>;
 }
 
+// Signing out ends this browser's session on the server, then opens the
+// sign-in page afresh. Who is signed in shows on hover.
+function SignOut() {
+  const session = useSession();
+  const signOut = useSignOut();
+  const email = session.data?.email;
+  if (!email) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => signOut.mutate()}
+      disabled={signOut.isPending}
+      title={`Signed in as ${email}`}
+      className="label flex min-h-11 items-center text-ink-3 hover:text-ink disabled:opacity-40"
+    >
+      {signOut.isPending ? "Signing out…" : "Sign out"}
+    </button>
+  );
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
   return (
@@ -36,7 +58,7 @@ export function SiteHeader() {
           Paideia
         </Link>
         <Dateline />
-        <div className="ml-auto flex items-center gap-5 tab:ml-0 tab:gap-6">
+        <div className="ml-auto flex items-center gap-4 tab:ml-0 tab:gap-6">
           <Link
             href="/guide"
             aria-current={pathname === "/guide" ? "page" : undefined}
@@ -48,6 +70,7 @@ export function SiteHeader() {
           </Link>
           <ApiStatus />
           <ThemeToggle />
+          <SignOut />
         </div>
       </div>
     </header>

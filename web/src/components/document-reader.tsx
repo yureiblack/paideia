@@ -34,7 +34,7 @@ import {
   useDocumentActions,
   useDocumentJobs,
 } from "@/components/materials";
-import { MathsText } from "@/components/maths-text";
+import { StyledText, type Run } from "@/components/styled-text";
 import { Loading, LoadError } from "@/components/query-states";
 import { button } from "@/components/ui";
 import { useDocuments, usePages, useRequestSummary, useSummary } from "@/hooks/use-documents";
@@ -548,7 +548,7 @@ function PageText({
               key={piece.at}
               className="text-[18px] leading-[1.7] break-words whitespace-pre-wrap"
             >
-              <MathsText text={piece.text} />
+              <StyledText text={piece.text} runs={runsIn(page, piece)} />
             </div>
           ) : (
             <FigureInPage
@@ -581,8 +581,10 @@ function piecesOf(page: DocumentPage): Piece[] {
   // The paragraph breaks around a figure's text give way to the gap around
   // the figure.
   const text = (from: number, to: number) => {
-    const body = content.slice(from, to).replace(/^\n+|\n+$/g, "");
-    if (body.trim()) pieces.push({ kind: "text", text: body, at: from });
+    const slice = content.slice(from, to);
+    const body = slice.replace(/^\n+|\n+$/g, "");
+    const lead = slice.length - slice.replace(/^\n+/, "").length;
+    if (body.trim()) pieces.push({ kind: "text", text: body, at: from + lead });
   };
   let at = 0;
   for (const figure of figures) {
@@ -606,6 +608,17 @@ function unitIndex(text: string, points: number): number {
     units += (text.codePointAt(units) ?? 0) > 0xffff ? 2 : 1;
   }
   return units;
+}
+
+// The page's styles that fall within a piece of its text, counted from the
+// piece's start in its own units (decision record 33).
+function runsIn(page: DocumentPage, piece: { text: string; at: number }): Run[] {
+  const end = piece.at + piece.text.length;
+  return (page.styles ?? []).flatMap(([from, to, kind]) => {
+    const start = Math.max(unitIndex(page.content, from), piece.at);
+    const stop = Math.min(unitIndex(page.content, to), end);
+    return start < stop ? [{ start: start - piece.at, end: stop - piece.at, kind }] : [];
+  });
 }
 
 // A page as the list of pages sums it up: each figure by its caption, not

@@ -78,6 +78,7 @@ function open(documents: Document[], jobs: Job[] = [], updates: MaterialUpdate[]
     { method: "GET", path: "/api/environments/e1/jobs", answer: { body: jobs } },
     { method: "GET", path: "/api/environments/e1/updates", answer: { body: updates } },
     { method: "GET", path: "/api/documents/d1/summary", answer: { status: 404, body: {} } },
+    { method: "POST", path: "/api/documents/d1/reprocess", answer: { status: 202, body: ready } },
   ]);
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -112,6 +113,19 @@ describe("Materials", () => {
     expect(within(row).getByRole("button", { name: "Delete" })).toBeInTheDocument();
     // Nothing being read: no note on the first upload.
     expect(screen.queryByRole("complementary")).toBeNull();
+  });
+
+  it("reads a document again when asked, as after a failure", async () => {
+    const sent = open([ready]);
+
+    const row = await screen.findByRole("listitem");
+    await userEvent.click(within(row).getByRole("button", { name: "More for Memory.pdf" }));
+    expect(within(row).queryByRole("button", { name: "Try again" })).toBeNull();
+    await userEvent.click(within(row).getByRole("button", { name: "Read again" }));
+
+    await vi.waitFor(() =>
+      expect(sent.some((s) => s.method === "POST" && s.path === "/api/documents/d1/reprocess")).toBe(true),
+    );
   });
 
   it("shows the step a document being read is at, and what happens now", async () => {

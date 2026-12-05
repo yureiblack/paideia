@@ -1,7 +1,8 @@
 """Gives the end-to-end tests a world of their own before the API starts:
-their database dropped, created and migrated, their data folder and Redis
-database emptied, and the three PDFs the journey uploads written to the folder
-given. Emptying Redis forgets a worker that an earlier run left behind
+their database dropped, created and migrated and given the account the
+journey signs in with (E2E_ACCOUNT_EMAIL and E2E_ACCOUNT_PASSWORD, from
+web/e2e/account.ts), their data folder and Redis database emptied, and the
+PDFs the journey uploads written to the folder given. Emptying Redis forgets a worker that an earlier run left behind
 without saying goodbye, which the API would otherwise still count.
 
     python -m tests.e2e.prepare <folder for the PDFs>
@@ -11,6 +12,7 @@ not the real data folder and REDIS_URL is not development's Redis database,
 so it can never empty any of those.
 """
 
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -21,6 +23,8 @@ from alembic import command
 from sqlalchemy import make_url
 
 from app.config import REPO_ROOT, Settings, settings
+from app.db import SessionLocal
+from app.services import accounts
 from tests import pdfs
 from tests.conftest import _recreate_database, alembic_config
 from tests.e2e.model import (
@@ -124,8 +128,15 @@ def main(pdf_folder: Path) -> None:
     if settings.redis_url == Settings.model_fields["redis_url"].default:
         sys.exit("Refusing to empty development's Redis database: set REDIS_URL.")
 
+    email = os.environ.get("E2E_ACCOUNT_EMAIL")
+    password = os.environ.get("E2E_ACCOUNT_PASSWORD")
+    if not email or not password:
+        sys.exit("Set E2E_ACCOUNT_EMAIL and E2E_ACCOUNT_PASSWORD for the journey.")
+
     _recreate_database(url)
     command.upgrade(alembic_config(url), "head")
+    with SessionLocal() as session:
+        accounts.create_account(session, email, password)
     shutil.rmtree(settings.data_dir, ignore_errors=True)
     settings.data_dir.mkdir(parents=True)
     redis.Redis.from_url(settings.redis_url).flushdb()
@@ -133,7 +144,10 @@ def main(pdf_folder: Path) -> None:
     pdf_folder.mkdir(parents=True, exist_ok=True)
     for name, data in FILES.items():
         (pdf_folder / name).write_bytes(data)
-    print(f"Prepared {url.database}, {settings.data_dir} and {len(FILES)} PDFs.")
+    print(
+        f"Prepared {url.database} with the account {email}, {settings.data_dir} "
+        f"and {len(FILES)} PDFs."
+    )
 
 
 if __name__ == "__main__":

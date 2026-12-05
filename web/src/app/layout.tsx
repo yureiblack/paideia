@@ -4,6 +4,7 @@ import { Instrument_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/goo
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
+import { SessionGate } from "@/components/session-gate";
 import { SiteHeader } from "@/components/site-header";
 import { THEME_SCRIPT } from "@/lib/theme";
 
@@ -21,6 +22,9 @@ const display = Instrument_Serif({
 const text = Instrument_Sans({
   variable: "--font-instrument-sans",
   subsets: ["latin"],
+  // Its own italic, for what a document sets in italics (decision record
+  // 33), rather than one slanted by the browser.
+  style: ["normal", "italic"],
 });
 
 const mono = JetBrains_Mono({
@@ -50,7 +54,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <Providers>
           <SiteHeader />
-          <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col">{children}</main>
+          <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col">
+            <SessionGate>{children}</SessionGate>
+          </main>
         </Providers>
       </body>
     </html>

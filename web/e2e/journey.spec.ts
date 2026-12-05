@@ -10,6 +10,8 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { ACCOUNT } from "./account";
+
 const PDFS = path.join(__dirname, ".state", "pdfs");
 const WEEK_1 = "Week 1 processes.pdf";
 const WEEK_2 = "Week 2 memory.pdf";
@@ -55,6 +57,14 @@ async function fitsPhone(page: Page) {
   if (size) await page.setViewportSize(size);
 }
 
+// Signs in on the sign-in page (decision record 32). "Password" alone
+// would also find the button that shows it.
+async function signIn(page: Page) {
+  await page.getByRole("textbox", { name: "Email" }).fill(ACCOUNT.email);
+  await page.getByLabel("Password", { exact: true }).fill(ACCOUNT.password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
+
 function update(page: Page, filename: string) {
   return page
     .getByRole("region", { name: "Updates" })
@@ -83,8 +93,19 @@ test("a learner's journey through one subject", async ({ page }) => {
     problems.push(`${response.status()} ${response.request().method()} ${pathname}`);
   });
 
-  await test.step("1. Create an environment", async () => {
+  await test.step("0. Sign in", async () => {
+    // The library is closed until the browser signs in.
     await page.goto("/");
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Your library is where you left it." }),
+    ).toBeVisible();
+    await signIn(page);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("banner").getByRole("button", { name: "Sign out" })).toBeVisible();
+  });
+
+  await test.step("1. Create an environment", async () => {
     // A first visit is welcomed, with one action.
     await expect(page.getByRole("heading", { level: 1, name: "A library that reads with you." })).toBeVisible();
     await page.getByRole("button", { name: "Create your first environment" }).click();
@@ -428,6 +449,21 @@ test("a learner's journey through one subject", async ({ page }) => {
     expect(item?.x).toBeGreaterThanOrEqual(0);
     expect((item?.x ?? 0) + (item?.width ?? 0)).toBeLessThanOrEqual(320);
     await page.setViewportSize({ width: 1280, height: 720 });
+  });
+
+  await test.step("18. Sign out, and back in to where you were", async () => {
+    const overview = new URL(page.url()).pathname.split("/").slice(0, 3).join("/");
+    await page.goto(`${overview}/practice`);
+    await page.getByRole("banner").getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/sign-in$/);
+
+    // Closed again: an environment's page sends the browser to sign in,
+    // and signing in brings it back there.
+    await page.goto(`${overview}/practice`);
+    await expect(page).toHaveURL(/\/sign-in\?next=/);
+    await signIn(page);
+    await expect(page).toHaveURL(new RegExp(`${overview}/practice$`));
+    await expect(page.getByRole("heading", { level: 1, name: "Operating Systems" })).toBeVisible();
   });
 
   expect(problems).toEqual([]);

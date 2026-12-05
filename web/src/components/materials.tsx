@@ -529,7 +529,11 @@ export function DocumentMenu({
               <span aria-hidden>→</span>
             </button>
           )}
-          {document.status === "failed" && (
+          {/* Reading a document again: after a failure, or to have a read
+              one set by what the reader now knows, as its headings and
+              italics (decision record 33). What it shares with the last
+              reading is kept, so nothing is written twice. */}
+          {(document.status === "failed" || document.status === "ready") && (
             <button
               type="button"
               onClick={() => {
@@ -539,7 +543,7 @@ export function DocumentMenu({
               disabled={reprocess.isPending}
               className={menuItem}
             >
-              <span className="flex-1">Try again</span>
+              <span className="flex-1">{document.status === "failed" ? "Try again" : "Read again"}</span>
               <span aria-hidden>→</span>
             </button>
           )}

@@ -16,14 +16,17 @@ read already is not read again.
 """
 
 import tempfile
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app import parsing
-from app.models import Document, FigureReading, Job
+from app import parsing, storage
+from app.models import Document, DocumentPage, FigureReading, Job
+from app.parsing import PyMuPDFParser
+from app.services import figures as figure_service
 from app.services import summaries
 from tests import pdfs
 from tests.test_documents_api import new_environment, uploaded
@@ -310,3 +313,72 @@ def test_each_figure_is_read_from_its_own_picture(client, llm, caption):
 
     texts = [p["content"] for p in pages(client, document)]
     assert any(caption + " " in text for text in texts)
+
+
+# --- a figure the finder comes to find with another area -------------------------
+
+
+def _as_found_before(session, document: dict) -> tuple[str, str]:
+    """Make the stored reading of Figure 1 one of a narrower area, as the
+    finder found it before it took in the labels beside a figure (record
+    31): its key and rect as they were. Returns that old key and the key
+    the finder gives the figure now."""
+    row = session.scalars(
+        select(FigureReading).where(FigureReading.caption == CAPTION)
+    ).one()
+    now = row.figure_key
+    x0, y0, x1, y1 = row.rect
+    narrower = parsing.Figure(row.page_number, (x0, y0, x1 - 6, y1))
+    row.rect = list(narrower.rect)
+    row.figure_key = narrower.key
+    # Read a day before: every row of a test shares one moment otherwise.
+    row.created_at -= timedelta(days=1)
+    session.commit()
+    return narrower.key, now
+
+
+def test_a_figure_found_with_another_area_keeps_its_reading(client, llm, session):
+    document = upload(client, llm, CAPTIONS)
+    old, now = _as_found_before(session, document)
+    stored = session.get(Document, document["id"])
+    path = storage.document_path(stored.environment_id, stored.id)
+
+    parsed = figure_service.with_figures(session, stored, PyMuPDFParser().parse(path))
+
+    # One figure, as found now, holding the reading made under its old area:
+    # not two pictures of it.
+    [placed] = parsed.pages[0].figures
+    assert placed.figure.key == now and old != now
+    assert placed.reading is not None
+    assert parsed.pages[0].text.count(PASSAGE) == 1
+
+
+def test_a_figure_read_again_under_its_new_area_replaces_the_old_reading(
+    client, llm, session
+):
+    document = upload(client, llm, CAPTIONS)
+    old, now = _as_found_before(session, document)
+
+    client.post(f"/api/documents/{document['id']}/reprocess")
+
+    # Read under its new area, once; the old reading is no longer in use.
+    assert len(llm.images) == 5
+    [figure] = pages(client, document)[0]["figures"]
+    assert figure["key"] == now
+    newest = session.scalars(
+        select(FigureReading).where(FigureReading.figure_key == now)
+    ).one()
+    stored = session.scalars(
+        select(DocumentPage).where(
+            DocumentPage.document_id == document["id"], DocumentPage.page_number == 1
+        )
+    ).one()
+    assert [f["reading"] for f in stored.figures] == [str(newest.id)]
+    in_use = figure_service._latest(session, session.get(Document, document["id"]))
+    assert old not in in_use and now in in_use
+    assert pages(client, document)[0]["content"].count(PASSAGE) == 1
+
+    # Reading it again once more asks the model nothing: no reading is left
+    # waiting to be put in place.
+    client.post(f"/api/documents/{document['id']}/reprocess")
+    assert len(llm.images) == 5

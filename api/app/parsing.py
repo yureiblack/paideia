@@ -38,6 +38,7 @@ transcription must contain and what it may leave out.
 import math
 import re
 import threading
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -68,6 +69,11 @@ _TEXT_FLAGS = (
     & ~pymupdf.TEXT_PRESERVE_IMAGES
 )
 _BOLD = 16  # the bold bit in a span's flags
+_ITALIC = 2  # the italic bit
+
+# Where a paragraph is bold or italic, as its fonts set it (decision record
+# 33): (start, end, "bold" or "italic"), counted from the paragraph's start.
+Mark = tuple[int, int, str]
 
 PARAGRAPH_BREAK = "\n\n"
 
@@ -106,6 +112,10 @@ class ParsedBlock:
     box: tuple[float, float, float, float] | None = field(default=None, compare=False)
     # The figure reading this block is, when it is one (record 29).
     figure: str | None = None
+    # Where it is bold or italic, from its start (record 33). A heading's
+    # are left out: the whole of it is shown as a heading. Not part of what
+    # makes two blocks equal.
+    marks: tuple[Mark, ...] = field(default=(), compare=False)
 
 
 @dataclass(frozen=True)
@@ -156,6 +166,9 @@ class _RawBlock:
     in_margin: bool  # sits in the top or bottom margin band
     chars_by_size: tuple[tuple[float, int], ...]
     bbox: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
+    # Every span in reading order, its text and its font's flags, to find
+    # where the paragraph is bold or italic (record 33).
+    spans: tuple[tuple[str, int], ...] = ()
 
 
 class PyMuPDFParser:
@@ -231,6 +244,7 @@ def _raw_blocks(
                 ),
                 chars_by_size=tuple(sizes.items()),
                 bbox=tuple(block["bbox"]),
+                spans=tuple((span["text"], span["flags"]) for span in spans),
             )
         )
     return blocks
@@ -262,12 +276,14 @@ def _build_pages(
                 continue
             if text:
                 text += PARAGRAPH_BREAK
+            heading = _is_heading(raw, paragraph, body_size)
             blocks.append(
                 ParsedBlock(
                     start=len(text),
                     end=len(text) + len(paragraph),
-                    is_heading=_is_heading(raw, paragraph, body_size),
+                    is_heading=heading,
                     box=raw.bbox,
+                    marks=() if heading else _marks(raw, paragraph),
                 )
             )
             text += paragraph
@@ -277,6 +293,83 @@ def _build_pages(
             )
         )
     return pages
+
+
+def _marks(raw: _RawBlock, paragraph: str) -> tuple[Mark, ...]:
+    """Where a paragraph is bold or italic, as its fonts set it: each span
+    found in the paragraph in turn, and those set in a bold or an italic
+    font marked, neighbours with only spaces between them as one. A span
+    the joining of lines changed, as a word broken at a line's end, is found
+    without its hyphen; one not found at all is left unmarked."""
+    found: list[list] = []
+    at = 0
+    for text, flags in raw.spans:
+        piece = text.replace("\x00", "").strip()
+        if not piece:
+            continue
+        start = _next(paragraph, piece, at)
+        if start is None and piece.endswith("-"):
+            piece = piece[:-1]
+            start = _next(paragraph, piece, at)
+        if start is None:
+            continue
+        end = start + len(piece)
+        at = end
+        if not any(c.isalnum() for c in piece):
+            continue  # a symbol in an italic font, < or ≤, looks no different
+        for bit, kind in ((_BOLD, "bold"), (_ITALIC, "italic")):
+            if not flags & bit:
+                continue
+            last = next((m for m in reversed(found) if m[2] == kind), None)
+            if last is not None and not paragraph[last[1] : start].strip():
+                last[1] = end
+            else:
+                found.append([start, end, kind])
+    return tuple(
+        sorted(
+            (start, end, kind)
+            for start, end, kind in found
+            if _worth_marking(paragraph, start, end)
+        )
+    )
+
+
+def _worth_marking(paragraph: str, start: int, end: int) -> bool:
+    """Whether a run is worth setting apart: it has a letter or a digit,
+    and it neither begins nor ends inside a character made of two, as ≠ is
+    = and a combining stroke."""
+
+    def combining(at: int) -> bool:
+        return at < len(paragraph) and unicodedata.combining(paragraph[at]) > 0
+
+    run = paragraph[start:end]
+    return any(c.isalnum() for c in run) and not combining(start) and not combining(end)
+
+
+def _next(paragraph: str, piece: str, at: int) -> int | None:
+    """Where piece comes next in the paragraph, after at and nothing but
+    spaces, or None."""
+    start = paragraph.find(piece, at)
+    if start < 0 or paragraph[at:start].strip():
+        return None
+    return start
+
+
+def styles(page: ParsedPage) -> list[list]:
+    """How the reader sets the page (record 33): [start, end, kind] in the
+    page's text, kind "heading" for a whole heading, "bold" or "italic"
+    for a run within a paragraph."""
+    found: list[list] = []
+    for block in page.blocks:
+        if block.figure is not None:
+            continue
+        if block.is_heading:
+            found.append([block.start, block.end, "heading"])
+            continue
+        found += [
+            [block.start + s, block.start + e, kind] for s, e, kind in block.marks
+        ]
+    return found
 
 
 def _body_font_size(raw_pages: list[list[_RawBlock]]) -> float | None:
@@ -592,6 +685,10 @@ PAGE_PICTURE = 0.8
 FIGURE_GAP = 6
 # Labels set just above a drawing, such as a row of plot titles, within this.
 LABELS_ABOVE = 24
+# Labels beside a figure, as a colour scale's numbers to the right of its
+# bar: a short block within this many points of the figure's side is its.
+LABELS_BESIDE = 6.0
+LABEL_MAX_CHARS = 24
 # A caption with nothing drawn near it marks a figure of thin lines only when
 # the space above it is at least this share of the page high.
 LINE_FIGURE_MIN_HEIGHT = 0.08
@@ -749,6 +846,11 @@ def _overlap(a: pymupdf.Rect, b: pymupdf.Rect) -> float:
     return max(0.0, min(a.x1, b.x1) - max(a.x0, b.x0))
 
 
+def _gap(a: pymupdf.Rect, b: pymupdf.Rect) -> float:
+    """How far apart two rectangles are side to side; 0 if they overlap."""
+    return max(0.0, a.x0 - b.x1, b.x0 - a.x1)
+
+
 def _join_caption_lines(blocks: list[_TextBlock], captions: list[_TextBlock]) -> None:
     """A caption's next line can be a block of its own, just below it: one
     line, in the caption's size."""
@@ -902,7 +1004,8 @@ def _page_figures(page: pymupdf.Page, one_page: bool) -> list[Figure]:
     figures = []
     for rect, cap in found:
         # Labels and part titles: short blocks within the figure's band,
-        # inside or alongside its drawings, or just above them.
+        # inside or alongside its drawings, or just above them; and beside
+        # them, within LABELS_BESIDE of their side.
         if cap is not None and cap.rect.y0 >= rect.y1 - 4:
             band = (rect.y0 - LABELS_ABOVE, cap.rect.y0)
         elif cap is not None:
@@ -911,7 +1014,12 @@ def _page_figures(page: pymupdf.Page, one_page: bool) -> list[Figure]:
             band = (rect.y0 - LABELS_ABOVE, rect.y1)
         reach = rect | cap.rect if cap is not None else rect
         for b in blocks:
-            if b.is_paragraph or b in captions or _overlap(b.rect, reach) <= 0:
+            if b.is_paragraph or b in captions:
+                continue
+            beside = (
+                _gap(b.rect, reach) <= LABELS_BESIDE and len(b.text) <= LABEL_MAX_CHARS
+            )
+            if _overlap(b.rect, reach) <= 0 and not beside:
                 continue
             in_band = b.rect.y0 >= band[0] - 2 and b.rect.y1 <= band[1] + 2
             near = cap is not None or b.rect.intersects(rect + (0, -LABELS_ABOVE, 0, 0))

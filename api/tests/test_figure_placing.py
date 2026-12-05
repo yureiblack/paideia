@@ -6,8 +6,9 @@ records where, so the reader can show the figure's picture there instead:
 a figure not read keeps the PDF's text, gathered; a figure read takes the
 place of its caption and of the text inside it that its reading repeats,
 with what it leaves out kept beside it; on a page whose maths was read,
-which keeps no places, the figure takes its caption's paragraph or else
-goes at the end; a figure with no text is placed where its height puts it.
+which keeps no places, the figure takes its caption's paragraph, or with
+no caption written out the rows that restate it, or else goes at the end;
+a figure with no text is placed where its height puts it.
 And that the passage is what is written in the figure, never the model's
 description.
 """
@@ -289,3 +290,114 @@ def test_latex_says_nothing_a_figure_could_and_a_subscript_is_joined():
     assert _says_only(r"\(L_1\) | p1 | 4.0 | \(\mathbf{x}\) coordinate", own) is True
     assert _says_only("p1 | 0.0 | 4.0", "L1\np1\n0.0\n2.0") is False
     assert _says_only("```", "L1") is None
+
+
+# A page whose maths was read, as the model wrote out page 5 of the data
+# chapter's second part: Table 2.2's rows with | between cells, and no
+# caption anywhere on the page.
+ATTRIBUTES_CAPTION = "Table 2.2. Different attribute types."
+ATTRIBUTES_RECT = (0.0, 29.0, 393.0, 318.0)
+ATTRIBUTES_INSIDE = (
+    "Attribute\nType\nDescription\nExamples\nOperations\nNominal\n"
+    "Values are just different names.\nzip codes,\neye color\nmode,\nentropy\n"
+    "Ordinal\nValues provide enough information to order objects.\ngrades,\n"
+    "street numbers\nmedian,\npercentiles"
+)
+ATTRIBUTE_ROWS = [
+    "Attribute Type | Description | Examples | Operations",
+    "Nominal | Values are just different names. | zip codes, eye color | mode, entropy",
+    (
+        "Ordinal | Values provide enough information to order objects. | grades,"
+        " street numbers | median, percentiles"
+    ),
+]
+AROUND = [
+    "Measurement scales come in four kinds.",
+    "This does not mean the operations of one type suit another.",
+]
+
+
+def attribute_table(reading: FigureReading | None = None):
+    figure = Figure(5, ATTRIBUTES_RECT, ATTRIBUTES_CAPTION, (133.0, 14.0, 261.0, 23.0))
+    own = {figure.key: f"{ATTRIBUTES_INSIDE}\n{ATTRIBUTES_CAPTION}"}
+    return [(figure, reading)], own
+
+
+def test_a_table_written_out_without_its_caption_takes_its_rows_where_they_are():
+    figures, own = attribute_table()
+    transcribed = page(*((t, None) for t in [AROUND[0], *ATTRIBUTE_ROWS, AROUND[1]]))
+
+    placed = _place(transcribed, figures, own)
+
+    # The rows are the table's, at their place on the page, not at its end.
+    assert shown(placed).split(PARAGRAPH_BREAK) == ATTRIBUTE_ROWS
+    assert placed.text.split(PARAGRAPH_BREAK)[0] == AROUND[0]
+    assert placed.text[placed.figures[0].end :].split(PARAGRAPH_BREAK)[1:] == [
+        AROUND[1]
+    ]
+
+
+def test_a_reading_replaces_the_rows_written_out_without_a_caption():
+    reading = row(text=(), caption=ATTRIBUTES_CAPTION)
+    reading.page_number = 5
+    reading.rect = list(ATTRIBUTES_RECT)
+    reading.caption_rect = [133.0, 14.0, 261.0, 23.0]
+    reading.figure_key = as_figure(reading).key
+    reading.kind = "table"
+    reading.tables = [
+        {
+            "title": None,
+            "rows": [
+                ["Attribute Type", "Description", "Examples", "Operations"],
+                [
+                    "Nominal",
+                    "Values are just different names.",
+                    "zip codes, eye color",
+                    "mode, entropy",
+                ],
+                [
+                    "Ordinal",
+                    "Values provide enough information to order objects.",
+                    "grades, street numbers",
+                    "median, percentiles",
+                ],
+            ],
+        }
+    ]
+    figures, own = attribute_table(reading)
+    transcribed = page(*((t, None) for t in [AROUND[0], *ATTRIBUTE_ROWS, AROUND[1]]))
+
+    placed = _place(transcribed, figures, own)
+
+    assert placed.text.split(PARAGRAPH_BREAK) == [
+        AROUND[0],
+        shown(placed),
+        AROUND[1],
+    ]
+    assert shown(placed).startswith(f"{ATTRIBUTES_CAPTION} Table: Attribute Type | ")
+
+
+def test_a_few_of_a_tables_words_are_not_its_rows():
+    figures, own = attribute_table()
+    # One heading row says only what the table says, but little of it.
+    transcribed = page(*((t, None) for t in [AROUND[0], ATTRIBUTE_ROWS[0], AROUND[1]]))
+
+    placed = _place(transcribed, figures, own)
+
+    # Nothing restates the table, so it goes at the end, as before.
+    assert placed.text.split(PARAGRAPH_BREAK) == [
+        AROUND[0],
+        ATTRIBUTE_ROWS[0],
+        AROUND[1],
+    ]
+    assert placed.figures[0].start == placed.figures[0].end == len(placed.text)
+
+
+def test_a_figure_with_little_written_in_it_is_not_found_by_its_words():
+    figure = Figure(5, ATTRIBUTES_RECT, "Figure 3. A plot.", (0.0, 320.0, 393.0, 330.0))
+    own = {figure.key: "x\ny\n0\n1\nFigure 3. A plot."}
+    transcribed = page(("Above.", None), ("x | y | 0 | 1", None))
+
+    placed = _place(transcribed, [(figure, None)], own)
+
+    assert placed.text.split(PARAGRAPH_BREAK) == ["Above.", "x | y | 0 | 1"]

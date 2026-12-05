@@ -131,15 +131,22 @@ class PageFigure(BaseModel):
     caption: str | None
 
 
+# A run of a page as the reader sets it (decision record 33): its start and
+# end in the page's content, and whether it is a heading, bold or italic.
+PageStyle = tuple[int, int, Literal["heading", "bold", "italic"]]
+
+
 class PageRead(BaseModel):
-    """The extracted text of one page, numbered from 1, and the figures in
-    it."""
+    """The extracted text of one page, numbered from 1, the figures in it,
+    and how the reader sets it: its headings, and where it is bold or
+    italic (record 33)."""
 
     model_config = ConfigDict(from_attributes=True)
 
     page_number: int
     content: str
     figures: list[PageFigure] = []
+    styles: list[PageStyle] = []
 
 
 class ChunkRead(BaseModel):
@@ -799,3 +806,27 @@ class SearchDebug(BaseModel):
 class SearchResponse(BaseModel):
     results: list[SearchResult]
     debug: SearchDebug | None = None  # only when the request asked for it
+
+
+class SignIn(BaseModel):
+    """Body of POST /api/auth/sign-in (decision record 32). The email is
+    matched without regard to case; the password is never trimmed."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    email: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=254)
+    ]
+    password: Annotated[str, StringConstraints(min_length=1, max_length=1024)]
+
+
+class SessionRead(BaseModel):
+    """Who this browser is signed in as, from GET /api/auth/session.
+
+    email is null when it is signed in as nobody. has_accounts says whether
+    any account exists yet, so the sign-in page can say how to make the
+    first one instead of offering a form nobody can use.
+    """
+
+    email: str | None
+    has_accounts: bool
