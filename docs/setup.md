@@ -103,7 +103,28 @@ Run each step from the repository root unless it says otherwise.
    Ollama runs on the machine itself rather than in Docker. On a Mac, Docker
    cannot use the GPU, and the model would be several times slower.
 
-Open http://localhost:3000.
+7. **Your account.** The library is behind a sign-in (decision record 32),
+   and an account is made only here, on the computer that runs Paideia,
+   never from the page. From `api/`, with the virtual environment active:
+
+   ```sh
+   python -m app.accounts create you@example.com
+   ```
+
+   It asks for a password of at least 6 characters, twice, without showing
+   it. The same command manages accounts later:
+
+   | Command | Does |
+   |---|---|
+   | `python -m app.accounts password EMAIL` | Sets a new password, and signs that account out everywhere |
+   | `python -m app.accounts list` | Lists every account |
+   | `python -m app.accounts remove EMAIL` | Deletes an account; the environments stay |
+
+   Every account sees the same environments, and their answers count for
+   the same learner: an account decides who gets in, not whose material it
+   is.
+
+Open http://localhost:3000 and sign in.
 
 On later runs, only these are needed:
 - `docker compose up -d`;
@@ -155,6 +176,9 @@ default and what it does. The ones you are most likely to change:
 | `MAX_UPLOAD_MB`, `MAX_PAGES` | 50, 1000 | The largest file accepted, a PDF or a picture, in megabytes; the most pages a PDF may have |
 | `OCR`, `OCR_LANGUAGE` | `true`, `eng` | Whether Tesseract reads scanned pages and pictures, and in which languages (`eng+deu`) |
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Where the browser finds the API; read when the frontend is built or `pnpm dev` starts |
+| `CORS_ORIGINS` | `http://localhost:3000` | The page's address, comma-separated if several; never `*`, which the API refuses |
+| `SESSION_DAYS` | 30 | How long a sign-in lasts |
+| `SESSION_COOKIE_SECURE` | unset | `true` sends the session's cookie only over HTTPS; set it wherever the page is served over HTTPS. Unset, it follows the request |
 
 The frontend reads the same root `.env` as the backend.
 
@@ -325,6 +349,15 @@ are kept.
   embedded and searchable without it. What the model writes fails, with the
   reason shown where it would appear. Once Ollama answers, use Try again on
   each section that failed.
+- **The page asks to sign in again and again.** The browser is not keeping
+  the session's cookie. Open the page at the host name the API uses
+  (`localhost` for both, not `127.0.0.1` for one), and leave
+  `SESSION_COOKIE_SECURE` unset when the page is served over plain HTTP.
+- **A forgotten password.** Set a new one with
+  `python -m app.accounts password EMAIL` (step 7).
+- **"Too many wrong passwords."** After five wrong passwords in a row, the
+  account refuses every sign-in for five minutes, the right password
+  included. Wait, or set a new password, which lifts the lock.
 - **The database is down.** Run `docker compose up -d`, and check
   `docker compose ps` says `healthy`.
 - **Errors carry a Reference.** Every error the page shows has one. It is the

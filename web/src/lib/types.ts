@@ -61,10 +61,17 @@ export type PageFigure = {
 
 // figures: the figures in the page, in the order they appear. An older API
 // sends none.
+// A run of a page as the reader sets it (decision record 33): its start
+// and end in the page's content, counted in characters as Python counts
+// them, and whether it is a heading, bold or italic.
+export type PageStyle = [number, number, "heading" | "bold" | "italic"];
+
 export type DocumentPage = {
   page_number: number;
   content: string;
   figures?: PageFigure[];
+  // Empty for a page read before record 33, until it is read again.
+  styles?: PageStyle[];
 };
 
 // The backend's default MAX_UPLOAD_MB. Checked here only to spare a pointless
@@ -546,3 +553,13 @@ export type SearchResponse = {
 // The backend's limit on a search query's length.
 export const SEARCH_QUERY_MAX_LENGTH = 500;
 
+
+// Who this browser is signed in as (decision record 32). email is null when
+// it is signed in as nobody; has_accounts says whether anyone can sign in
+// yet, so the sign-in page can say how the first account is made.
+export type SessionState = {
+  email: string | null;
+  has_accounts: boolean;
+};
+
+export type SignInInput = { email: string; password: string };

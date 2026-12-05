@@ -13,7 +13,7 @@ Interactive API docs are then generated automatically at /docs.
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy import text
@@ -23,6 +23,7 @@ from app import correlation, logs
 from app.config import settings
 from app.db import engine
 from app.routers import (
+    auth,
     concepts,
     documents,
     environment_summaries,
@@ -68,25 +69,35 @@ app.add_middleware(
     allow_origins=settings.cors_origin_list,
     allow_methods=["*"],
     allow_headers=["*"],
+    # The page sends its session's cookie with every request (decision
+    # record 32), which the browser allows only when the API says so, and
+    # only for the origins named above, never "*".
+    allow_credentials=True,
     # Lets the page read the request id, to show it beside an error.
     expose_headers=[correlation.HEADER],
 )
 
 # Feature endpoints live in app/routers/ and are mounted under /api, which keeps
-# them apart from the health checks and any future non-API routes.
-app.include_router(environments.router, prefix="/api")
-app.include_router(documents.router, prefix="/api")
-app.include_router(search.router, prefix="/api")
-app.include_router(sources.router, prefix="/api")
-app.include_router(summaries.router, prefix="/api")
-app.include_router(environment_summaries.router, prefix="/api")
-app.include_router(concepts.router, prefix="/api")
-app.include_router(graph.router, prefix="/api")
-app.include_router(roadmap.router, prefix="/api")
-app.include_router(practice.router, prefix="/api")
-app.include_router(plan.router, prefix="/api")
-app.include_router(updates.router, prefix="/api")
-app.include_router(jobs.router, prefix="/api")
+# them apart from the health checks and any future non-API routes. Every one
+# of them needs a signed-in browser (decision record 32): require_account
+# runs before each and answers 401 without a session. Only signing in and
+# out, and the health checks below, are open.
+signed_in = APIRouter(prefix="/api", dependencies=[Depends(auth.require_account)])
+signed_in.include_router(environments.router)
+signed_in.include_router(documents.router)
+signed_in.include_router(search.router)
+signed_in.include_router(sources.router)
+signed_in.include_router(summaries.router)
+signed_in.include_router(environment_summaries.router)
+signed_in.include_router(concepts.router)
+signed_in.include_router(graph.router)
+signed_in.include_router(roadmap.router)
+signed_in.include_router(practice.router)
+signed_in.include_router(plan.router)
+signed_in.include_router(updates.router)
+signed_in.include_router(jobs.router)
+app.include_router(signed_in)
+app.include_router(auth.router, prefix="/api")
 
 
 class Health(BaseModel):

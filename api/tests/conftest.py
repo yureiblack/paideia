@@ -34,6 +34,8 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.db import get_session, get_session_factory
 from app.main import app
+from app.models import Account
+from app.routers.auth import require_account
 from app.routers.deps import get_dispatcher, get_llm
 from app.routers.search import get_embedder, get_reranker
 from app.services.jobs import InlineDispatcher
@@ -178,17 +180,9 @@ def llm() -> MockProvider:
     return MockProvider()
 
 
-@pytest.fixture
-def client(
-    connection: Connection, session_factory, embedder, reranker, llm
+def _client(
+    connection: Connection, session_factory, embedder, reranker, llm, signed_in: bool
 ) -> Iterator[TestClient]:
-    """An HTTP client whose requests all run inside the test transaction.
-
-    Every request gets its own Session, as in production, so one request
-    cannot read another's stale objects. Background tasks get Sessions on the
-    same connection through the overridden session factory.
-    """
-
     def request_session() -> Iterator[Session]:
         with _session_on(connection) as session:
             yield session
@@ -199,7 +193,37 @@ def client(
     app.dependency_overrides[get_reranker] = lambda: reranker
     app.dependency_overrides[get_llm] = lambda: llm
     app.dependency_overrides[get_dispatcher] = InlineDispatcher
+    if signed_in:
+        app.dependency_overrides[require_account] = lambda: SIGNED_IN
     try:
         yield TestClient(app)
     finally:
         app.dependency_overrides.clear()
+
+
+# The account the client's requests are signed in as. It is never stored:
+# no endpoint but signing in reads the account, only that there is one.
+SIGNED_IN = Account(email="learner@example.com", password_hash="unused")
+
+
+@pytest.fixture
+def client(
+    connection: Connection, session_factory, embedder, reranker, llm
+) -> Iterator[TestClient]:
+    """An HTTP client whose requests all run inside the test transaction,
+    signed in (decision record 32) without the cost of a real sign-in.
+
+    Every request gets its own Session, as in production, so one request
+    cannot read another's stale objects. Background tasks get Sessions on the
+    same connection through the overridden session factory.
+    """
+    yield from _client(connection, session_factory, embedder, reranker, llm, True)
+
+
+@pytest.fixture
+def anonymous_client(
+    connection: Connection, session_factory, embedder, reranker, llm
+) -> Iterator[TestClient]:
+    """The same client, signed in as nobody: requests pass the real check,
+    and a test signs in through POST /api/auth/sign-in like the page does."""
+    yield from _client(connection, session_factory, embedder, reranker, llm, False)

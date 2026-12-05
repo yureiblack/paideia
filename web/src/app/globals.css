@@ -100,6 +100,16 @@ body {
     outline-offset: 2px;
   }
 
+  /* A field the browser filled in itself keeps the paper and the ink,
+     instead of the browser's own yellow or blue. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--ink);
+    box-shadow: 0 0 0 1000px var(--paper) inset;
+    caret-color: var(--ink);
+  }
+
   ::selection {
     background: var(--accent);
     color: var(--on-accent);

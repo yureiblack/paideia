@@ -144,3 +144,26 @@ def test_captions_are_known_by_their_label_and_punctuation():
         assert parsing.CAPTION.match(caption), caption
     for prose in ("Figure 2.15 shows four points", "Tables are text", "A figure 1."):
         assert not parsing.CAPTION.match(prose), prose
+
+
+def test_labels_just_beside_a_figure_are_its_own(tmp_path):
+    # As panel (d) of the data chapter's Figure 2.4 sets it: a colour scale's
+    # numbers just right of the figure's edge, past every drawing. A short
+    # note further off is not the figure's.
+    document = pymupdf.open()
+    page = document.new_page()
+    page.insert_textbox(pymupdf.Rect(72, 60, 540, 120), pdfs.PROSE)
+    page.draw_rect(pymupdf.Rect(100, 150, 400, 350), fill=(0.8, 0.8, 0.8))
+    for i, label in enumerate(("10", "15", "20", "25", "30")):
+        page.insert_text((402, 345 - 45 * i), label, fontsize=7)
+    page.insert_text((470, 250), "Note", fontsize=7)
+    page.insert_text((200, 370), "Figure 7. A map with its colour scale.", fontsize=9)
+    page.insert_textbox(pymupdf.Rect(72, 400, 540, 480), pdfs.PROSE)
+    path = saved(tmp_path, document.tobytes())
+
+    [figure] = parsing.figures(path)
+
+    assert figure.rect[2] >= 408  # out to the numbers' right edge
+    text = parsing.figure_text(path, figure).split()
+    assert all(n in text for n in ("10", "15", "20", "25", "30"))
+    assert "Note" not in text

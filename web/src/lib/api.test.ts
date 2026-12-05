@@ -3,7 +3,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, SIGNED_OUT_EVENT } from "@/lib/api";
 import { fakeApi } from "@/test/network";
 
 async function failure(promise: Promise<unknown>): Promise<ApiError> {
@@ -100,8 +100,10 @@ describe("a request", () => {
     await api.listEnvironments();
     await api.createEnvironment({ name: "Networks", description: null });
 
-    // Without a content type a GET needs no CORS preflight request.
-    expect(fetch.mock.calls[0][1]).toEqual({});
+    // Without a content type a GET needs no CORS preflight request. Every
+    // request carries the session's cookie (decision record 32).
+    expect(fetch.mock.calls[0][1]).toEqual({ credentials: "include" });
+    expect(fetch.mock.calls[1][1]?.credentials).toBe("include");
     expect(fetch.mock.calls[1][1]?.headers).toEqual({ "Content-Type": "application/json" });
     expect(sent[1].body).toEqual({ name: "Networks", description: null });
   });
@@ -120,5 +122,39 @@ describe("a request", () => {
     await api.getEnvironment("a/b");
 
     expect(sent[0].path).toBe("/api/environments/a%2Fb");
+  });
+});
+
+describe("a request refused for want of a session", () => {
+  it("tells the page the session has ended", async () => {
+    fakeApi([
+      { method: "GET", path: "/api/environments", answer: { status: 401, body: { detail: "Sign in to continue." } } },
+    ]);
+    const heard = vi.fn();
+    window.addEventListener(SIGNED_OUT_EVENT, heard);
+
+    const error = await failure(api.listEnvironments());
+
+    window.removeEventListener(SIGNED_OUT_EVENT, heard);
+    expect(error.status).toBe(401);
+    expect(heard).toHaveBeenCalledOnce();
+  });
+
+  it("but a wrong password at sign-in is only a wrong password", async () => {
+    fakeApi([
+      {
+        method: "POST",
+        path: "/api/auth/sign-in",
+        answer: { status: 401, body: { detail: "That email and password do not match." } },
+      },
+    ]);
+    const heard = vi.fn();
+    window.addEventListener(SIGNED_OUT_EVENT, heard);
+
+    const error = await failure(api.signIn({ email: "learner@example.com", password: "wrong" }));
+
+    window.removeEventListener(SIGNED_OUT_EVENT, heard);
+    expect(error.message).toBe("That email and password do not match.");
+    expect(heard).not.toHaveBeenCalled();
   });
 });

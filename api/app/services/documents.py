@@ -27,7 +27,7 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import storage
+from app import parsing, storage
 from app.chunking import Chunk, chunk_document
 from app.db import SessionFactory
 from app.embedding import Embedder, EmbeddingError
@@ -346,6 +346,7 @@ def _store_result(
                 page_number=page.number,
                 content=page.text,
                 figures=[figure_service.stored(f) for f in page.figures] or None,
+                styles=parsing.styles(page) or None,
             )
             for page in parsed.pages
         )

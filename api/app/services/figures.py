@@ -103,9 +103,22 @@ def decode(value: str) -> parsing.Figure:
 # --- what there is to read ---------------------------------------------------
 
 
+def same_figure(a, b) -> bool:
+    """Whether two areas on one page are one figure found twice, as before
+    and after a change to the finder: most of the smaller lies in both."""
+    one, other = pymupdf.Rect(a), pymupdf.Rect(b)
+    common = one & other
+    if common.is_empty:
+        return False
+    smaller = min(one.get_area(), other.get_area())
+    return smaller > 0 and common.get_area() >= smaller / 2
+
+
 def _latest(session: Session, document: Document) -> dict[str, FigureReading]:
     """The reading in use of each figure of the document's current file: the
-    newest accepted one, or if none was accepted the newest."""
+    newest accepted one, or if none was accepted the newest. A figure the
+    finder came to find with another area, and read again, is one figure:
+    its newer accepted reading is in use, and the older is no longer."""
     rows = session.scalars(
         select(FigureReading).where(
             FigureReading.document_id == document.id,
@@ -113,7 +126,23 @@ def _latest(session: Session, document: Document) -> dict[str, FigureReading]:
         )
     )
     ordered = sorted(rows, key=lambda r: (r.status == "accepted", r.created_at))
-    return {row.figure_key: row for row in ordered}
+    latest = {row.figure_key: row for row in ordered}
+    accepted = sorted(
+        (r for r in latest.values() if r.status == "accepted"),
+        key=lambda r: r.created_at,
+        reverse=True,
+    )
+    older: set[str] = set()
+    for i, newer in enumerate(accepted):
+        if newer.figure_key in older:
+            continue
+        older.update(
+            row.figure_key
+            for row in accepted[i + 1 :]
+            if row.page_number == newer.page_number
+            and same_figure(row.rect, newer.rect)
+        )
+    return {key: row for key, row in latest.items() if key not in older}
 
 
 def _in_place(session: Session, document: Document) -> set[str]:
@@ -412,32 +441,76 @@ def _says_only(text: str, own: str) -> bool | None:
     )
 
 
+def _free(pieces: list[_Piece], i: int) -> bool:
+    """Whether the page's paragraph i is there and no figure's yet."""
+    return 0 <= i < len(pieces) and pieces[i][2] is None and pieces[i][1].figure is None
+
+
+def _run(pieces: list[_Piece], start: int, step: int, own: str) -> list[int]:
+    """The paragraphs from start, one way, that say only what the figure's
+    own text says, up to the first that says something else. A paragraph
+    with nothing to say, such as a rule, is taken only between two that
+    count."""
+    taken: list[int] = []
+    i, pending = start, []
+    while _free(pieces, i):
+        verdict = _says_only(pieces[i][0], own)
+        if verdict is False:
+            break
+        pending.append(i)
+        if verdict:
+            taken += pending
+            pending = []
+        i += step
+    return taken
+
+
 def _gathered(pieces: list[_Piece], anchor: int, own: str) -> list[int]:
     """On a page whose maths was read, which keeps no places, a figure's
     paragraphs: the one at anchor, its caption's, and those on either side
     of it that say only what the figure's own text says, as the model wrote
     out a table's rows."""
+    return sorted(
+        [anchor, *_run(pieces, anchor + 1, 1, own), *_run(pieces, anchor - 1, -1, own)]
+    )
 
-    def free(i: int) -> bool:
-        return (
-            0 <= i < len(pieces)
-            and pieces[i][2] is None
-            and pieces[i][1].figure is None
-        )
 
-    taken = [anchor]
-    for step in (1, -1):
-        i, pending = anchor + step, []
-        while free(i):
-            verdict = _says_only(pieces[i][0], own)
-            if verdict is False:
-                break
-            pending.append(i)
-            if verdict:
-                taken += pending
-                pending = []
-            i += step
-    return sorted(taken)
+# With no caption to find it by, a run of paragraphs is taken for a figure's
+# text written out only if together they say at least this share of what is
+# written inside the figure, and the figure has at least RESTATED_MIN words
+# and numbers inside it to say. A sentence that happens to use a few of a
+# figure's words is no such run.
+RESTATED_SHARE = 0.5
+RESTATED_MIN = 8
+
+
+def _tokens(text: str) -> set[str]:
+    plain = _without_latex(text)
+    return set(figure_reading.words(plain)) | set(figure_reading.numbers(plain))
+
+
+def _restated(pieces: list[_Piece], own: str, caption: str | None) -> list[int]:
+    """On a page whose maths was read, a figure's paragraphs when the model
+    wrote out what is written in it, as a table's rows, but left its caption
+    out: the run of paragraphs that say only what the figure's own text says
+    and, together, most of what is written inside it. None if no run does."""
+    inside = _tokens(own) - _tokens(caption or "")
+    if len(inside) < RESTATED_MIN:
+        return []
+    best: list[int] = []
+    best_share = 0.0
+    i = 0
+    while i < len(pieces):
+        run = _run(pieces, i, 1, own)
+        if not run:
+            i += 1
+            continue
+        said = set().union(*(_tokens(pieces[j][0]) for j in run))
+        share = len(said & inside) / len(inside)
+        if share > best_share:
+            best, best_share = run, share
+        i = run[-1] + 1
+    return best if best_share >= RESTATED_SHARE else []
 
 
 def _place(
@@ -448,10 +521,11 @@ def _place(
     """The page with each figure's text gathered in one place: the blocks
     inside it, or failing those its caption's paragraph and, given the
     figure's own text (own, by key), the paragraphs beside it that say only
-    what that does. A figure read, and accepted, has its passage there in
-    place of its caption and of the text it repeats; what the model left
-    out stays in the page, beside it. A figure with no text at all is placed
-    where its height puts it."""
+    what that does; with no caption written out, the run of paragraphs that
+    restates most of what is in the figure. A figure read, and accepted,
+    has its passage there in place of its caption and of the text it
+    repeats; what the model left out stays in the page, beside it. A figure
+    with no text at all is placed where its height puts it."""
     pieces: list[_Piece] = [(page.text[b.start : b.end], b, None) for b in page.blocks]
     if not pieces and page.text.strip():
         pieces = [(page.text.strip(), parsing.ParsedBlock(0, 0, False), None)]
@@ -490,7 +564,13 @@ def _place(
                     and label in _signature(pieces[i][0])
                     and _says_only(pieces[i][0], known)
                 ][:1]
-            mine = _gathered(pieces, by_caption[0], known) if by_caption else []
+            if by_caption:
+                mine = _gathered(pieces, by_caption[0], known)
+            else:
+                # The model may leave the caption out and still write out
+                # what is in the figure, as a table's rows: the figure goes
+                # where they are, not at the end of the page.
+                mine = _restated(pieces, known, figure.caption)
         else:
             mine = within or by_caption
         if mine:
@@ -561,7 +641,12 @@ def _place(
         text += piece
         blocks.append(
             parsing.ParsedBlock(
-                start, len(text), block.is_heading, block.box, block.figure
+                start,
+                len(text),
+                block.is_heading,
+                block.box,
+                block.figure,
+                block.marks,
             )
         )
         if owner is not None:
@@ -612,9 +697,18 @@ def with_figures(
             accepted.get(figure.key),
         )
     # A figure read that the finder no longer finds, as after a change to
-    # the finder, stays where it was read.
+    # the finder, stays where it was read; unless the finder now finds it
+    # with another area, as when labels beside it became its own: then the
+    # figure found keeps that reading until it is read itself.
     for key, row in accepted.items():
-        by_page.setdefault(row.page_number, {}).setdefault(key, (as_figure(row), row))
+        page = by_page.setdefault(row.page_number, {})
+        if key in page:
+            continue
+        again = [k for k, (f, _) in page.items() if same_figure(f.rect, row.rect)]
+        if not again:
+            page[key] = (as_figure(row), row)
+        elif page[again[0]][1] is None:
+            page[again[0]] = (page[again[0]][0], row)
     if not by_page:
         return parsed
     pages = [

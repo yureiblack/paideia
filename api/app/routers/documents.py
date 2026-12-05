@@ -205,6 +205,7 @@ def read_pages(document: DocumentDep, session: SessionDep) -> list[PageRead]:
             page_number=page.page_number,
             content=page.content,
             figures=figures.get(page.page_number, []),
+            styles=page.styles or [],
         )
         for page in pages
     ]

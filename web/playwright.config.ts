@@ -8,6 +8,8 @@ import path from "node:path";
 
 import { defineConfig, devices } from "@playwright/test";
 
+import { ACCOUNT } from "./e2e/account";
+
 const root = path.resolve(__dirname, "..");
 const api = path.join(root, "api");
 // Everything a run leaves behind, emptied by the next run.
@@ -26,6 +28,9 @@ const backend = {
   REDIS_URL: "redis://localhost:6379/14",
   CORS_ORIGINS: `http://localhost:${WEB_PORT}`,
   LOG_FORMAT: "text",
+  // The account the journey signs in with, made by tests.e2e.prepare.
+  E2E_ACCOUNT_EMAIL: ACCOUNT.email,
+  E2E_ACCOUNT_PASSWORD: ACCOUNT.password,
 };
 
 export default defineConfig({

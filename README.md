@@ -66,8 +66,10 @@ material changes, not when you remember to ask.
 
 ## What it does
 
-Home opens on where you left off: the next session of the environment you
-opened last, and the document you were reading. A first visit is welcomed
+The library is behind a sign-in. Accounts are made on the computer that
+runs Paideia, never from the page, so nobody who finds its address can
+claim it. Home then opens on where you left off: the next session of the
+environment you opened last, and the document you were reading. A first visit is welcomed
 with what Paideia does, its five steps and one action, and a guide is one
 click away in the masthead. Each place also explains itself, in a short
 note, the first time it is opened.
@@ -78,7 +80,7 @@ and Learn:
 | Section | What it shows |
 |---|---|
 | **Overview** | Today's study plan, worked out from your answers: concepts to strengthen, reviews due, the next stage to learn, new material to skim. Each part has its reason and an estimate of the time it takes. Under it, every other section in one line of what it holds. |
-| **Materials** | Every PDF or picture, read page by page, with the steps of its reading shown as they happen. A scan, a photograph of a board or a screenshot is read by OCR. Each document has its own page for reading: its text page by page, each figure as its picture, and its summary, as two tabs. Every change is followed step by step, then reported: what it added, removed and updated, and what it left as it was. Once a document's text is read, the local vision model reads its maths, each page checked against the PDF's own text, and its figures and tables: what is written in a figure is checked against it and read by summaries and practice like any passage; the model's description of a figure is never used. |
+| **Materials** | Every PDF or picture, read page by page, with the steps of its reading shown as they happen. A scan, a photograph of a board or a screenshot is read by OCR. Each document has its own page for reading: its text page by page, set as the PDF sets it, headings and bold in bold and italics in italic, each figure as its picture, and its summary, as two tabs. Every change is followed step by step, then reported: what it added, removed and updated, and what it left as it was. Once a document's text is read, the local vision model reads its maths, each page checked against the PDF's own text, and its figures and tables: what is written in a figure is checked against it and read by summaries and practice like any passage; the model's description of a figure is never used. |
 | **Summary** | A summary of all the material, built from each document's summary. Every key point cites its passages. |
 | **Knowledge map** | The concepts, with definitions and the passages that explain them. For each concept: what it builds on, what builds on it, its parts, and what it is related to. Every relationship cites the passages it was found in. |
 | **Search** | Keyword search and search by meaning, fused and then reranked. Every result is a citation. "Show in page" opens the passage, highlighted in its page, and "Show scoring" shows how each result was ranked. |
@@ -554,23 +556,25 @@ this phase's fixes:
 
 ([record 22](docs/architecture/22-testing-and-ci.md))
 
-- **Backend:** 970 tests with pytest, on a real Postgres with pgvector.
+- **Backend:** 1,086 tests with pytest, on a real Postgres with pgvector.
   - Each test is rolled back, and test PDFs are built in code.
   - The suite covers unit, API, database integration, ingestion,
     retrieval, scheduling and job tests.
   - Coverage, lines and branches, is 89%, reported but never enforced.
   - mypy checks `app/`.
-- **Frontend:** 101 tests with Vitest and Testing Library, most of them of
+- **Frontend:** 129 tests with Vitest and Testing Library, most of them of
   components.
   - They run the real API client, with each test supplying the API's
     answers.
   - They query the page by role and name, and use no snapshots.
 - **End to end:** one Playwright journey through the running app.
-  - It goes from the first visit's welcome and creating an environment to a
-    second PDF updating it, then a third PDF whose maths is read with it,
-    practises a computed exercise, a fourth PDF whose figure is read with
-    it and shown as its picture, and a photograph of a board note whose
-    words are read, in seventeen steps.
+  - It signs in, then goes from the first visit's welcome and creating an
+    environment to a second PDF updating it, then a third PDF whose maths
+    is read with it, practises a computed exercise, a fourth PDF whose
+    figure is read with it and shown as its picture, and a photograph of a
+    board note whose words are read. It ends by signing out, finding the
+    library closed, and signing in again to the page it was on: nineteen
+    steps.
   - Everything in it is real except the language model, which is a
     stand-in.
 - **CI:** GitHub Actions runs three jobs on every pull request and every
@@ -594,6 +598,7 @@ pip install -r api/requirements.txt
 (cd api && alembic upgrade head)      # create the tables
 (cd web && pnpm install)
 ollama pull ministral-3:8b            # the language model, about 6 GB
+(cd api && python -m app.accounts create you@example.com)   # your account; asks for a password
 ```
 
 **Every time,** from the repository root. First the services:
@@ -611,7 +616,7 @@ source .venv/bin/activate && cd api && python -m app.worker            # 2: the 
 cd web && pnpm dev                                                     # 3: the page, on :3000
 ```
 
-Then open the app:
+Then open the app, and sign in with your account:
 
 ```sh
 open http://localhost:3000            # on a Mac; elsewhere, open the address in a browser
@@ -780,9 +785,13 @@ Known limits, each stated in its decision record:
   ([26](docs/architecture/26-reading-maths.md),
   [30](docs/architecture/30-maths-evaluation.md)).
 
-- **One learner per installation,** with no accounts, and one worker.
-  Several workers would need the model lock moved into Postgres or Redis,
-  and settling what a stopped job left unfinished assumes one worker
+- **One learner per installation,** and one worker. Accounts decide who
+  may sign in, not whose material it is: every account sees the same
+  environments, and its answers count for the same learner
+  ([32](docs/architecture/32-authentication.md)). There is no second
+  factor, and a forgotten password is set again from the terminal. Several
+  workers would need the model lock moved into Postgres or Redis, and
+  settling what a stopped job left unfinished assumes one worker
   ([18](docs/architecture/18-background-jobs.md),
   [21](docs/architecture/21-reliability.md)).
 - **A scan is a program's reading.** Tesseract reads prose almost without
@@ -849,6 +858,8 @@ api/                    FastAPI backend
     planner.py          today's study plan, by fixed rules
     worker.py           the background job worker: python -m app.worker
     storage.py          where uploaded files live on disk, and the sweep for leftovers
+    passwords.py        password hashes and session tokens (record 32)
+    accounts.py         accounts from the terminal: python -m app.accounts
     filenames.py        cleaning the names uploads are shown by
     logs.py             JSON or text log lines, with the ids of the work in hand
     correlation.py      request ids, one log line per request, error bodies

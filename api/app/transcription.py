@@ -45,7 +45,7 @@ from collections import Counter
 from dataclasses import dataclass
 
 from app import maths
-from app.parsing import PARAGRAPH_BREAK, PageLayer, ParsedBlock
+from app.parsing import PARAGRAPH_BREAK, Mark, PageLayer, ParsedBlock
 
 LETTER_SLACK = 0.01
 LETTER_SLACK_MIN = 3
@@ -81,6 +81,11 @@ _LIST_ITEM = re.compile(r"^\s*(\d+[.)]|[-*+•])\s")
 _EMPHASIS = re.compile(
     r"(\*\*|__)(?=\S)(.+?)(?<=\S)\1|(?<![\w*])([*_])(?=\S)(.+?)(?<=\S)\3(?![\w*])"
 )
+# Emphasis is taken out of the text but kept (decision record 33): its words
+# go between two private-use characters, which nothing else here touches,
+# and once the paragraph is final their places become its marks.
+_OPEN = {"bold": "\ue000", "italic": "\ue002"}
+_CLOSE = {"bold": "\ue001", "italic": "\ue003"}
 _ESCAPED = re.compile(r"\\([*_#`>\[\]()!.+\-|{}])")
 _COMMAND = re.compile(r"\\[A-Za-z]+")
 # Formatting written as HTML, "L<sub>1</sub>", "i<sup>th</sup>": the text
@@ -187,11 +192,36 @@ def _prose(text: str) -> str:
     previous = None
     while previous != prose:
         previous = prose
-        prose = _EMPHASIS.sub(lambda m: m.group(2) or m.group(4), prose)
+        prose = _EMPHASIS.sub(_emphasised, prose)
     prose = _ESCAPED.sub(r"\1", prose)
     if _COMMAND.search(prose):
         raise Unusable("It has LaTeX outside a formula.")
     return restore(prose)
+
+
+def _emphasised(match: re.Match) -> str:
+    kind, words = (
+        ("bold", match.group(2)) if match.group(1) else ("italic", match.group(4))
+    )
+    return f"{_OPEN[kind]}{words}{_CLOSE[kind]}"
+
+
+def _marked(paragraph: str) -> tuple[str, tuple[Mark, ...]]:
+    """The paragraph without emphasis's characters, and where they were."""
+    text, marks = "", []
+    opened: dict[str, int] = {}
+    kinds = {c: k for k, c in _OPEN.items()} | {c: k for k, c in _CLOSE.items()}
+    for character in paragraph:
+        kind = kinds.get(character)
+        if kind is None:
+            text += character
+        elif character == _OPEN[kind]:
+            opened.setdefault(kind, len(text))
+        elif kind in opened:
+            start = opened.pop(kind)
+            if start < len(text):
+                marks.append((start, len(text), kind))
+    return text, tuple(sorted(marks))
 
 
 def without_chatter(markdown: str) -> str:
@@ -218,6 +248,7 @@ def page_text(markdown: str, layer: PageLayer) -> PageText:
         paragraph = _HEADING.sub("", paragraph)
         paragraph = _prose(maths.from_model(_one_line_formulas(paragraph)))
         paragraph = re.sub(r"\s*\n\s*", " ", paragraph).strip()
+        paragraph, marks = _marked(paragraph)
         if not paragraph:
             continue
         reason = maths.problem(paragraph)
@@ -225,7 +256,14 @@ def page_text(markdown: str, layer: PageLayer) -> PageText:
             raise Unusable(f"A formula would not render: {reason}.")
         if text:
             text += PARAGRAPH_BREAK
-        blocks.append(ParsedBlock(len(text), len(text) + len(paragraph), heading))
+        blocks.append(
+            ParsedBlock(
+                len(text),
+                len(text) + len(paragraph),
+                heading,
+                marks=() if heading else marks,
+            )
+        )
         text += paragraph
     if not text:
         raise Unusable("It is empty.")
