@@ -1,7 +1,7 @@
 # 14. Practice engine
 
 Date: 2026-11-11
-Status: accepted
+Status: accepted; how a multiple-choice item is keyed superseded by [record 34](34-multiple-choice-keyed-by-its-answer.md), and how it is checked amended by [record 35](35-multiple-choice-checked-option-by-option.md)
 
 ## Context
 
@@ -81,6 +81,14 @@ stored:
     stripped;
   - the backend shuffles them with a fixed seed per item, so the right
     answer's position gives nothing away and is the same every time.
+  - *Amended 2026-12-05 (record 34).* The model named the right option by
+    its number, and sometimes counted from 0: one item in five was keyed one
+    option early. It now writes the right answer in words, and three wrong
+    ones; the backend makes them the options.
+  - *Amended 2026-12-06 (record 35).* After grounding, the model is asked
+    of each option alone whether it answers the question, by the item's
+    passages. The item is kept only if its own answer is the one option
+    judged right.
 - **True/false statements** must be true or false as asked.
 - **Grounding:** the search reranker must score the item's answer against
   the passages it cites at 0.5 or more. For true/false, it scores the

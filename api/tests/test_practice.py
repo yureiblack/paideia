@@ -2,7 +2,9 @@
 
 Purpose: items are written from a concept's own passages and checked before
 anything is stored; items failing a check, or not supported by their
-passages, are dropped and counted; the same passages never write twice;
+passages, are dropped and counted; a multiple-choice item is kept only if,
+asked of each option alone, the model judges its answer the one right
+option; the same passages never write twice;
 new passages keep a concept's items, a changed cited passage retires them,
 kept with their attempts; answers are
 graded by the key or by the learner and move items between boxes; sessions
@@ -10,6 +12,7 @@ hold due items, interleaved, or a stage's items.
 """
 
 import itertools
+import re
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -18,6 +21,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import practice as rules
+from app.llm import LLMError
 from app.models import (
     Attempt,
     Concept,
@@ -36,6 +40,7 @@ from tests.fakes import (
     FakeReranker,
     MockProvider,
     practice_answer,
+    simple_answer,
 )
 from tests.parsed import H, P, Returns, document
 from tests.test_concepts import add, chunks_of, concept, environment, extract
@@ -103,6 +108,18 @@ def items_of(session, concept_obj, retired=False) -> dict[str, LearningItem]:
     return {i.kind: i for i in session.scalars(query)}
 
 
+def writing(items):
+    """A model's answers whose practice items are items(prompt), and whose
+    every other answer is simple_answer's: the option check option_verdict's."""
+
+    def answer(prompt, schema):
+        if prompt.name == "practice_items":
+            return items(prompt)
+        return simple_answer(prompt, schema)
+
+    return answer
+
+
 def test_the_model_reads_formulas_in_the_notation_it_is_asked_to_write():
     # Decision record 24: the concept's definition and passages are stored
     # with \( \), and shown to the model with $ $.
@@ -112,16 +129,22 @@ def test_the_model_reads_formulas_in_the_notation_it_is_asked_to_write():
         uuid.uuid4(),
         "Eigenvalues\n\n" + r"Each \(\lambda\) solves it.",
     )
-    llm = MockProvider(answer=lambda prompt, schema: practice_answer(prompt))
+    llm = MockProvider()
 
     practice._write(
         "Eigenvalue", r"A number \(\lambda\).", [passage], "0" * 64, llm, FakeReranker()
     )
 
-    [(prompt, _)] = llm.calls
+    [prompt] = [p for p, _ in llm.calls if p.name == "practice_items"]
     assert r"Concept: Eigenvalue: A number $\lambda$." in prompt.user
     assert r"Each $\lambda$ solves it." in prompt.user
     assert r"\(" not in prompt.user
+    # So are the option check's passages and options (decision record 35).
+    checks = [p for p, _ in llm.calls if p.name == "option_check"]
+    assert len(checks) == rules.OPTIONS
+    for check in checks:
+        assert r"Each $\lambda$ solves it." in check.user
+        assert r"\(" not in check.user
 
 
 def test_an_item_with_maths_its_passages_do_not_show_is_dropped():
@@ -134,12 +157,12 @@ def test_an_item_with_maths_its_passages_do_not_show_is_dropped():
         + r"Its polynomial is \(\lambda^2 - 6\lambda + 1\), so each eigenvalue solves it.",
     )
 
-    def answer(prompt, schema):
+    def answer(prompt):
         items = practice_answer(prompt)
         items["flashcard"]["back"] = r"Its eigenvalues are $3 \pm 2\sqrt{2}$."
         return items
 
-    llm = MockProvider(answer=answer)
+    llm = MockProvider(answer=writing(answer))
 
     kept, dropped = practice._write(
         "Eigenvalue",
@@ -152,6 +175,95 @@ def test_an_item_with_maths_its_passages_do_not_show_is_dropped():
 
     assert dropped["flashcard"] == r"maths not in its passages (3 \pm 2\sqrt{2})"
     assert "flashcard" not in {draft.kind for draft, _ in kept}
+
+
+# --- the option check (decision record 35) ----------------------------------------
+
+THREADS = practice._Passage(
+    1,
+    uuid.uuid4(),
+    uuid.uuid4(),
+    "Threads\n\nA thread is a sequence of execution within a process.",
+)
+ALSO_RIGHT = "A sequence of execution within a process."
+
+
+def write_threads(llm):
+    """The items _write keeps from THREADS, by kind; why it dropped the
+    others; and the options the check was asked about, in order, with
+    their prompts."""
+    kept, dropped = practice._write(
+        "Thread", "A sequence of execution.", [THREADS], "0" * 64, llm, FakeReranker()
+    )
+    asked = [
+        (re.search(r"^Proposed answer: (.+)$", p.user, re.MULTILINE).group(1), p)
+        for p, _ in llm.calls
+        if p.name == "option_check"
+    ]
+    return {d.kind: d for d, _ in kept}, dropped, asked
+
+
+def test_each_option_is_judged_alone_and_the_item_kept_when_only_its_answer_is_right():
+    kept, dropped, asked = write_threads(MockProvider())
+
+    assert "multiple_choice" not in dropped
+    mc = kept["multiple_choice"].content
+    right = mc["options"][mc["correct"]]
+    # Its answer first, then each wrong one in the order shown.
+    assert [option for option, _ in asked] == [
+        right,
+        *(o for o in mc["options"] if o != right),
+    ]
+    for option, prompt in asked:
+        assert f"Question: {mc['question']}\n" in prompt.user
+        assert THREADS.text in prompt.user
+        # Shown no other option: each is judged on its own.
+        assert not any(o in prompt.user for o in mc["options"] if o != option)
+
+
+def test_a_question_another_option_also_answers_is_dropped():
+    # As the owner's ratio question was: two of its options were right.
+    def two_right(prompt):
+        items = practice_answer(prompt)
+        items["multiple_choice"]["wrong"][1] = ALSO_RIGHT
+        return items
+
+    kept, dropped, asked = write_threads(MockProvider(answer=writing(two_right)))
+
+    assert dropped == {"multiple_choice": practice.ANOTHER_RIGHT}
+    assert set(kept) == {"short_answer", "true_false", "flashcard"}
+    # Asking stops at the option judged right.
+    assert asked[-1][0] == ALSO_RIGHT
+
+
+def test_a_question_whose_answer_is_judged_wrong_is_dropped_and_asked_no_more():
+    def answer(prompt, schema):
+        if prompt.name == "option_check":
+            return {"reason": "The passages say otherwise.", "correct": False}
+        return simple_answer(prompt, schema)
+
+    kept, dropped, asked = write_threads(MockProvider(answer=answer))
+
+    assert dropped == {"multiple_choice": practice.ANSWER_WRONG}
+    assert "multiple_choice" not in kept
+    assert len(asked) == 1
+
+
+def test_a_question_whose_options_cannot_be_checked_is_dropped_alone():
+    class CannotCheck(MockProvider):
+        def generate_structured(self, prompt, schema):
+            if prompt.name == "option_check":
+                self.calls.append((prompt, schema))
+                raise LLMError("Could not reach Ollama. Is it running?")
+            return super().generate_structured(prompt, schema)
+
+    kept, dropped, _ = write_threads(CannotCheck())
+
+    assert dropped == {
+        "multiple_choice": "its options could not be checked "
+        "(Could not reach Ollama. Is it running?)"
+    }
+    assert set(kept) == {"short_answer", "true_false", "flashcard"}
 
 
 def test_preparing_a_concept_writes_four_checked_items_from_its_passages(
@@ -184,13 +296,22 @@ def test_preparing_a_concept_writes_four_checked_items_from_its_passages(
         assert item.metadata_json["support"] >= practice.MIN_SUPPORT
         assert (item.model_name, item.prompt_version) == (
             "mock-llm",
-            "practice_items/v2",
+            "practice_items/v3",
         )
         assert session.get(ReviewSchedule, item.id).box == 0
     generation = session.get(GeneratedArtifact, generation_id)
     assert (generation.status, generation.metadata_json["kept"]) == ("ready", 4)
     mc = items["multiple_choice"].content
     assert mc["options"][mc["correct"]].startswith("Threads A thread is")
+    assert {
+        kind: item.metadata_json.get("options_checked_by")
+        for kind, item in items.items()
+    } == {
+        "short_answer": None,
+        "multiple_choice": "option_check/v1",
+        "true_false": None,
+        "flashcard": None,
+    }
     truth = rules.wanted_truth(generation.source_version)
     assert items["true_false"].content["truth"] is truth
     assert f"that is {'true' if truth else 'false'} according to" in prompt.user
@@ -211,9 +332,7 @@ def test_items_failing_a_check_are_dropped_and_counted(
     def flawed(prompt):
         answer = practice_answer(prompt)
         answer["short_answer"]["question"] = "What does passage 1 describe?"
-        answer["multiple_choice"]["options"][1] = answer["multiple_choice"]["options"][
-            0
-        ]
+        answer["multiple_choice"]["wrong"][0] = answer["multiple_choice"]["answer"]
         answer["true_false"]["true"] = not answer["true_false"]["true"]
         return answer
 
@@ -245,6 +364,8 @@ def test_items_their_passages_do_not_support_are_never_stored(
     assert generation.error.startswith("No item passed the checks: short answer: not ")
     assert "(0.20)" in generation.error
     assert session.scalar(select(func.count()).select_from(LearningItem)) == 0
+    # Grounding comes first: an item it drops is never checked option by option.
+    assert not [p for p, _ in llm.calls if p.name == "option_check"]
 
 
 def test_a_failure_is_recorded_and_preparing_again_retries(
@@ -519,3 +640,36 @@ def test_an_item_is_retired_when_any_passage_it_cites_changes(
         c for c in practice.overview(session, env, llm).concepts if c.name == "Thread"
     )
     assert (state.state, state.items) == ("outdated", 0)
+
+
+def test_practice_an_earlier_prompt_wrote_is_out_of_date_until_written_again(
+    session: Session, session_factory
+):
+    # As practice_items/v2 left it (decision record 34): items written by a
+    # prompt since replaced, whose multiple choice was keyed by number.
+    llm = Practising(RULES, [SCHEDULING_CONCEPTS])
+    env, _ = scheduling(session, session_factory, llm)
+    [generation_id] = prepare(session, session_factory, env, ["Thread"], llm)
+    thread = named(session, env, "Thread")
+    session.get(GeneratedArtifact, generation_id).prompt_version = "practice_items/v2"
+    for item in items_of(session, thread).values():
+        item.prompt_version = "practice_items/v2"
+    session.commit()
+
+    def state():
+        return next(
+            (c.state, c.items)
+            for c in practice.overview(session, env, llm).concepts
+            if c.name == "Thread"
+        )
+
+    # Still practised, but offered to be written again.
+    assert state() == ("outdated", 4)
+
+    prepare(session, session_factory, env, ["Thread"], llm)
+
+    assert state() == ("ready", 4)
+    assert {i.prompt_version for i in items_of(session, thread).values()} == {
+        "practice_items/v3"
+    }
+    assert len(items_of(session, thread, retired=True)) == 4

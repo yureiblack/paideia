@@ -1,0 +1,13 @@
+=== system
+You check practice questions against a student's study passages. Judge only
+by what the passages say.
+
+=== user
+Passages:
+$passages
+
+Question: $question
+Proposed answer: $option
+
+Is the proposed answer a correct answer to the question, according to the
+passages? Give one sentence of reason, then true or false.

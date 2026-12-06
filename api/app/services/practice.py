@@ -5,7 +5,9 @@ Purpose
 Preparing practice for a concept asks the model for four items, one of each
 kind, from the concept's own passages. The backend checks every item before
 keeping it (app/practice.py), and keeps an item only if the search reranker
-finds its answer in the passages it cites. Items are written on request, in
+finds its answer in the passages it cites. A multiple-choice item is kept
+only if, asked of each option alone, the model judges its answer the one
+right option (decision record 35). Items are written on request, in
 the background, one concept at a time; the same passages, model and prompt
 never write twice. When a concept's passages change, its items stop being
 practised, and preparing it again writes new ones and retires the old, kept
@@ -67,13 +69,17 @@ from app.services import sources, summaries
 logger = logging.getLogger(__name__)
 
 ARTIFACT_TYPE = "practice_set"
-PROMPT = ("practice_items", "v2")
+PROMPT = ("practice_items", "v3")
 # Which computed exercises fit a concept (decision record 27): the model
 # chooses from the catalogue, the concept's passages must use the type's
 # words, and a concept gets at most this many.
 EXERCISE_PROMPT = ("exercise_types", "v1")
 MAX_EXERCISES = 2
 MIN_SUPPORT = 0.5  # the reranker's score of an answer against its passages
+# Each option of a multiple-choice item, judged alone (decision record 35).
+OPTION_CHECK = ("option_check", "v1")
+ANSWER_WRONG = "its answer judged wrong by its passages"
+ANOTHER_RIGHT = "another option judged right by its passages"
 CHANGED = "The material changed before the practice items were written."
 # Nothing records a practice session: answers less than SESSION_GAP apart
 # belong to the same one (decision record 19). The history shows the last
@@ -111,11 +117,12 @@ def answer_schema(n: int) -> type[BaseModel]:
         sources: sources_
 
     class MultipleChoice(BaseModel):
+        # The right answer in words, never an option's number (record 34).
         question: str = text(rules.QUESTION_CHARS)
-        options: list[Annotated[str, text(rules.OPTION_CHARS)]] = Field(
-            min_length=rules.OPTIONS, max_length=rules.OPTIONS
+        answer: str = text(rules.OPTION_CHARS)
+        wrong: list[Annotated[str, text(rules.OPTION_CHARS)]] = Field(
+            min_length=rules.OPTIONS - 1, max_length=rules.OPTIONS - 1
         )
-        correct: int = Field(ge=1, le=rules.OPTIONS)
         explanation: str = text(rules.ANSWER_CHARS)
         sources: sources_
 
@@ -137,6 +144,14 @@ def answer_schema(n: int) -> type[BaseModel]:
         flashcard: Flashcard
 
     return Answer
+
+
+class Verdict(BaseModel):
+    """The option check's answer: its reason first, so the verdict follows
+    from it."""
+
+    reason: str
+    correct: bool
 
 
 # --- what an item is written from ------------------------------------------
@@ -285,7 +300,7 @@ def _write(
     candidates = {
         "short_answer": rules.short_answer(sa.question, sa.answer, sa.sources),
         "multiple_choice": rules.multiple_choice(
-            mc.question, mc.options, mc.correct, mc.explanation, mc.sources, key
+            mc.question, mc.answer, mc.wrong, mc.explanation, mc.sources, key
         ),
         "true_false": rules.true_false(
             tf.statement, tf.true, tf.explanation, tf.sources, truth
@@ -301,16 +316,51 @@ def _write(
         if isinstance(draft, str):
             dropped[kind] = draft
             continue
-        support = max(
-            reranker.score(
-                draft.claim, [texts[n] for n in dict.fromkeys(draft.sources)]
-            )
-        )
+        cited = [texts[n] for n in dict.fromkeys(draft.sources)]
+        support = max(reranker.score(draft.claim, cited))
         if support < MIN_SUPPORT:
             dropped[kind] = f"not supported by its passages ({support:.2f})"
             continue
+        if kind == "multiple_choice" and (reason := _check_options(draft, cited, llm)):
+            dropped[kind] = reason
+            continue
         kept.append((draft, support))
     return kept, dropped
+
+
+def _check_options(
+    draft: rules.Draft, cited: list[str], llm: LLMProvider
+) -> str | None:
+    """Why a multiple-choice item is dropped, or None to keep it. The model
+    is asked of each option alone whether it answers the question, by the
+    passages the item cites, and the item is kept only if its own answer is
+    the one option judged right (decision record 35). Grounding cannot tell:
+    the reranker scores any option about the passages as supported, true or
+    false. The answer is asked first, and asking stops once the item is
+    dropped. An item whose options could not all be checked is dropped too;
+    the others stand, as they do when exercises cannot be chosen."""
+    content = draft.content
+    options, correct = content["options"], content["correct"]
+    right = options[correct]
+    others = [option for n, option in enumerate(options) if n != correct]
+
+    def judged_right(option: str) -> bool:
+        prompt = prompting.render(
+            *OPTION_CHECK,
+            passages=maths.for_model("\n\n".join(cited)),
+            question=maths.for_model(content["question"]),
+            option=maths.for_model(option),
+        )
+        return llm.generate_structured(prompt, Verdict).value.correct
+
+    try:
+        if not judged_right(right):
+            return ANSWER_WRONG
+        if any(judged_right(option) for option in others):
+            return ANOTHER_RIGHT
+    except LLMError as exc:
+        return f"its options could not be checked ({exc})"
+    return None
 
 
 def exercise_schema() -> type[BaseModel]:
@@ -453,6 +503,11 @@ def write_practice(
                         "sources": len(dict.fromkeys(draft.sources)),
                         "support": round(support, 3),
                         "generation_id": str(artifact.id),
+                        **(
+                            {"options_checked_by": "/".join(OPTION_CHECK)}
+                            if draft.kind == "multiple_choice"
+                            else {}
+                        ),
                     },
                 )
                 session.add(item)
@@ -643,6 +698,14 @@ def overview(
     items: defaultdict[uuid.UUID, int] = defaultdict(int)
     for item, _ in current:
         items[item.concept_id] += 1
+    # Concepts practised from items an earlier prompt wrote, in a way since
+    # changed: until written again, they are out of date (record 34). A
+    # computed exercise has a prompt of its own.
+    earlier = {
+        item.concept_id
+        for item, _ in current
+        if item.kind != "exercise" and item.prompt_version != _prompt_id()
+    }
     rows = []
     for concept in sorted(concepts.values(), key=lambda c: c.normalized_name):
         generation = generations.get(keys.get(concept.id))
@@ -651,7 +714,9 @@ def overview(
             state = generation.status
             error = generation.error if state == "failed" else None
         elif items[concept.id]:
-            state = "ready"  # written from earlier passages, all still there
+            # Written from earlier passages, all still there: ready, unless
+            # written by an earlier prompt.
+            state = "outdated" if concept.id in earlier else "ready"
         else:
             state = "outdated" if concept.id in stale else "none"
         known = states.get(concept.id, learner.State())
