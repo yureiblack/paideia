@@ -99,7 +99,7 @@ and the code around it decides everything that has to be right every time:
 | Which concepts might be related | Fixed rules: two concepts are a candidate pair only when a passage connects them. |
 | How a pair is related | The model picks one of six statements about the pair. Below a confidence of 0.5, it counts as no relationship. |
 | The order to learn in | Fixed rules, from the graph. The model only writes each stage's title. |
-| Which practice items are kept | The model writes them. The backend keeps an item only if its answer is found in the passages it cites. |
+| Which practice items are kept | The model writes them, a multiple-choice item's right answer in words, never by its number. The backend keeps an item only if its answer is found in the passages it cites. A multiple-choice item is also kept only if the model, asked about each option on its own, judges its answer the one right option. |
 | A page's maths, read from its image | The model transcribes the page. The backend uses it only if its digits, operators and letters agree with the PDF's own text. |
 | The maths in what the model writes | The model may quote maths, never work it out. A formula it writes must show what its passages show. |
 | An exercise's numbers and its answer | The backend makes the numbers and computes the answer exactly, step by step. The model only picks which types of exercise fit a concept, from a fixed list, kept only if the concept's passages use the type's words. |
@@ -556,7 +556,7 @@ this phase's fixes:
 
 ([record 22](docs/architecture/22-testing-and-ci.md))
 
-- **Backend:** 1,086 tests with pytest, on a real Postgres with pgvector.
+- **Backend:** 1,093 tests with pytest, on a real Postgres with pgvector.
   - Each test is rolled back, and test PDFs are built in code.
   - The suite covers unit, API, database integration, ingestion,
     retrieval, scheduling and job tests.

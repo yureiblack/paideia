@@ -118,8 +118,8 @@ def practice_answer(prompt) -> dict:
         "short_answer": {"question": "Explain this.", "answer": text, "sources": [1]},
         "multiple_choice": {
             "question": "Which is right?",
-            "options": [text, "Something else.", "Another thing.", "None of these."],
-            "correct": 1,
+            "answer": text,
+            "wrong": ["Something else.", "Another thing.", "None of these."],
             "explanation": text,
             "sources": [1],
         },
@@ -133,16 +133,35 @@ def practice_answer(prompt) -> dict:
     }
 
 
+def _plain(text: str) -> str:
+    return " ".join(text.split()).casefold()
+
+
+def option_verdict(prompt) -> dict:
+    """The option check's verdict on the one option it is shown: right if
+    the option, but for its last full stop, is written in the passages.
+    practice_answer's answer is taken from them, and its wrong ones are not."""
+    passages, _, rest = prompt.user.partition("\n\nQuestion: ")
+    option = re.search(r"^Proposed answer: (.+)$", rest, re.MULTILINE).group(1)
+    right = _plain(option).rstrip(".") in _plain(passages)
+    return {
+        "reason": "The passages say so." if right else "The passages do not say so.",
+        "correct": right,
+    }
+
+
 def simple_answer(prompt, schema) -> dict:
     """A valid answer of the shape the schema asks for. A summary: one key
     point per allowed number, as few as the schema allows, each citing its
     number. Concepts: one per passage, "Concept 1" and so on, each citing
     its passage. Relationships: every pair related, with confidence 0.8.
     Roadmap stages: "Title 1" and so on. Practice items: practice_answer.
-    Exercise types: none."""
+    The option check: option_verdict. Exercise types: none."""
     properties = schema.model_json_schema()["properties"]
     if "exercises" in properties:
         return {"exercises": []}
+    if "correct" in properties:
+        return option_verdict(prompt)
     if "decisions" in properties:
         return {"decisions": relationship_answer(schema, choice=5, confidence=0.8)}
     if "short_answer" in properties:

@@ -499,8 +499,10 @@ class RoadmapState(BaseModel):
 class PracticeConcept(BaseModel):
     """One concept's practice. state is about its items: none (never
     prepared), pending, generating, ready, failed (error says why), or
-    outdated (its material changed since its items were written; they are no
-    longer practised). items: how many are practised.
+    outdated: its material changed since its items were written, which are
+    then no longer practised, or an earlier prompt wrote them, which are
+    practised until written again (decision record 34). items: how many are
+    practised.
 
     The rest is the learner's state, worked out from their answers to the
     concept's items: review is new (items, no answers yet), due (its next

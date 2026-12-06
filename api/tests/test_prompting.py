@@ -24,11 +24,15 @@ RELEASED = {
     "document_summary/v2": "42cb382040afddd367ef2b6c813d6e5765b73ffdfcb4d785e0ed667c08455417",
     "environment_summary/v2": "3530eada05b7a5bd1b65cbf83243dc1a727021ee1ef9c6475d1754443c373f79",
     "practice_items/v2": "ed84a9ad36815e7f0fb36c54cacd1d56460ed52e8b34b6232c3de5aade0e9196",
+    # Record 34: the right answer in words, never its number.
+    "practice_items/v3": "b68fd7873fd220d409515f9fb0a216b7495e6014a59b0fad2c58c4fa5cab2371",
     "relationship/v1": "1990b4c79f86eed0f846939af9a0aafcd61e3b3b220b7a7251bd5510d3fd4925",
     "roadmap_stages/v1": "28d49ca8cffcb2a49b6102a51353291ebe1b867b5814e15f2b48e7508e583b33",
     "page_transcription/v1": "d1282ff39447cdb0b3799e94bf8acdee15bc056f12fa12a707cf1b6cb0a96333",
     "figure_reading/v1": "9dc8df43aafd3342e1a3b1a2e78a5b9c8e819d707c325688267a4555ac3e608f",
     "exercise_types/v1": "aeac49e2a8705de3805fbc6d5afa41b2624d2703ae8db9a45dbd67cef434d187",
+    # Record 35: each multiple-choice option judged alone.
+    "option_check/v1": "d033ed8494ec01ea8c9ac3f5b10bac1d99f232e8e1e0ce6c9c921344a1afe229",
 }
 
 

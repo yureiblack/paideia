@@ -298,7 +298,8 @@ export type RoadmapState = {
 
 // Practice: items written from a concept's passages, checked by the backend.
 // state is about the items: none (never prepared), outdated (its material
-// changed, so its items are no longer practised), and so on. The rest is
+// changed, so its items are no longer practised; or an earlier prompt wrote
+// them, practised until written again: decision record 34), and so on. The rest is
 // the learner's state, worked out from their answers: review is new (items,
 // no answers), due (by the end of the learner's day) or scheduled, and null
 // without items; gap_days is the gap between reviews; attention says why it

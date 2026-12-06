@@ -17,7 +17,9 @@ tested directly.
   rule about prose looks only at the prose, so the | of |A| or the * of A*
   inside a formula is not formatting, and the length limits count each
   formula as one character, with maths.FORMULA_CHARS for their LaTeX.
-- Multiple-choice options must differ, lose any numbering the model gave
+- A multiple-choice item is its right answer and three wrong ones, as the
+  model wrote them; the model never names the right one by number (decision
+  record 34). The options must differ and lose any numbering the model gave
   them, and are shuffled with a fixed seed, so the right answer's position
   gives nothing away and is the same every time.
 - A true/false statement must be true or false as asked: the backend, not
@@ -151,14 +153,18 @@ def short_answer(question: str, answer: str, sources: Sequence[int]) -> Draft | 
 
 def multiple_choice(
     question: str,
-    options: Sequence[str],
-    correct: int,
+    answer: str,
+    wrong: Sequence[str],
     explanation: str,
     sources: Sequence[int],
     seed: str,
 ) -> Draft | str:
-    """correct counts from 1, as the model gives it. Stored options are
-    shuffled with seed, and correct becomes their index from 0."""
+    """The right answer and the wrong ones as the model wrote them, never an
+    option's number (decision record 34): a number may count from 0 or from
+    1, and the model's came out one option early in one item of five. The
+    options are the answer and the wrong ones, shuffled with seed; correct
+    is the answer's place among them, counted from 0."""
+    options = [answer, *wrong]
     if reason := formula_problem(question, explanation, *options):
         return reason
     clean_question = tidy(question, QUESTION_CHARS)
@@ -167,8 +173,8 @@ def multiple_choice(
     cleaned = [option for option in tidied if option]
     if not clean_question or not clean_explanation or len(cleaned) != len(tidied):
         return "formatting, a mention of passages, or too long"
-    if len(cleaned) != OPTIONS or not 1 <= correct <= OPTIONS:
-        return "not four options with one correct"
+    if len(cleaned) != OPTIONS:
+        return "not one right answer and three wrong ones"
     if len({option.casefold() for option in cleaned}) != OPTIONS:
         return "options repeat"
     order = list(range(OPTIONS))
@@ -176,10 +182,10 @@ def multiple_choice(
     content = {
         "question": clean_question,
         "options": [cleaned[i] for i in order],
-        "correct": order.index(correct - 1),
+        "correct": order.index(0),
         "explanation": clean_explanation,
     }
-    claim = f"{clean_question} {cleaned[correct - 1]}"
+    claim = f"{clean_question} {cleaned[0]}"
     return Draft("multiple_choice", content, tuple(sources), claim)
 
 

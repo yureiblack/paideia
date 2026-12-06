@@ -78,45 +78,54 @@ def test_mentions_of_passages_formatting_and_overlong_text_are_refused(text):
 
 
 def test_options_lose_their_numbering_and_are_shuffled_the_same_way_each_time():
-    options = [
-        "1. Mutual exclusion",
-        "2) No preemption",
-        "C: Priority scheduling",
-        "Hold and wait",
-    ]
+    def draft():
+        return multiple_choice(
+            "Which is not a condition for deadlock?",
+            "C: Priority scheduling",
+            ["1. Mutual exclusion", "2) No preemption", "Hold and wait"],
+            "It is not one of the four.",
+            [1],
+            "seed",
+        )
 
-    draft = multiple_choice(
-        "Which is not a condition for deadlock?",
-        options,
-        3,
-        "It is not one of the four.",
-        [1],
-        "seed",
-    )
-    again = multiple_choice(
-        "Which is not a condition for deadlock?",
-        options,
-        3,
-        "It is not one of the four.",
-        [1],
-        "seed",
-    )
+    first = draft()
 
-    assert draft == again
-    assert sorted(draft.content["options"]) == [
+    assert first == draft()
+    assert sorted(first.content["options"]) == [
         "Hold and wait",
         "Mutual exclusion",
         "No preemption",
         "Priority scheduling",
     ]
-    assert draft.content["options"][draft.content["correct"]] == "Priority scheduling"
-    assert draft.claim == "Which is not a condition for deadlock? Priority scheduling"
+    assert first.content["options"][first.content["correct"]] == "Priority scheduling"
+    assert first.claim == "Which is not a condition for deadlock? Priority scheduling"
+
+
+def test_the_key_is_the_answer_the_model_wrote_never_a_number():
+    # The cause of record 34: the model named the right option by number and
+    # sometimes counted from 0. Now it writes the answer itself, and the key
+    # is that answer wherever the shuffle puts it.
+    for seed in ("a", "b", "c", "d", "e", "f", "g", "h"):
+        draft = multiple_choice(
+            "Which operation is meaningful for ratio attributes only?",
+            "Computing the ratio of two values",
+            [
+                "Comparing two values for equality",
+                "Ordering values by less than or greater than",
+                "Calculating the difference between two values",
+            ],
+            "Only ratio attributes give ratios meaning.",
+            [1],
+            seed,
+        )
+        options = draft.content["options"]
+        assert options[draft.content["correct"]] == "Computing the ratio of two values"
 
 
 def test_the_right_option_lands_in_different_places_for_different_items():
     places = {
         multiple_choice(
-            "Q?", ["A one", "B two", "C three", "D four"], 2, "Why.", [1], seed
+            "Q?", "C three", ["A one", "B two", "D four"], "Why.", [1], seed
         ).content["correct"]
         for seed in ("a", "b", "c", "d", "e", "f", "g", "h")
     }
@@ -124,16 +133,20 @@ def test_the_right_option_lands_in_different_places_for_different_items():
 
 
 @pytest.mark.parametrize(
-    ("options", "correct", "reason"),
+    ("answer", "wrong", "reason"),
     [
-        (["Paging", "paging", "TLB", "Frames"], 1, "options repeat"),
-        (["Paging", "TLB", "Frames"], 1, "not four options with one correct"),
-        (["Paging", "TLB", "Frames", "Swap"], 5, "not four options with one correct"),
-        (["Paging", "TLB (passage 1)", "Frames", "**Swap**"], 1, None),
+        ("Paging", ["paging", "TLB", "Frames"], "options repeat"),
+        ("Paging", ["TLB", "Frames"], "not one right answer and three wrong ones"),
+        (
+            "Paging",
+            ["TLB", "Frames", "Swap", "Disk"],
+            "not one right answer and three wrong ones",
+        ),
+        ("Paging", ["TLB (passage 1)", "Frames", "**Swap**"], None),
     ],
 )
-def test_options_must_be_four_distinct_and_plain(options, correct, reason):
-    result = multiple_choice("Q?", options, correct, "Why.", [1], "seed")
+def test_options_must_be_four_distinct_and_plain(answer, wrong, reason):
+    result = multiple_choice("Q?", answer, wrong, "Why.", [1], "seed")
     if reason:
         assert result == reason
     else:
@@ -298,15 +311,16 @@ def test_an_answer_with_maths_worked_out_drops_the_item():
 
 
 def test_wrong_options_may_have_maths_of_their_own():
+    polynomials = [
+        r"$\lambda^2 - 6\lambda + 1$",
+        r"$\lambda^2 + 6\lambda + 1$",
+        r"$\lambda^2 - 1$",
+        r"$6\lambda$",
+    ]
     draft = multiple_choice(
         "Which is its characteristic polynomial?",
-        [
-            r"$\lambda^2 - 6\lambda + 1$",
-            r"$\lambda^2 + 6\lambda + 1$",
-            r"$\lambda^2 - 1$",
-            r"$6\lambda$",
-        ],
-        1,
+        polynomials[0],
+        polynomials[1:],
         "It is the polynomial of this matrix.",
         [1],
         "seed",
@@ -315,13 +329,8 @@ def test_wrong_options_may_have_maths_of_their_own():
 
     wrong_answer = multiple_choice(
         "Which is its characteristic polynomial?",
-        [
-            r"$\lambda^2 - 6\lambda + 1$",
-            r"$\lambda^2 + 6\lambda + 1$",
-            r"$\lambda^2 - 1$",
-            r"$6\lambda$",
-        ],
-        2,
+        polynomials[1],
+        [polynomials[0], *polynomials[2:]],
         "It is the second.",
         [1],
         "seed",

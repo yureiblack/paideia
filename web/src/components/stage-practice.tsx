@@ -110,8 +110,9 @@ function Problems({ concepts }: { concepts: PracticeConcept[] }) {
       ))}
       {outdated.length > 0 && (
         <li>
-          The material changed for {outdated.map((c) => c.name).join(", ")}; their
-          earlier items are no longer practised until prepared again.
+          Practice for {outdated.map((c) => c.name).join(", ")} is out of date: its
+          material changed, or it was written before practice was written the way
+          it is now. Prepare it again to write it afresh.
         </li>
       )}
     </ul>
