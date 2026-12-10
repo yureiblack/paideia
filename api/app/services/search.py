@@ -74,8 +74,11 @@ def keyword_search(
 
     Words match in any form ("processes" finds "process"). ts_rank scores a
     chunk by how many of the query's words it contains and how often, and a
-    match in a heading counts for more than one in body text. Ties are broken
-    by id so results are stable.
+    match in a heading counts for more than one in body text.
+
+    Those counts tie often. A tie goes to the earlier material: the document
+    added first, then the earlier passage in it. Never to the id, which is new
+    for every upload, so the same library ranks the same however it was built.
     """
     if not query.strip():
         return []
@@ -88,7 +91,7 @@ def keyword_search(
             Document.environment_id == environment_id,
             DocumentChunk.search_vector.bool_op("@@")(ts_query),
         )
-        .order_by(rank.desc(), DocumentChunk.id)
+        .order_by(rank.desc(), Document.created_at, Document.id, DocumentChunk.ordinal)
         .limit(limit)
     )
     return [
@@ -175,14 +178,20 @@ def reciprocal_rank_fusion(
     earnings add up, so an item near the top of both lists beats one at the
     top of only one. Only positions count, never the lists' own scores, so a
     keyword score and a cosine similarity never need a common scale. An item
-    missing from a list simply earns nothing there. Ties are broken by id, so
-    the order is always the same.
+    missing from a list simply earns nothing there.
+
+    Equal sums are common: first in one list ties with first in the other. A
+    tie goes to the item with the better best place, then to the one holding
+    it in the earlier list. Never to the id, which is new for every upload, so
+    the same lists always merge the same way.
     """
     scores: dict[uuid.UUID, float] = defaultdict(float)
-    for ranking in rankings:
+    best: dict[uuid.UUID, tuple[int, int]] = {}  # (place, which list)
+    for which, ranking in enumerate(rankings):
         for rank, item in enumerate(ranking, start=1):
             scores[item] += 1.0 / (k + rank)
-    return sorted(scores.items(), key=lambda pair: (-pair[1], pair[0]))
+            best[item] = min(best.get(item, (rank, which)), (rank, which))
+    return sorted(scores.items(), key=lambda pair: (-pair[1], best[pair[0]]))
 
 
 @dataclass(frozen=True)

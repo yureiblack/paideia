@@ -31,6 +31,21 @@ def _score(value: float | None) -> str:
     return "n/a" if value is None else f"{value:.3f}"
 
 
+# Words that keep their capital inside a sentence.
+_PROPER_WORDS = {"Greek"}
+
+
+def _in_sentence(label: str) -> str:
+    """A label as it reads inside a sentence: its first word lowercased when
+    it is an ordinary word, "A sign flipped" as "a sign flipped". Nothing
+    else changes: Δ, Σ, Var and Re keep their case wherever they are, and
+    so does a proper word, as Greek."""
+    first = label.split(" ", 1)[0]
+    if first in _PROPER_WORDS or not re.fullmatch(r"[A-Z][a-z']*", first):
+        return label
+    return label[0].lower() + label[1:]
+
+
 def _cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
@@ -412,9 +427,9 @@ def findings(results: dict) -> str:
         f"- Planted mistakes: {caught} of {planted} caught ({_share(caught, planted)})."
     )
     if always:
-        out.append(f"- Always caught: {'; '.join(always).lower()}.")
+        out.append(f"- Always caught: {'; '.join(map(_in_sentence, always))}.")
     if never:
-        out.append(f"- Never caught: {'; '.join(never).lower()}.")
+        out.append(f"- Never caught: {'; '.join(map(_in_sentence, never))}.")
     rows = results["reading"]["notation"]
     weak = sorted(
         (r["whole_right"] / r["whole_formulas"], r["label"])
@@ -424,7 +439,9 @@ def findings(results: dict) -> str:
     if weak:
         out.append(
             "- The notation read least well, whole page: "
-            + "; ".join(f"{label.lower()} {100 * share:.0f}%" for share, label in weak)
+            + "; ".join(
+                f"{_in_sentence(label)} {100 * share:.0f}%" for share, label in weak
+            )
             + "."
         )
     retrieval = results.get("retrieval")
@@ -520,7 +537,7 @@ def headline(results: dict) -> str:
     if retrieval:
         for v in retrieval["variants"].values():
             lines.append(
-                f"Search, the app's method, MRR@10 with {v['name'].lower()}: "
+                f"Search, the app's method, MRR@10 with {_in_sentence(v['name'])}: "
                 f"{_score(v['methods']['hybrid_rerank']['rr']['all'])}"
             )
     return "\n".join(lines)

@@ -41,9 +41,9 @@ image.
 <!-- maths:run -->
 | | |
 |---|---|
-| Run | 2026-12-10T05:21:13+00:00 |
-| Commit | 86bf841 with uncommitted changes |
-| Inputs fingerprint | 5afbabfffe9e |
+| Run | 2026-12-10T15:35:19+00:00 |
+| Commit | 3e608cb with uncommitted changes |
+| Inputs fingerprint | 84354f18a129 |
 | Machine | Apple M3 Pro, 18 GB, macOS-27.2.1-arm64-arm-64bit-Mach-O |
 | Model | hf.co/mradermacher/OvisOCR3-GGUF:Q8_0, prompt page_transcription/v2 |
 | Typesetting | Tectonic 0.17.0 |
@@ -60,9 +60,9 @@ image.
 - The app would keep the model's reading of 20 of 20 pages, and 835 of their 860 formulas are right; the check let a differing formula through on 12 of the pages it accepted throughout.
 - Of the model's 27 wrong readings the check refused 5; of its 12 right readings it refused 0.
 - Planted mistakes: 505 of 784 caught (64%).
-- Always caught: a sign flipped (+ and −); a digit changed; a greek letter changed; δ read as δ, or δ as δ; a prime dropped (f′ read as f); a square root dropped; a big operator changed (σ for ∫, π for σ); ∂ read as d; a set relation reversed (∈ and ∉, ⊆ and ⊇); a set operation changed (∪ and ∩); a quantifier or connective changed (∀ and ∃, ∧ and ∨); a relation changed (≤ and ≥, ≠ read as =); a matrix entry left out; a displayed formula left out.
+- Always caught: a sign flipped (+ and −); a digit changed; a Greek letter changed; Δ read as δ, or δ as Δ; a prime dropped (f′ read as f); a square root dropped; a big operator changed (Σ for ∫, Π for Σ); ∂ read as d; a set relation reversed (∈ and ∉, ⊆ and ⊇); a set operation changed (∪ and ∩); a quantifier or connective changed (∀ and ∃, ∧ and ∨); a relation changed (≤ and ≥, ≠ read as =); a matrix entry left out; a displayed formula left out.
 - Never caught: a variable's letter changed; a fraction turned upside down; a sum's or integral's bounds swapped; two matrix entries swapped.
-- The notation read least well, whole page: determinant bars 67%; probability (p(a | b), 𝔼, var, 𝒩) 68%; logic (∀, ∃, ¬, ∧, ∨, ⇒, ⇔) 68%; complex numbers (conjugate, re, im) 71%; aligned derivations 80%.
+- The notation read least well, whole page: determinant bars 67%; probability (P(A | B), 𝔼, Var, 𝒩) 68%; logic (∀, ∃, ¬, ∧, ∨, ⇒, ⇔) 68%; complex numbers (conjugate, Re, Im) 71%; aligned derivations 80%.
 - The app's search, MRR@10: 0.869 on the text layer, 0.883 with the model's readings, 0.891 with perfect readings; for maths typed as words 0.656, 0.729 and 0.708.
 - A page took the model 9.8 s (median, both attempts when needed): about 1.1 hours for a 400-page textbook.
 - Practice: 26 of 97 concepts were offered a computed exercise; 33 of 35 exercises were of a type their lecture teaches.
@@ -160,7 +160,7 @@ is in `api/evaluation/maths_compare.py`.
 <!-- maths:reading -->
 | Attempt | Pages usable | Formulas right | Pages with every formula right | Maths tokens wrong | Prose words wrong | Median seconds |
 |---|---|---|---|---|---|---|
-| Whole page | 20 of 20 | 831 of 860 (96.6%) | 8 of 20 | 1.0% | 0.6% | 9.8 |
+| Whole page | 20 of 20 | 831 of 860 (96.6%) | 8 of 20 | 1.0% | 0.3% | 9.8 |
 | In pieces | 19 of 20 | 771 of 808 (95.4%) | 4 of 19 | 1.7% | 0.1% | 11.7 |
 <!-- /maths:reading -->
 
@@ -329,15 +329,15 @@ A reading is wrong when any of its formulas is.
 <!-- maths:timing -->
 | Step | Time |
 |---|---|
-| Parse a page (text, blocks, headings) | 10.3 ms |
-| Find which pages hold maths | 9.5 ms a page |
-| Render a page for the model | 49.3 ms |
-| Read a page's text layer for the check | 38.7 ms |
-| Make page text and check it | 4.8 ms |
+| Parse a page (text, blocks, headings) | 10.0 ms |
+| Find which pages hold maths | 9.2 ms a page |
+| Render a page for the model | 48.7 ms |
+| Read a page's text layer for the check | 38.1 ms |
+| Make page text and check it | 4.6 ms |
 | The model's reading of a page, median | 9.8 s |
 | A 400-page textbook, at that rate | 1.1 hours |
-| Read the lectures again with read pages in place, and embed | 6.69 s for 20 pages |
-| Read the lectures again with truth pages in place, and embed | 6.88 s for 20 pages |
+| Read the lectures again with read pages in place, and embed | 6.55 s for 20 pages |
+| Read the lectures again with truth pages in place, and embed | 6.67 s for 20 pages |
 <!-- /maths:timing -->
 
 ## Finding the maths again
@@ -356,16 +356,16 @@ benchmark (`retrieval-benchmark.md`).
 | Lectures as | Method | Recall@5 | MRR@10 | Right passage first |
 |---|---|---|---|---|
 | The PDF's text layer (maths not read) | A. Semantic | 0.896 | 0.738 | 60% |
-| The PDF's text layer (maths not read) | B. Lexical | 0.917 | 0.843 | 79% |
-| The PDF's text layer (maths not read) | C. Hybrid (fused) | 0.938 | 0.839 | 77% |
+| The PDF's text layer (maths not read) | B. Lexical | 0.896 | 0.840 | 79% |
+| The PDF's text layer (maths not read) | C. Hybrid (fused) | 0.938 | 0.847 | 79% |
 | The PDF's text layer (maths not read) | D. Hybrid + reranker (the app) | 0.958 | 0.869 | 79% |
-| The model's readings, where the check accepted them | A. Semantic | 0.896 | 0.787 | 71% |
-| The model's readings, where the check accepted them | B. Lexical | 0.938 | 0.805 | 71% |
-| The model's readings, where the check accepted them | C. Hybrid (fused) | 0.979 | 0.853 | 77% |
+| The model's readings, where the check accepted them | A. Semantic | 0.917 | 0.791 | 71% |
+| The model's readings, where the check accepted them | B. Lexical | 0.917 | 0.804 | 71% |
+| The model's readings, where the check accepted them | C. Hybrid (fused) | 0.979 | 0.846 | 75% |
 | The model's readings, where the check accepted them | D. Hybrid + reranker (the app) | 1.000 | 0.883 | 79% |
 | Perfect readings | A. Semantic | 0.896 | 0.783 | 67% |
-| Perfect readings | B. Lexical | 0.958 | 0.804 | 71% |
-| Perfect readings | C. Hybrid (fused) | 0.979 | 0.840 | 75% |
+| Perfect readings | B. Lexical | 0.938 | 0.814 | 73% |
+| Perfect readings | C. Hybrid (fused) | 0.979 | 0.860 | 79% |
 | Perfect readings | D. Hybrid + reranker (the app) | 1.000 | 0.891 | 81% |
 <!-- /maths:retrieval -->
 
@@ -389,7 +389,7 @@ names (decision record 24):
 | Lectures as | Passages | LaTeX commands, most frequent | Environments |
 |---|---|---|---|
 | The PDF's text layer (maths not read) | 70 | none | none |
-| The model's readings, where the check accepted them | 76 | \frac 161, \mathbf 143, \begin 51, \mathbb 46, \partial 42, \to 38 | pmatrix 20, bmatrix 14, vmatrix 7, cases 6, aligned 4 |
+| The model's readings, where the check accepted them | 70 | \frac 161, \mathbf 143, \begin 51, \mathbb 46, \partial 42, \to 38 | pmatrix 20, bmatrix 14, vmatrix 7, cases 6, aligned 4 |
 | Perfect readings | 73 | \frac 162, \mathbf 142, \begin 52, \mathbb 46, \partial 42, \to 40 | pmatrix 20, array 10, vmatrix 7, cases 6, aligned 5, bmatrix 4 |
 <!-- /maths:latex-words -->
 

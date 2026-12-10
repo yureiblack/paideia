@@ -43,10 +43,11 @@ export function markSignedOut(queryClient: QueryClient) {
 
 export function useSignOut() {
   return useMutation({
+    // Ends the session only once the requests on their way are answered,
+    // and holds any new one, so none is refused for want of it (lib/api.ts).
     mutationFn: api.signOut,
     // A whole new page, on purpose, rather than the router: nothing of the
-    // library stays in memory, and no request still on its way can answer
-    // into it.
+    // library stays in memory, and what was held is never sent.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     onSuccess: () => window.location.assign("/sign-in"),
   });

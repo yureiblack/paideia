@@ -9,13 +9,14 @@ tested in test_retrieval_quality.py.
 
 import asyncio
 import uuid
+from datetime import timedelta
 
 import pytest
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app import storage
-from app.models import DocumentChunk, Environment
+from app.models import Document, DocumentChunk, Environment
 from app.schemas import EnvironmentCreate
 from app.services import documents as document_service
 from app.services import environments as environment_service
@@ -44,9 +45,11 @@ def environment(session: Session, name: str = "Operating Systems") -> Environmen
     return environment_service.create_environment(session, EnvironmentCreate(name=name))
 
 
-def processed(session, session_factory, parsed=LECTURE, env=None) -> uuid.UUID:
+def processed(
+    session, session_factory, parsed=LECTURE, env=None, source="placeholder"
+) -> uuid.UUID:
     async def chunks():
-        yield pdfs.pdf("placeholder")
+        yield pdfs.pdf(source)
 
     staged = asyncio.run(storage.stage_upload(chunks(), max_bytes=10_000_000))
     document_id = document_service.create_document(
@@ -93,12 +96,61 @@ def test_fusion_rewards_agreement_and_counts_items_from_one_list():
     ]
 
 
-def test_fusion_breaks_ties_by_id():
-    first, second = uuid.UUID(int=1), uuid.UUID(int=2)
+def test_fusion_breaks_ties_by_best_place_then_by_list_never_by_id():
+    # With k = 0, f and x earn 1 each, first in one list, and y earns
+    # 1/2 + 1/2, second in both: all three tie. Their ids run against the
+    # expected order.
+    f, x, y = (uuid.UUID(int=n) for n in (3, 2, 1))
 
-    assert [item for item, _ in reciprocal_rank_fusion([[second], [first]])] == [
-        first,
-        second,
+    fused = reciprocal_rank_fusion([[f, y], [x, y]], k=0)
+
+    # f and x share the best place, first, and f holds it in the earlier
+    # list; y's best place is only second.
+    assert fused == [(f, 1.0), (x, 1.0), (y, 1.0)]
+
+    # The commonest tie: two items in swapped places. p is first in the
+    # earlier list.
+    p, q = uuid.UUID(int=5), uuid.UUID(int=4)
+    assert [item for item, _ in reciprocal_rank_fusion([[p, q], [q, p]])] == [p, q]
+
+
+def test_keyword_ties_go_to_the_earlier_document_then_the_earlier_passage(
+    session: Session, session_factory
+):
+    env = environment(session)
+    one = processed(session, session_factory, SIX_TOPICS, env, source="one")
+    two = processed(session, session_factory, SIX_TOPICS, env, source="two")
+    # The document with the larger id was added first, and every passage's id
+    # runs against the expected order, so no id can decide it.
+    first, then = sorted([one, two], reverse=True)
+    session.execute(
+        update(Document)
+        .where(Document.id == first)
+        .values(created_at=Document.created_at - timedelta(hours=1))
+    )
+    position = {first: 0, then: 1}
+    expected = sorted(
+        session.execute(
+            select(
+                DocumentChunk.id, DocumentChunk.document_id, DocumentChunk.ordinal
+            ).where(DocumentChunk.document_id.in_([one, two]))
+        ).all(),
+        key=lambda row: (position[row.document_id], row.ordinal),
+    )
+    # Rewritten last first, so the rows are not stored in the expected order.
+    for n, row in reversed(list(enumerate(expected))):
+        session.execute(
+            update(DocumentChunk)
+            .where(DocumentChunk.id == row.id)
+            .values(id=uuid.UUID(int=1000 - n))
+        )
+    session.expire_all()
+
+    hits = keyword_search(session, env.id, "task", limit=len(expected))
+
+    assert len(hits) == 12 and len({hit.score for hit in hits}) == 1
+    assert [(hit.chunk.document_id, hit.chunk.ordinal) for hit in hits] == [
+        (row.document_id, row.ordinal) for row in expected
     ]
 
 

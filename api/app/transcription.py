@@ -142,6 +142,7 @@ _HTML_TAG = re.compile(
 )
 _TABLE_ROW = re.compile(r"^\s*\|.*\|\s*$")
 _TABLE_SEPARATOR = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
+_LETTER = re.compile(r"[^\W\d_]")
 
 
 def _signature(text: str) -> str:
@@ -151,23 +152,43 @@ def _signature(text: str) -> str:
 def _without_margins(
     lines: list[str], margins: tuple[str, ...], body: str
 ) -> list[str]:
-    """The lines without the running header and footer: as many copies of a
-    margin line as the transcription has beyond those the page's body has
-    too, since a section heading can read like the running header."""
+    """The lines without the running header and footer.
+
+    A transcription follows the page down, so it writes the header among its
+    first lines and the footer among its last: only the run of lines at
+    either end that read like a margin line can be them. A line within the
+    page never is, whatever it reads: a formula's "= -2", written on a line
+    of its own, reads like page 2 once signs are set aside.
+
+    Of a run, as many copies of each margin line go, outermost first, as the
+    transcription has beyond those the page's body has too, since a section
+    heading can read like the running header. The body's copies are counted
+    as text, a block or a line with a letter, such as a heading set in one
+    block with its paragraph. A text layer sets a formula a fragment a line
+    or a block, a matrix's entry or an exponent's "−1", and those are no
+    heading; so a page number goes from a page whose matrices hold it."""
     wanted = {_signature(m) for m in margins} - {""}
-    by_block = Counter(_signature(block) for block in body.split("\n\n"))
-    by_line = Counter(_signature(line) for line in body.split("\n"))
-    in_body = by_block | by_line  # a heading may be one line, or one block
+    by_block = Counter(
+        _signature(block) for block in body.split("\n\n") if _LETTER.search(block)
+    )
+    by_line = Counter(
+        _signature(line) for line in body.split("\n") if _LETTER.search(line)
+    )
+    in_body = by_block | by_line
     have = Counter(_signature(line) for line in lines)
     surplus = {s: have[s] - in_body[s] for s in wanted if have[s] > in_body[s]}
-    kept = []
-    for line in lines:
-        s = _signature(line)
-        if surplus.get(s, 0) > 0:
-            surplus[s] -= 1
-            continue
-        kept.append(line)
-    return kept
+    gone = set()
+    for run in (range(len(lines)), range(len(lines) - 1, -1, -1)):
+        for i in run:
+            if not lines[i].strip() or i in gone:
+                continue
+            s = _signature(lines[i])
+            if s not in wanted:
+                break
+            if surplus.get(s, 0) > 0:
+                surplus[s] -= 1
+                gone.add(i)
+    return [line for i, line in enumerate(lines) if i not in gone]
 
 
 def _html_tables(markdown: str) -> str:

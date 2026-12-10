@@ -59,6 +59,23 @@ scales, never need to be made comparable. 60 is the constant from the paper
 that introduced the method (Cormack, Clarke and Büttcher, 2009) and the usual
 choice since. Ties are broken by chunk id, so the order is always the same.
 
+*Amended 2026-12-10.* A chunk's id is new for every upload, so the same
+library built twice broke its ties differently. The maths benchmark's keyword
+and fused scores moved by up to 0.02 between runs with nothing changed. Ties
+are now broken without ids:
+- **Keyword search** ties often, as `ts_rank` counts matched words. A tie goes
+  to the earlier material: the document added first, then the earlier passage
+  in it.
+- **Fusion** ties whenever first in one list meets first in the other. A tie
+  goes to the item with the better best place, then to the one holding it in
+  the earlier list, keyword search's.
+
+Scoring keyword matches by passage length as well would have removed most
+ties, but ranked worse: MRR@10 0.746 against 0.799 on the maths benchmark's
+read pages. Giving fusion ties to the semantic list instead scored lower on
+the text layer (0.826 against 0.847) and on the true text (0.829 against
+0.860). The tests set ids against the expected order.
+
 A chunk found by only one search still counts. One consequence: a chunk
 without an embedding, from a document processed before Phase 05, is now found
 by its words.

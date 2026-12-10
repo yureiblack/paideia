@@ -113,6 +113,12 @@ the corpus into a fresh database three times. The report gives the mean, with
 the lowest and highest build beside the main score; each question records its
 reciprocal rank in every build.
 
+*Amended 2026-12-10.* Keyword search and fusion now break ties by place in
+the material, never by id (record 06, amended), so a fresh build ranks the
+same, in the app as in the benchmark. The three builds stay as the check of
+that. On the first run since, every method's lowest and highest build equal
+its mean; fused search, which had spread from 0.845 to 0.852, scores 0.846.
+
 ### Generation, judged on what the app writes
 
 The app does not answer questions, and its roadmap says chat is not its

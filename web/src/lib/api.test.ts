@@ -158,3 +158,79 @@ describe("a request refused for want of a session", () => {
     expect(heard).not.toHaveBeenCalled();
   });
 });
+
+describe("signing out", () => {
+  // A fetch whose answers wait until let go, and which records what was
+  // sent, in order.
+  function heldFetch() {
+    const sent: string[] = [];
+    const waiting: Array<() => void> = [];
+    let failSignOut = false;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        const { pathname } = new URL(url);
+        sent.push(`${init?.method ?? "GET"} ${pathname}`);
+        if (pathname === "/api/environments") {
+          await new Promise<void>((resolve) => waiting.push(resolve));
+        }
+        if (pathname === "/api/auth/sign-out" && init?.method === "POST" && failSignOut) {
+          return new Response(JSON.stringify({ detail: "Down" }), { status: 503 });
+        }
+        if (pathname === "/api/auth/sign-out") return new Response(null, { status: 204 });
+        if (pathname === "/api/auth/sign-in") {
+          return Response.json({ email: "learner@example.com", has_accounts: true });
+        }
+        return Response.json([]);
+      }),
+    );
+    return {
+      sent,
+      answer: () => waiting.shift()?.(),
+      failNextSignOut: () => (failSignOut = true),
+    };
+  }
+
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it("ends the session only after the requests on their way, and sends none after", async () => {
+    // Decision record 32: a request answered after the session ended was
+    // refused, as the learner left the practice page.
+    const network = heldFetch();
+    const onItsWay = api.listEnvironments();
+    await settle();
+
+    const signingOut = api.signOut();
+    const startedAfter = api.getEnvironment("e1");
+    await settle();
+    expect(network.sent).toEqual(["GET /api/environments"]);
+
+    network.answer();
+    await onItsWay;
+    await signingOut;
+    await settle();
+    expect(network.sent).toEqual(["GET /api/environments", "POST /api/auth/sign-out"]);
+
+    // A new session lets what waited be asked.
+    await api.signIn({ email: "learner@example.com", password: "right" });
+    await startedAfter;
+    expect(network.sent).toEqual([
+      "GET /api/environments",
+      "POST /api/auth/sign-out",
+      "POST /api/auth/sign-in",
+      "GET /api/environments/e1",
+    ]);
+  });
+
+  it("sends what waited if signing out fails", async () => {
+    const network = heldFetch();
+    network.failNextSignOut();
+
+    const signingOut = failure(api.signOut());
+    const startedDuring = api.getEnvironment("e1");
+
+    expect((await signingOut).status).toBe(503);
+    await startedDuring;
+    expect(network.sent).toEqual(["POST /api/auth/sign-out", "GET /api/environments/e1"]);
+  });
+});
