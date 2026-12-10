@@ -679,6 +679,8 @@ def test_every_report_table_is_made_from_the_results(pages):
         "truth": {"pages": 4, "accepted": 3, "rows": [{"lecture": "a.pdf", "page": 4, "reason": "Its digits differ."}]},
         "planted": {"pages": 3, "per_page": 3, "kinds": {
             "sign": {"label": "A sign flipped", "planted": 3, "caught": 3, "missed": []},
+            "delta": {"label": "Δ read as δ, or δ as Δ", "planted": 1, "caught": 1, "missed": []},
+            "greek": {"label": "A Greek letter changed", "planted": 1, "caught": 1, "missed": []},
             "fraction": {"label": "A fraction turned upside down", "planted": 2, "caught": 0,
                          "missed": [{"lecture": "a.pdf", "page": 1, "before": "\\frac{1}{2}", "after": "\\frac{2}{1}"}]},
         }},
@@ -720,12 +722,18 @@ def test_every_report_table_is_made_from_the_results(pages):
         in findings
     )
     assert "Never caught: a fraction turned upside down." in findings
-    assert "Always caught: a sign flipped." in findings
+    # A label's first word reads as in a sentence; its symbols and proper
+    # words keep their case.
+    assert (
+        "Always caught: a sign flipped; Δ read as δ, or δ as Δ; a Greek letter changed."
+        in findings
+    )
     assert "| a | 4 | Its digits differ. |" in tables["truth"]
     assert "`\\frac{1}{2}` → `\\frac{2}{1}`" in tables["planted"]
     assert "| Bijection | 08 | inverse |" in tables["practice"]
     assert "\\frac 2" in tables["latex-words"]
-    assert "Planted mistakes caught: 3 of 5" in maths_report.headline(results)
+    assert "Planted mistakes caught: 5 of 7" in maths_report.headline(results)
+    assert "MRR@10 with the PDF's text layer" in maths_report.headline(results)
 
 
 def test_the_results_file_keeps_only_the_formulas_read_wrong(pages):
