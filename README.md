@@ -80,7 +80,7 @@ and Learn:
 | Section | What it shows |
 |---|---|
 | **Overview** | Today's study plan, worked out from your answers: concepts to strengthen, reviews due, the next stage to learn, new material to skim. Each part has its reason and an estimate of the time it takes. Under it, every other section in one line of what it holds. |
-| **Materials** | Every PDF or picture, read page by page, with the steps of its reading shown as they happen. A scan, a photograph of a board or a screenshot is read by OCR. Each document has its own page for reading: its text page by page, set as the PDF sets it, headings and bold in bold and italics in italic, each figure as its picture, and its summary, as two tabs. Every change is followed step by step, then reported: what it added, removed and updated, and what it left as it was. Once a document's text is read, the local vision model reads its maths, each page checked against the PDF's own text, and its figures and tables: what is written in a figure is checked against it and read by summaries and practice like any passage; the model's description of a figure is never used. |
+| **Materials** | Every PDF or picture, read page by page, with the steps of its reading shown as they happen. A scan, a photograph of a board or a screenshot is read by OCR. Each document has its own page for reading: its text page by page, set as the PDF sets it, headings and bold in bold and italics in italic, each figure as its picture, and its summary, as two tabs. Every change is followed step by step, then reported: what it added, removed and updated, and what it left as it was. Once a document's text is read, a small local model made for reading documents reads its maths, each page checked against the PDF's own text, and the vision model reads its figures and tables: what is written in a figure is checked against it and read by summaries and practice like any passage; the model's description of a figure is never used. |
 | **Summary** | A summary of all the material, built from each document's summary. Every key point cites its passages. |
 | **Knowledge map** | The concepts, with definitions and the passages that explain them. For each concept: what it builds on, what builds on it, its parts, and what it is related to. Every relationship cites the passages it was found in. |
 | **Search** | Keyword search and search by meaning, fused and then reranked. Every result is a citation. "Show in page" opens the passage, highlighted in its page, and "Show scoring" shows how each result was ranked. |
@@ -123,7 +123,7 @@ flowchart LR
         api["FastAPI<br/>api/app"]
         worker["Worker process<br/>python -m app.worker"]
         search["fastembed on ONNX Runtime<br/>bge-small-en-v1.5 embeddings<br/>ms-marco cross-encoder"]
-        ollama["Ollama<br/>ministral-3:8b"]
+        ollama["Ollama<br/>ministral-3:8b<br/>OvisOCR3 page reader"]
         files[("data/<br/>uploaded PDFs")]
         subgraph docker["Docker Compose"]
             pg[("PostgreSQL 16 + pgvector<br/>all state, the job queue included")]
@@ -334,14 +334,18 @@ background job.
 
 A document's maths and figures are read with it (records 26, 29 and 31),
 between reading its text and writing its summary, so the text can be read
-and searched at once. The vision model transcribes each page that sets
-maths from its image, with the maths in LaTeX. A page is used only if what
-it shows agrees with the PDF's own text; if not, it is read again in two
-halves, and otherwise keeps its text. Each figure's labels and tables are
-read and checked against the figure the same way. Then the document is read
-again with what was read, and only what changed is redone. It takes about a
-minute a page of maths and a quarter of a minute a figure, so a textbook
-takes hours. Cancelling it keeps what was read and goes on to the summary.
+and searched at once. A page reader, OvisOCR3, a small model made for
+reading documents (record 36), transcribes each page that sets maths from
+its image, with the maths in LaTeX and the page's figures painted out. A
+page is used only if what it shows agrees with the PDF's own text. If not,
+it is read again piece by piece (record 37), each paragraph or formula seen
+larger and checked on its own, and a piece that still disagrees keeps the
+PDF's text there and nowhere else. The vision
+model reads each figure's labels and tables, checked against the figure the
+same way. Then the document is read again with what was read, and only what
+changed is redone. It takes about ten seconds a page of maths and a quarter
+of a minute a figure: a 76-page chapter in about a quarter of an hour.
+Cancelling it keeps what was read and goes on to the summary.
 
 ## Incremental updates
 
@@ -542,6 +546,12 @@ this phase's fixes:
   own text, 0.836 with the model's readings and 0.891 with perfect ones.
 - **A page takes the model about 83 s** (median, both attempts when
   needed): about nine hours for a 400-page textbook.
+- **Since record 36, OvisOCR3 reads the pages**, and since record 37 a
+  refused page is read again piece by piece. It is kept on all 20, with
+  835 of their 860 formulas right, at about 10 s a page, and search with
+  its readings scores 0.883. Most formulas it gets "wrong" are the same maths
+  written another way; read by hand, it makes about as many real mistakes
+  as ministral-3:8b did on fewer pages.
 - **On two real textbooks**, 20 pages each of *Interactive Linear Algebra*
   and OpenStax *Calculus*, judged against the page images in a second pass,
   the fixed check kept 24 pages read instead of 14, with the same 4 pages
@@ -556,7 +566,7 @@ this phase's fixes:
 
 ([record 22](docs/architecture/22-testing-and-ci.md))
 
-- **Backend:** 1,093 tests with pytest, on a real Postgres with pgvector.
+- **Backend:** 1,121 tests with pytest, on a real Postgres with pgvector.
   - Each test is rolled back, and test PDFs are built in code.
   - The suite covers unit, API, database integration, ingestion,
     retrieval, scheduling and job tests.
@@ -598,6 +608,7 @@ pip install -r api/requirements.txt
 (cd api && alembic upgrade head)      # create the tables
 (cd web && pnpm install)
 ollama pull ministral-3:8b            # the language model, about 6 GB
+ollama pull hf.co/mradermacher/OvisOCR3-GGUF:Q8_0   # the page reader, about 1 GB
 (cd api && python -m app.accounts create you@example.com)   # your account; asks for a password
 ```
 
@@ -760,6 +771,7 @@ ones:
 | **bge-small-en-v1.5** | 384 dimensions, a window long enough for a whole passage, and an MIT licence. bge-base was three times slower and no better here. |
 | **ms-marco-MiniLM-L-6-v2** | The best ranking for its size among the four rerankers measured, at 87 MB, under Apache-2.0. |
 | **Ollama with ministral-3:8b** | A local model: no API cost, works offline, and results can be reproduced. Among the 8B models with an Apache-2.0 licence that were tried, its summaries had the highest coverage. |
+| **OvisOCR3 (0.8B) for reading pages** | A small model made for reading documents, from Hugging Face, under Apache-2.0, served by the same Ollama. It reads a page of maths in about 10 seconds against 80, and more of them correctly. ([record 36](docs/architecture/36-a-page-reader-made-for-documents.md)) |
 | **Redis** | Only wakes the worker when a job is queued, so a lost signal slows pickup and never loses work. |
 | **Next.js, React and Tailwind** | A mature React application structure for a dashboard, with styles kept next to the components that use them. |
 | **TanStack Query** | Each section's data is cached, retried, and polled while background work runs, so progress shows without reloading. |
@@ -840,7 +852,7 @@ api/                    FastAPI backend
     models.py           database tables, as Python classes
     schemas.py          request and response shapes
     parsing.py          PDF to page-numbered paragraphs and headings; maths pages and page images
-    transcription.py    a page the vision model read, made into page text and checked against the PDF
+    transcription.py    a page the page reader read, made into page text and checked against the PDF
     chunking.py         page text to deterministic chunks
     maths.py            formulas: finding, repairing and checking them, and what they show
     exact.py            exact linear algebra on fractions, recording each step

@@ -1,7 +1,7 @@
 # 31. One reading: maths and figures read with the document
 
 Date: 2026-11-26
-Status: accepted
+Status: accepted; a page's figures painted out of what the page reader sees by [36](36-a-page-reader-made-for-documents.md)
 
 ## Context
 

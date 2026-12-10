@@ -262,3 +262,17 @@ def test_a_layers_accents_are_never_letters():
 def test_a_hyphen_after_a_formula_and_a_congruence_s_mod():
     assert maths.shown(r"the \(n\)-th, \(a \equiv b \pmod{n}\)") == "thenth" + "a≡bmodn"
     assert maths.shown("the n-th, a ≡b (mod n)") == "thenth" + "a≡bmodn"
+
+
+def test_a_hyphen_in_prose_between_two_formulas_is_a_hyphen():
+    # Decision record 37: "the x-y plane" read as two formulas joined by the
+    # prose's hyphen shows a hyphen; a minus is set inside a formula.
+    assert maths.shown(r"the \(x\)-\(y\) plane") == maths.shown("the x-y plane")
+    assert maths.shown(r"the \(x-y\) plane") == "thex−yplane"
+
+
+def test_an_operator_name_draws_its_hyphen_as_a_hyphen():
+    # As amsmath and KaTeX set it; \mathrm{a-b} is a minus.
+    assert maths.shown(r"\(\operatorname{Ill-conditioned}\)") == "Illconditioned"
+    assert maths.shown(r"\(\operatorname*{arg-max}_x f\)") == "argmaxxf"
+    assert maths.shown(r"\(\mathrm{a-b}\)") == "a−b"

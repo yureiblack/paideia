@@ -13,7 +13,7 @@ import pytest
 
 from app import maths
 from app.parsing import PageLayer
-from app.transcription import Unusable, check, page_text
+from app.transcription import Unusable, check, joined, page_text
 
 
 def layer(required: str, optional: str = "", margins: tuple[str, ...] = ()):
@@ -299,6 +299,86 @@ def test_a_markdown_table_is_a_paragraph_per_row_its_separator_no_text():
     assert check(page, page_layer).reason is None
 
 
+def test_an_html_table_is_a_paragraph_per_row_like_a_markdown_one():
+    # The page reader of record 36 writes tables in HTML.
+    page_layer = layer(
+        "Attribute Type\nDissimilarity\nNominal\nd = 0 if x = y\n"
+        "Interval or Ratio\nd = |x − y|"
+    )
+    page = page_text(
+        "<table><thead><tr><th>Attribute Type</th><th>Dissimilarity</th></tr>"
+        "</thead>\n<tbody><tr><td>Nominal</td><td>$d = 0$ if $x = y$</td></tr>"
+        '<tr><td colspan="1"><b>Interval</b> or Ratio</td>'
+        "<td>$d = |x-y|$</td></tr></tbody></table>",
+        page_layer,
+    )
+
+    assert page.text == (
+        "Attribute Type | Dissimilarity\n\n"
+        "Nominal | \\(d = 0\\) if \\(x = y\\)\n\n"
+        "Interval or Ratio | \\(d = |x-y|\\)"
+    )
+    assert check(page, page_layer).reason is None
+
+
+def test_a_pictures_image_tag_is_no_text():
+    page = page_text(
+        'A plot.\n\n<img src="images/bbox_156_86_371_199.jpg" />\n\nAfter it.',
+        layer("A plot.\nAfter it."),
+    )
+
+    assert page.text == "A plot.\n\nAfter it."
+
+
+def test_a_prose_hyphen_read_as_a_minus_is_refused():
+    # Decision record 37: "the x-y plane" read as "\(x-y\)" shows a minus
+    # sign the book does not have. Nothing excuses it.
+    page_layer = layer("The ordinary x-y plane holds an Ill-conditioned matrix.")
+
+    assert reason(
+        "The ordinary \\(x-y\\) plane holds an Ill-conditioned matrix.", page_layer
+    ) == ("Its operators differ from the PDF's text: 1 added (−).")
+
+
+def test_a_prose_hyphen_written_as_the_book_shows_it_agrees():
+    # Two formulas joined by the prose's hyphen, and a name set as an
+    # operator, both show a hyphen, as LaTeX and KaTeX draw them.
+    page_layer = layer("The ordinary x-y plane holds an Ill-conditioned matrix.")
+    reading = (
+        "The ordinary \\(x\\)-\\(y\\) plane holds an "
+        "\\(\\operatorname{Ill-conditioned}\\) matrix."
+    )
+
+    assert reason(reading, page_layer) is None
+
+
+def test_latex_text_styles_in_prose_are_emphasis():
+    # Decision record 37: the page reader writes a piece of a page's italics
+    # as LaTeX does. They are emphasis, as Markdown's are.
+    page_layer = layer(
+        "In three dimensions a line requires two equations, and the "
+        "three-dimensional vectors are columns. Example."
+    )
+    page = page_text(
+        "{\\it In three dimensions a line requires two equations}, and the "
+        "\\textit{three-dimensional vectors} are \\emph{columns}. "
+        "\\textbf{Example.}",
+        page_layer,
+    )
+
+    assert page.text == (
+        "In three dimensions a line requires two equations, and the "
+        "three-dimensional vectors are columns. Example."
+    )
+    assert [kind for _, _, kind in page.blocks[0].marks] == [
+        "italic",
+        "italic",
+        "italic",
+        "bold",
+    ]
+    assert check(page, page_layer).reason is None
+
+
 def test_a_separator_row_would_otherwise_count_as_minus_signs():
     assert maths.shown("|---|---|") == "−−−−−−"  # why it is dropped
 
@@ -481,3 +561,37 @@ def test_a_hyphen_after_a_number_joins_a_word():
         )
         is None
     )
+
+
+# --- a page in pieces (decision record 37) -----------------------------------------
+
+
+def test_which_symbols_a_piece_s_page_records_is_the_whole_page_s_to_say():
+    # A piece holds no root, but the page records its roots elsewhere: one
+    # read into the piece was added, not drawn as a picture.
+    piece = PageLayer("x = 2", "", (), page="x = 2\n\n√2 is irrational")
+    alone = PageLayer("x = 2", "", ())
+
+    assert reason("$\\sqrt{x} = 2$", piece) == (
+        "Its operators differ from the PDF's text: 1 added (√)."
+    )
+    assert reason("$\\sqrt{x} = 2$", alone) is None
+
+
+def test_pieces_joined_are_one_page_with_each_pieces_paragraphs_and_marks():
+    first = page_text(
+        "### Columns\n\nThe *first* one.", layer("Columns\nThe first one.")
+    )
+    second = page_text("$$x = 2$$", layer("x = 2"))
+
+    page = joined([first, second])
+
+    assert page.text == "Columns\n\nThe first one.\n\n\\[x = 2\\]"
+    assert [page.text[b.start : b.end] for b in page.blocks] == [
+        "Columns",
+        "The first one.",
+        "\\[x = 2\\]",
+    ]
+    assert page.blocks[0].is_heading
+    # Marks count from their paragraph's start, wherever it is now.
+    assert page.blocks[1].marks == ((4, 9, "italic"),)

@@ -1,7 +1,7 @@
 # 30. Maths evaluation
 
 Date: 2026-11-24
-Status: accepted
+Status: accepted; its second attempt is in pieces, not halves, since [37](37-a-page-kept-piece-by-piece.md)
 
 ## Context
 

@@ -1,7 +1,7 @@
 # 26. Reading maths from PDFs
 
 Date: 2026-11-21
-Status: accepted; when the maths is read changed by [31](31-one-reading.md): with the document, never asked for apart
+Status: accepted; when the maths is read changed by [31](31-one-reading.md): with the document, never asked for apart; which model reads it changed by [36](36-a-page-reader-made-for-documents.md); a refused page read again in pieces, not halves, by [37](37-a-page-kept-piece-by-piece.md)
 
 ## Context
 
@@ -90,6 +90,20 @@ A page that fails its check is read again, cut in two at the gap between
 blocks of text nearest its middle. Each half is drawn at 150 dots per inch,
 where the whole page is drawn at 110. A page that fails again keeps the
 PDF's own text, and the reason is kept with it.
+
+*Amended 2026-12-08 (record 36).* Pages are read by OvisOCR3, a small
+model made for reading documents, in its own prompt, with the page's
+figures painted out of what it sees. On the owner's 76-page linear algebra
+chapter it was accepted on 67 of 75 maths pages in 15 minutes, where
+ministral-3:8b was accepted on 31 of 69 in 5½ hours. The check keeps its
+rules.
+
+*Amended 2026-12-10 (record 37).* A page that fails is read again piece by
+piece, not in halves: cut along rows with no ink, never inside a paragraph,
+each piece seen larger and checked against its own text. A piece that
+still fails keeps the PDF's text there, and the rest of the page keeps its
+reading. The check now reads a hyphen in an operator's name, a hyphen
+between two formulas, and LaTeX's text styles in prose as they are drawn.
 
 The model is called without the JSON format other calls use. Record 24
 found that LaTeX inside JSON strings came back damaged. A new provider

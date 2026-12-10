@@ -1,11 +1,11 @@
 {
  "run": {
-  "date": "2026-11-24T08:06:43+00:00",
-  "commit": "0b50224",
-  "fingerprint": "f700cb03eb92",
+  "date": "2026-12-10T05:21:13+00:00",
+  "commit": "86bf841",
+  "fingerprint": "5afbabfffe9e",
   "uncommitted_changes": true,
   "machine": {
-   "system": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+   "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
    "processor": "Apple M3 Pro",
    "memory_gb": 18,
    "python": "3.13.6"
@@ -14,8 +14,8 @@
   "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2",
   "reviewed": "2026-11-24, in a second pass separate from writing them: every question and its evidence rechecked against the lectures by a reviewer given no access to the author's reasoning, its findings then reconciled one by one; four questions reworded, two alternative passages and two steadier quotes added. Not an independent human review.",
   "tectonic": "Tectonic 0.17.0",
-  "model": "ministral-3:8b",
-  "prompt": "page_transcription/v1",
+  "model": "hf.co/mradermacher/OvisOCR3-GGUF:Q8_0",
+  "prompt": "page_transcription/v2",
   "pymupdf": "1.28.2"
  },
  "corpus": {
@@ -68,16 +68,16 @@
   }
  },
  "typesetting_seconds": {
-  "01-linear-systems.pdf": 0.37,
-  "02-matrices-and-determinants.pdf": 0.33,
-  "03-vector-spaces-and-eigenvalues.pdf": 0.33,
-  "04-limits-derivatives-integrals.pdf": 0.33,
-  "05-multivariable-calculus.pdf": 0.32,
-  "06-differential-equations.pdf": 0.33,
-  "07-probability-and-statistics.pdf": 0.37,
-  "08-sets-logic-and-proof.pdf": 0.36,
-  "09-series-and-complex-numbers.pdf": 0.33,
-  "10-numerical-methods.pdf": 0.33
+  "01-linear-systems.pdf": 0.35,
+  "02-matrices-and-determinants.pdf": 0.35,
+  "03-vector-spaces-and-eigenvalues.pdf": 0.36,
+  "04-limits-derivatives-integrals.pdf": 0.36,
+  "05-multivariable-calculus.pdf": 0.4,
+  "06-differential-equations.pdf": 0.37,
+  "07-probability-and-statistics.pdf": 0.36,
+  "08-sets-logic-and-proof.pdf": 0.34,
+  "09-series-and-complex-numbers.pdf": 0.32,
+  "10-numerical-methods.pdf": 0.36
  },
  "truth": {
   "pages": 20,
@@ -481,560 +481,562 @@
     "attempts": 20,
     "usable": 20,
     "formulas": 860,
-    "right": 775,
-    "pages_all_right": 6,
+    "right": 831,
+    "pages_all_right": 8,
     "maths_tokens": 8775,
-    "maths_errors": 445,
+    "maths_errors": 89,
     "prose_words": 4171,
-    "prose_errors": 13,
+    "prose_errors": 27,
     "seconds": {
-     "median": 51.6,
-     "mean": 49.2,
-     "p95": 67.0,
-     "total": 985.0
+     "median": 9.8,
+     "mean": 9.7,
+     "p95": 12.6,
+     "total": 193.3
     }
    },
-   "halves": {
+   "pieces": {
     "attempts": 20,
     "usable": 19,
-    "formulas": 831,
-    "right": 821,
-    "pages_all_right": 12,
-    "maths_tokens": 8479,
-    "maths_errors": 69,
-    "prose_words": 4036,
-    "prose_errors": 49,
+    "formulas": 808,
+    "right": 771,
+    "pages_all_right": 4,
+    "maths_tokens": 8172,
+    "maths_errors": 136,
+    "prose_words": 3938,
+    "prose_errors": 3,
     "seconds": {
-     "median": 57.2,
-     "mean": 53.5,
-     "p95": 67.4,
-     "total": 1069.5
+     "median": 11.7,
+     "mean": 11.9,
+     "p95": 16.1,
+     "total": 237.4
     }
    },
    "app": {
     "pages": 20,
     "kept": {
-     "halves": 7,
-     "whole": 7,
-     "text layer": 6
+     "whole": 18,
+     "pieces": 2
     },
-    "formulas_in_read_pages": 594,
-    "right_in_read_pages": 590,
-    "read_pages_with_a_wrong_formula": 3,
+    "formulas_in_read_pages": 860,
+    "right_in_read_pages": 835,
+    "read_pages_with_a_wrong_formula": 12,
+    "in_part": {
+     "pages": 0,
+     "pieces": 0,
+     "pieces_kept": 0
+    },
     "seconds_per_page": {
-     "median": 83.3,
-     "mean": 84.7,
-     "p95": 134.4,
-     "total": 1693.6
+     "median": 9.8,
+     "mean": 11.2,
+     "p95": 26.0,
+     "total": 223.9
     }
    }
   },
   "check": {
    "whole": {
-    "wrong_refused": 12,
-    "right_refused": 1,
-    "right_accepted": 5,
-    "wrong_accepted": 2
+    "right_accepted": 8,
+    "wrong_accepted": 10,
+    "wrong_refused": 2
    },
-   "halves": {
-    "right_accepted": 9,
-    "wrong_accepted": 3,
-    "wrong_refused": 4,
-    "unusable": 1,
-    "right_refused": 3
+   "pieces": {
+    "wrong_refused": 3,
+    "right_accepted": 4,
+    "wrong_accepted": 12,
+    "unusable": 1
    },
-   "right_refused_because": {
-    "Its operators differ from the PDF's text": 1,
-    "Its words differ from the PDF's text": 3
-   }
+   "right_refused_because": {}
   },
   "notation": {
    "greek": {
     "label": "Greek letters",
     "whole_formulas": 109,
-    "whole_right": 93,
-    "halves_formulas": 104,
-    "halves_right": 103,
-    "kept_formulas": 65,
-    "kept_right": 65
+    "whole_right": 104,
+    "pieces_formulas": 97,
+    "pieces_right": 89,
+    "kept_formulas": 109,
+    "kept_right": 103
    },
    "sigma": {
     "label": "Sigmas (σ, Σ as a letter)",
     "whole_formulas": 11,
-    "whole_right": 10,
-    "halves_formulas": 11,
-    "halves_right": 11
+    "whole_right": 9,
+    "pieces_formulas": 11,
+    "pieces_right": 9,
+    "kept_formulas": 11,
+    "kept_right": 9
    },
    "delta": {
     "label": "Deltas (δ, Δ)",
     "whole_formulas": 17,
     "whole_right": 16,
-    "halves_formulas": 16,
-    "halves_right": 16,
-    "kept_formulas": 14,
-    "kept_right": 14
+    "pieces_formulas": 15,
+    "pieces_right": 15,
+    "kept_formulas": 17,
+    "kept_right": 16
    },
    "styled": {
     "label": "Bold, blackboard and script letters",
     "whole_formulas": 104,
-    "whole_right": 82,
-    "halves_formulas": 96,
-    "halves_right": 93,
-    "kept_formulas": 64,
-    "kept_right": 64
+    "whole_right": 96,
+    "pieces_formulas": 104,
+    "pieces_right": 99,
+    "kept_formulas": 104,
+    "kept_right": 100
    },
    "number_sets": {
     "label": "Number sets (ℕ, ℤ, ℚ, ℝ, ℂ)",
     "whole_formulas": 24,
     "whole_right": 23,
-    "halves_formulas": 24,
-    "halves_right": 24,
-    "kept_formulas": 12,
-    "kept_right": 12
+    "pieces_formulas": 24,
+    "pieces_right": 22,
+    "kept_formulas": 24,
+    "kept_right": 23
    },
    "subscript": {
     "label": "Subscripts",
     "whole_formulas": 179,
-    "whole_right": 157,
-    "halves_formulas": 173,
-    "halves_right": 167,
-    "kept_formulas": 130,
-    "kept_right": 127
+    "whole_right": 169,
+    "pieces_formulas": 170,
+    "pieces_right": 157,
+    "kept_formulas": 179,
+    "kept_right": 172
    },
    "superscript": {
     "label": "Superscripts",
     "whole_formulas": 191,
-    "whole_right": 171,
-    "halves_formulas": 185,
-    "halves_right": 182,
-    "kept_formulas": 130,
-    "kept_right": 128
+    "whole_right": 184,
+    "pieces_formulas": 176,
+    "pieces_right": 166,
+    "kept_formulas": 191,
+    "kept_right": 185
    },
    "fraction": {
     "label": "Fractions",
     "whole_formulas": 109,
-    "whole_right": 98,
-    "halves_formulas": 107,
-    "halves_right": 104,
-    "kept_formulas": 72,
-    "kept_right": 71
+    "whole_right": 105,
+    "pieces_formulas": 97,
+    "pieces_right": 92,
+    "kept_formulas": 109,
+    "kept_right": 107
    },
    "root": {
     "label": "Roots",
     "whole_formulas": 15,
     "whole_right": 13,
-    "halves_formulas": 15,
-    "halves_right": 15,
-    "kept_formulas": 10,
-    "kept_right": 10
+    "pieces_formulas": 14,
+    "pieces_right": 11,
+    "kept_formulas": 15,
+    "kept_right": 13
    },
    "binomial": {
     "label": "Binomial coefficients",
     "whole_formulas": 6,
-    "whole_right": 5,
-    "halves_formulas": 6,
-    "halves_right": 6,
-    "kept_formulas": 3,
-    "kept_right": 2
+    "whole_right": 6,
+    "pieces_formulas": 6,
+    "pieces_right": 6,
+    "kept_formulas": 6,
+    "kept_right": 6
    },
    "accent": {
     "label": "Accents (hat, bar, tilde, dots, arrow)",
     "whole_formulas": 36,
     "whole_right": 29,
-    "halves_formulas": 36,
-    "halves_right": 35,
-    "kept_formulas": 16,
-    "kept_right": 15
+    "pieces_formulas": 31,
+    "pieces_right": 29,
+    "kept_formulas": 36,
+    "kept_right": 33
    },
    "prime": {
     "label": "Primes (f′, f″)",
     "whole_formulas": 35,
-    "whole_right": 29,
-    "halves_formulas": 30,
-    "halves_right": 29,
-    "kept_formulas": 23,
-    "kept_right": 22
+    "whole_right": 34,
+    "pieces_formulas": 28,
+    "pieces_right": 25,
+    "kept_formulas": 35,
+    "kept_right": 34
    },
    "sum": {
     "label": "Sums (Σ)",
     "whole_formulas": 32,
-    "whole_right": 29,
-    "halves_formulas": 32,
-    "halves_right": 30,
-    "kept_formulas": 29,
-    "kept_right": 28
+    "whole_right": 30,
+    "pieces_formulas": 32,
+    "pieces_right": 30,
+    "kept_formulas": 32,
+    "kept_right": 31
    },
    "product": {
     "label": "Products (Π)",
     "whole_formulas": 5,
-    "whole_right": 4,
-    "halves_formulas": 5,
-    "halves_right": 5,
-    "kept_formulas": 3,
-    "kept_right": 3
+    "whole_right": 5,
+    "pieces_formulas": 5,
+    "pieces_right": 5,
+    "kept_formulas": 5,
+    "kept_right": 5
    },
    "integral": {
     "label": "Integrals (∫, ∬, ∮)",
     "whole_formulas": 24,
-    "whole_right": 21,
-    "halves_formulas": 23,
-    "halves_right": 22,
-    "kept_formulas": 18,
-    "kept_right": 18
+    "whole_right": 22,
+    "pieces_formulas": 21,
+    "pieces_right": 20,
+    "kept_formulas": 24,
+    "kept_right": 22
    },
    "big_set": {
     "label": "Big unions and intersections",
     "whole_formulas": 5,
-    "whole_right": 4,
-    "halves_formulas": 5,
-    "halves_right": 5,
-    "kept_formulas": 2,
-    "kept_right": 2
+    "whole_right": 5,
+    "pieces_formulas": 5,
+    "pieces_right": 5,
+    "kept_formulas": 5,
+    "kept_right": 5
    },
    "limit": {
     "label": "Limits",
     "whole_formulas": 16,
     "whole_right": 14,
-    "halves_formulas": 16,
-    "halves_right": 16,
-    "kept_formulas": 15,
+    "pieces_formulas": 16,
+    "pieces_right": 15,
+    "kept_formulas": 16,
     "kept_right": 15
    },
    "derivative": {
     "label": "Derivatives (d/dx, f′, ẋ)",
     "whole_formulas": 47,
-    "whole_right": 41,
-    "halves_formulas": 42,
-    "halves_right": 41,
-    "kept_formulas": 30,
-    "kept_right": 29
+    "whole_right": 46,
+    "pieces_formulas": 35,
+    "pieces_right": 32,
+    "kept_formulas": 47,
+    "kept_right": 46
    },
    "partial": {
     "label": "Partial derivatives (∂)",
     "whole_formulas": 9,
-    "whole_right": 7,
-    "halves_formulas": 9,
-    "halves_right": 7,
-    "kept_formulas": 2,
-    "kept_right": 2
+    "whole_right": 9,
+    "pieces_formulas": 9,
+    "pieces_right": 9,
+    "kept_formulas": 9,
+    "kept_right": 9
    },
    "nabla": {
     "label": "Gradients (∇)",
     "whole_formulas": 8,
-    "whole_right": 7,
-    "halves_formulas": 8,
-    "halves_right": 8,
-    "kept_formulas": 2,
-    "kept_right": 2
+    "whole_right": 8,
+    "pieces_formulas": 8,
+    "pieces_right": 7,
+    "kept_formulas": 8,
+    "kept_right": 7
    },
    "infinity": {
     "label": "Infinity",
     "whole_formulas": 24,
-    "whole_right": 20,
-    "halves_formulas": 23,
-    "halves_right": 23,
-    "kept_formulas": 22,
-    "kept_right": 22
+    "whole_right": 23,
+    "pieces_formulas": 24,
+    "pieces_right": 24,
+    "kept_formulas": 24,
+    "kept_right": 24
    },
    "matrix": {
     "label": "Matrices",
     "whole_formulas": 13,
-    "whole_right": 11,
-    "halves_formulas": 12,
-    "halves_right": 12,
-    "kept_formulas": 11,
-    "kept_right": 11
+    "whole_right": 13,
+    "pieces_formulas": 13,
+    "pieces_right": 12,
+    "kept_formulas": 13,
+    "kept_right": 13
    },
    "determinant": {
     "label": "Determinant bars",
     "whole_formulas": 6,
     "whole_right": 4,
-    "halves_formulas": 6,
-    "halves_right": 6,
-    "kept_formulas": 4,
-    "kept_right": 4
+    "pieces_formulas": 5,
+    "pieces_right": 5,
+    "kept_formulas": 6,
+    "kept_right": 5
    },
    "augmented": {
     "label": "Augmented matrices",
     "whole_formulas": 6,
-    "whole_right": 4,
-    "halves_formulas": 6,
-    "halves_right": 6,
+    "whole_right": 6,
+    "pieces_formulas": 6,
+    "pieces_right": 6,
     "kept_formulas": 6,
     "kept_right": 6
    },
    "transpose_inverse": {
     "label": "Transposes and inverses",
     "whole_formulas": 24,
-    "whole_right": 23,
-    "halves_formulas": 24,
-    "halves_right": 24,
+    "whole_right": 24,
+    "pieces_formulas": 24,
+    "pieces_right": 23,
     "kept_formulas": 24,
     "kept_right": 24
    },
    "norm": {
     "label": "Norms and inner products",
     "whole_formulas": 20,
-    "whole_right": 10,
-    "halves_formulas": 20,
-    "halves_right": 19,
-    "kept_formulas": 10,
-    "kept_right": 10
+    "whole_right": 20,
+    "pieces_formulas": 20,
+    "pieces_right": 19,
+    "kept_formulas": 20,
+    "kept_right": 19
    },
    "dots": {
     "label": "Dots in sums and matrices (…, ⋯, ⋮, ⋱)",
     "whole_formulas": 29,
-    "whole_right": 24,
-    "halves_formulas": 29,
-    "halves_right": 29,
-    "kept_formulas": 24,
-    "kept_right": 24
+    "whole_right": 29,
+    "pieces_formulas": 29,
+    "pieces_right": 28,
+    "kept_formulas": 29,
+    "kept_right": 29
    },
    "set_relation": {
     "label": "Set membership and inclusion (∈, ∉, ⊂, ⊆)",
     "whole_formulas": 28,
-    "whole_right": 26,
-    "halves_formulas": 28,
-    "halves_right": 28,
-    "kept_formulas": 15,
-    "kept_right": 15
+    "whole_right": 27,
+    "pieces_formulas": 28,
+    "pieces_right": 26,
+    "kept_formulas": 28,
+    "kept_right": 27
    },
    "set_operation": {
     "label": "Set operations (∪, ∩, ∖, ∅, complement)",
     "whole_formulas": 13,
-    "whole_right": 9,
-    "halves_formulas": 13,
-    "halves_right": 13,
-    "kept_formulas": 5,
-    "kept_right": 5
+    "whole_right": 13,
+    "pieces_formulas": 13,
+    "pieces_right": 13,
+    "kept_formulas": 13,
+    "kept_right": 13
    },
    "set_builder": {
     "label": "Sets written out ({x : …})",
     "whole_formulas": 16,
     "whole_right": 15,
-    "halves_formulas": 13,
-    "halves_right": 13,
-    "kept_formulas": 3,
-    "kept_right": 3
+    "pieces_formulas": 16,
+    "pieces_right": 14,
+    "kept_formulas": 16,
+    "kept_right": 15
    },
    "logic": {
     "label": "Logic (∀, ∃, ¬, ∧, ∨, ⇒, ⇔)",
     "whole_formulas": 19,
-    "whole_right": 19,
-    "halves_formulas": 19,
-    "halves_right": 19,
-    "kept_formulas": 4,
-    "kept_right": 4
+    "whole_right": 13,
+    "pieces_formulas": 18,
+    "pieces_right": 15,
+    "kept_formulas": 19,
+    "kept_right": 13
    },
    "inequality": {
     "label": "Inequalities (<, ≤, ≥, ≪)",
     "whole_formulas": 51,
-    "whole_right": 48,
-    "halves_formulas": 50,
-    "halves_right": 50,
-    "kept_formulas": 34,
-    "kept_right": 34
+    "whole_right": 50,
+    "pieces_formulas": 45,
+    "pieces_right": 44,
+    "kept_formulas": 51,
+    "kept_right": 50
    },
    "relation": {
     "label": "Other relations (≠, ≈, ≡, ∼, ⊥)",
     "whole_formulas": 33,
-    "whole_right": 28,
-    "halves_formulas": 31,
-    "halves_right": 29,
-    "kept_formulas": 26,
-    "kept_right": 25
+    "whole_right": 29,
+    "pieces_formulas": 31,
+    "pieces_right": 21,
+    "kept_formulas": 33,
+    "kept_right": 29
    },
    "arrow": {
     "label": "Arrows and maps (→, ↦, ↔)",
     "whole_formulas": 36,
-    "whole_right": 32,
-    "halves_formulas": 36,
-    "halves_right": 36,
-    "kept_formulas": 34,
-    "kept_right": 34
+    "whole_right": 34,
+    "pieces_formulas": 35,
+    "pieces_right": 34,
+    "kept_formulas": 36,
+    "kept_right": 35
    },
    "function": {
     "label": "Named functions (sin, ln, det, …)",
     "whole_formulas": 77,
-    "whole_right": 74,
-    "halves_formulas": 76,
-    "halves_right": 75,
-    "kept_formulas": 53,
-    "kept_right": 52
+    "whole_right": 69,
+    "pieces_formulas": 73,
+    "pieces_right": 54,
+    "kept_formulas": 77,
+    "kept_right": 66
    },
    "bars": {
     "label": "Absolute values, floor and ceiling",
     "whole_formulas": 39,
-    "whole_right": 30,
-    "halves_formulas": 39,
-    "halves_right": 38,
-    "kept_formulas": 28,
-    "kept_right": 27
+    "whole_right": 38,
+    "pieces_formulas": 39,
+    "pieces_right": 36,
+    "kept_formulas": 39,
+    "kept_right": 36
    },
    "cases": {
     "label": "Cases (piecewise definitions)",
     "whole_formulas": 6,
     "whole_right": 6,
-    "halves_formulas": 6,
-    "halves_right": 6,
-    "kept_formulas": 4,
-    "kept_right": 4
+    "pieces_formulas": 5,
+    "pieces_right": 5,
+    "kept_formulas": 6,
+    "kept_right": 6
    },
    "aligned": {
     "label": "Aligned derivations",
     "whole_formulas": 5,
-    "whole_right": 3,
-    "halves_formulas": 5,
-    "halves_right": 4,
-    "kept_formulas": 4,
+    "whole_right": 4,
+    "pieces_formulas": 5,
+    "pieces_right": 2,
+    "kept_formulas": 5,
     "kept_right": 4
    },
    "probability": {
     "label": "Probability (P(A | B), 𝔼, Var, 𝒩)",
     "whole_formulas": 22,
-    "whole_right": 16,
-    "halves_formulas": 22,
-    "halves_right": 22,
-    "kept_formulas": 13,
-    "kept_right": 13
+    "whole_right": 15,
+    "pieces_formulas": 22,
+    "pieces_right": 15,
+    "kept_formulas": 22,
+    "kept_right": 15
    },
    "complex": {
     "label": "Complex numbers (conjugate, Re, Im)",
     "whole_formulas": 7,
-    "whole_right": 7,
-    "halves_formulas": 7,
-    "halves_right": 7,
-    "kept_formulas": 4,
-    "kept_right": 4
+    "whole_right": 5,
+    "pieces_formulas": 7,
+    "pieces_right": 3,
+    "kept_formulas": 7,
+    "kept_right": 2
    },
    "modular": {
     "label": "Congruences (mod)",
     "whole_formulas": 6,
-    "whole_right": 6,
-    "halves_formulas": 6,
-    "halves_right": 5,
+    "whole_right": 5,
+    "pieces_formulas": 6,
+    "pieces_right": 0,
     "kept_formulas": 6,
-    "kept_right": 6
+    "kept_right": 5
    }
   },
   "changes": {
-   "left out": 94,
-   "added": 20,
-   "digit": 5,
-   "structure": 72,
-   "letter": 10
+   "structure": 49,
+   "left out": 27,
+   "added": 15,
+   "letter": 2
   },
   "pages": [
    {
     "lecture": "01-linear-systems.pdf",
     "page": 1,
     "whole": {
-     "seconds": 51.9,
+     "seconds": 8.4,
      "usable": true,
-     "reason": "Its digits differ from the PDF's text: 4 missing (3×2 1 5).",
+     "reason": null,
+     "accepted": true,
+     "pieces": 0,
+     "kept": 0,
+     "formulas": 20,
+     "right": 20,
+     "maths_tokens": 324,
+     "maths_errors": 0,
+     "prose_words": 277,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "1"
+      }
+     ]
+    },
+    "pieces": {
+     "seconds": 11.5,
+     "usable": true,
+     "reason": "1 of 21 pieces keep the PDF's own text. Piece 7: Its operators differ from the PDF's text: 1 missing (−), 1 added (=).",
      "accepted": false,
+     "pieces": 21,
+     "kept": 1,
      "formulas": 20,
      "right": 19,
      "maths_tokens": 324,
-     "maths_errors": 14,
+     "maths_errors": 1,
      "prose_words": 277,
      "prose_errors": 0,
      "styling": 0,
      "results": [
       {
-       "latex": "\\left[\\begin{array}{ccc|c} 1 & -2 & 1 & 0 \\\\ 0 & 2 & -8 & 8 \\\\ 5 & 0 & -5 & 10 \\end{array}\\right] \\xrightarrow{R_3 \\to R_3 - 5R_1} \\left[\\begin{array}{ccc|c} 1 & -2 & 1 & 0 \\\\ 0 & 2 & -8 & 8 \\\\ 0 & 10 & -10 & 10 \\end{array}\\right]",
+       "latex": "\\begin{aligned} x_1 - 2x_2 + x_3 &= 0 \\\\ 2x_2 - 8x_3 &= 8 \\\\ 5x_1 - 5x_3 &= 10 \\end{aligned}",
        "right": false,
        "kinds": [
         "subscript",
-        "augmented",
-        "arrow"
+        "aligned"
        ],
        "changes": [
         {
-         "kind": "left out",
-         "page": "{ R _ 3 \\rightarrow R _ 3 - 5 R _ 1 }",
-         "reading": ""
+         "kind": "structure",
+         "page": "-",
+         "reading": "="
         }
        ]
       }
      ],
      "prose_changes": []
     },
-    "halves": {
-     "seconds": 48.4,
-     "usable": true,
-     "reason": null,
-     "accepted": true,
+    "app": {
+     "kept": "whole",
+     "seconds": 8.4,
      "formulas": 20,
      "right": 20,
      "maths_tokens": 324,
      "maths_errors": 0,
      "prose_words": 277,
-     "prose_errors": 0,
+     "prose_errors": 1,
      "styling": 0,
      "results": [],
-     "prose_changes": []
-    },
-    "app": {
-     "kept": "halves",
-     "seconds": 100.3
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "1"
+      }
+     ]
     }
    },
    {
     "lecture": "01-linear-systems.pdf",
     "page": 2,
     "whole": {
-     "seconds": 51.2,
-     "usable": true,
-     "reason": "Its digits differ from the PDF's text: 5 missing (2×3 1 0).",
-     "accepted": false,
-     "formulas": 37,
-     "right": 35,
-     "maths_tokens": 276,
-     "maths_errors": 15,
-     "prose_words": 386,
-     "prose_errors": 0,
-     "styling": 0,
-     "results": [
-      {
-       "latex": "\\left[\\begin{array}{cc|c} 1 & 1 & 2 \\\\ 2 & 2 & 7 \\end{array}\\right] \\xrightarrow{R_2 \\to R_2 - 2R_1} \\left[\\begin{array}{cc|c} 1 & 1 & 2 \\\\ 0 & 0 & 3 \\end{array}\\right]",
-       "right": false,
-       "kinds": [
-        "subscript",
-        "augmented",
-        "arrow"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "{ R _ 2 \\rightarrow R _ 2 - 2 R _ 1 }",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "[\\, 0 \\; 0 \\; \\cdots \\; 0 \\mid b \\,]",
-       "right": false,
-       "kinds": [
-        "dots",
-        "probability"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "0",
-         "reading": ""
-        }
-       ]
-      }
-     ],
-     "prose_changes": []
-    },
-    "halves": {
-     "seconds": 58.0,
+     "seconds": 10.3,
      "usable": true,
      "reason": null,
      "accepted": true,
+     "pieces": 0,
+     "kept": 0,
+     "formulas": 37,
+     "right": 37,
+     "maths_tokens": 276,
+     "maths_errors": 0,
+     "prose_words": 386,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
+    },
+    "pieces": {
+     "seconds": 15.2,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 16,
+     "kept": 0,
      "formulas": 37,
      "right": 37,
      "maths_tokens": 276,
@@ -1046,46 +1048,42 @@
      "prose_changes": []
     },
     "app": {
-     "kept": "halves",
-     "seconds": 109.2
+     "kept": "whole",
+     "seconds": 10.3,
+     "formulas": 37,
+     "right": 37,
+     "maths_tokens": 276,
+     "maths_errors": 0,
+     "prose_words": 386,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
     }
    },
    {
     "lecture": "02-matrices-and-determinants.pdf",
     "page": 1,
     "whole": {
-     "seconds": 67.5,
-     "usable": true,
-     "reason": "Its operators differ from the PDF's text: 1 added (∈).",
-     "accepted": false,
-     "formulas": 61,
-     "right": 61,
-     "maths_tokens": 654,
-     "maths_errors": 0,
-     "prose_words": 223,
-     "prose_errors": 1,
-     "styling": -5,
-     "results": [],
-     "prose_changes": [
-      {
-       "kind": "structure",
-       "page": "in",
-       "reading": "\\in"
-      }
-     ]
-    },
-    "halves": {
-     "seconds": 66.1,
+     "seconds": 12.6,
      "usable": true,
      "reason": null,
      "accepted": true,
+     "pieces": 0,
+     "kept": 0,
      "formulas": 61,
      "right": 60,
      "maths_tokens": 654,
-     "maths_errors": 2,
+     "maths_errors": 4,
      "prose_words": 223,
-     "prose_errors": 0,
-     "styling": -5,
+     "prose_errors": 1,
+     "styling": 0,
      "results": [
       {
        "latex": "\\operatorname{tr} A = \\sum_{i=1}^{n} a_{ii}",
@@ -1098,14 +1096,50 @@
        ],
        "changes": [
         {
-         "kind": "added",
-         "page": "",
-         "reading": "("
-        },
+         "kind": "structure",
+         "page": "tr",
+         "reading": "{ t r }"
+        }
+       ]
+      }
+     ],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "1"
+      }
+     ]
+    },
+    "pieces": {
+     "seconds": 16.0,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 18,
+     "kept": 0,
+     "formulas": 61,
+     "right": 60,
+     "maths_tokens": 654,
+     "maths_errors": 4,
+     "prose_words": 223,
+     "prose_errors": 0,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "\\operatorname{tr} A = \\sum_{i=1}^{n} a_{ii}",
+       "right": false,
+       "kinds": [
+        "subscript",
+        "superscript",
+        "sum",
+        "function"
+       ],
+       "changes": [
         {
-         "kind": "added",
-         "page": "",
-         "reading": ")"
+         "kind": "structure",
+         "page": "tr",
+         "reading": "{ t r }"
         }
        ]
       }
@@ -1113,78 +1147,150 @@
      "prose_changes": []
     },
     "app": {
-     "kept": "halves",
-     "seconds": 133.6
+     "kept": "whole",
+     "seconds": 12.6,
+     "formulas": 61,
+     "right": 60,
+     "maths_tokens": 654,
+     "maths_errors": 4,
+     "prose_words": 223,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "\\operatorname{tr} A = \\sum_{i=1}^{n} a_{ii}",
+       "right": false,
+       "kinds": [
+        "subscript",
+        "superscript",
+        "sum",
+        "function"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "tr",
+         "reading": "{ t r }"
+        }
+       ]
+      }
+     ],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "1"
+      }
+     ]
     }
    },
    {
     "lecture": "02-matrices-and-determinants.pdf",
     "page": 2,
     "whole": {
-     "seconds": 41.7,
-     "usable": true,
-     "reason": "Its digits differ from the PDF's text: 2 missing (1 0), 2 added (5 4).",
-     "accepted": false,
-     "formulas": 41,
-     "right": 40,
-     "maths_tokens": 357,
-     "maths_errors": 3,
-     "prose_words": 191,
-     "prose_errors": 0,
-     "styling": 0,
-     "results": [
-      {
-       "latex": "(-1)^{3+2}(-2) \\det \\begin{pmatrix} 1 & 0 \\\\ 2 & -1 \\end{pmatrix} = 2 \\cdot (-1) = -2",
-       "right": false,
-       "kinds": [
-        "superscript",
-        "matrix",
-        "function"
-       ],
-       "changes": [
-        {
-         "kind": "digit",
-         "page": "0",
-         "reading": "5"
-        },
-        {
-         "kind": "structure",
-         "page": "- 1",
-         "reading": "4"
-        }
-       ]
-      }
-     ],
-     "prose_changes": []
-    },
-    "halves": {
-     "seconds": 44.6,
+     "seconds": 7.5,
      "usable": true,
      "reason": null,
      "accepted": true,
+     "pieces": 0,
+     "kept": 0,
      "formulas": 41,
      "right": 41,
      "maths_tokens": 357,
      "maths_errors": 0,
      "prose_words": 191,
-     "prose_errors": 0,
+     "prose_errors": 1,
      "styling": 0,
      "results": [],
-     "prose_changes": []
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
+    },
+    "pieces": {
+     "seconds": 9.8,
+     "usable": true,
+     "reason": "2 of 14 pieces keep the PDF's own text. Piece 6: Its operators differ from the PDF's text: 2 missing (∑×2). Piece 7: Its operators differ from the PDF's text: 2 added (∑×2).",
+     "accepted": false,
+     "pieces": 14,
+     "kept": 2,
+     "formulas": 41,
+     "right": 40,
+     "maths_tokens": 357,
+     "maths_errors": 4,
+     "prose_words": 191,
+     "prose_errors": 3,
+     "styling": 1,
+     "results": [
+      {
+       "latex": "\\det A = \\sum_{j=1}^{n} a_{ij} C_{ij} = \\sum_{j=1}^{n} (-1)^{i+j} a_{ij} \\det A_{ij}",
+       "right": false,
+       "kinds": [
+        "subscript",
+        "superscript",
+        "sum",
+        "function"
+       ],
+       "changes": [
+        {
+         "kind": "left out",
+         "page": "^ n",
+         "reading": ""
+        },
+        {
+         "kind": "left out",
+         "page": "^ n",
+         "reading": ""
+        }
+       ]
+      }
+     ],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "n n"
+      },
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "\\bullet"
+      }
+     ]
     },
     "app": {
-     "kept": "halves",
-     "seconds": 86.3
+     "kept": "whole",
+     "seconds": 7.5,
+     "formulas": 41,
+     "right": 41,
+     "maths_tokens": 357,
+     "maths_errors": 0,
+     "prose_words": 191,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
     }
    },
    {
     "lecture": "03-vector-spaces-and-eigenvalues.pdf",
     "page": 1,
     "whole": {
-     "seconds": 54.9,
+     "seconds": 11.7,
      "usable": true,
      "reason": null,
      "accepted": true,
+     "pieces": 0,
+     "kept": 0,
      "formulas": 58,
      "right": 58,
      "maths_tokens": 392,
@@ -1195,72 +1301,105 @@
      "results": [],
      "prose_changes": [
       {
-       "kind": "left out",
-       "page": "is",
-       "reading": ""
+       "kind": "added",
+       "page": "",
+       "reading": "1"
       }
      ]
     },
-    "halves": {
-     "seconds": 58.8,
+    "pieces": {
+     "seconds": 14.8,
      "usable": true,
-     "reason": null,
-     "accepted": true,
+     "reason": "1 of 17 pieces keep the PDF's own text. Piece 7: Its operators differ from the PDF's text: 2 added (−×2).",
+     "accepted": false,
+     "pieces": 17,
+     "kept": 1,
      "formulas": 58,
-     "right": 56,
+     "right": 53,
      "maths_tokens": 392,
-     "maths_errors": 6,
+     "maths_errors": 22,
      "prose_words": 263,
      "prose_errors": 0,
      "styling": 0,
      "results": [
       {
-       "latex": "\\mathbf{v}_1 = (3, 1)",
+       "latex": "\\operatorname{Span}\\{\\mathbf{v}_1, \\ldots, \\mathbf{v}_p\\} = \\{ c_1 \\mathbf{v}_1 + \\cdots + c_p \\mathbf{v}_p : c_1, \\ldots, c_p \\in \\mathbb{R} \\}",
        "right": false,
        "kinds": [
         "styled",
-        "subscript"
+        "number_sets",
+        "subscript",
+        "dots",
+        "set_relation",
+        "set_builder",
+        "function"
        ],
        "changes": [
         {
          "kind": "structure",
-         "page": "(",
-         "reading": "\\begin{matrix}"
-        },
-        {
-         "kind": "added",
-         "page": "",
-         "reading": "\\\\"
-        },
-        {
-         "kind": "structure",
-         "page": ")",
-         "reading": "\\end{matrix}"
+         "page": "span",
+         "reading": "{ S p a n }"
         }
        ]
       },
       {
-       "latex": "\\mathbf{v}_2 = (-1, 3)",
+       "latex": "\\operatorname{Nul} A = \\{ \\mathbf{x} \\in \\mathbb{R}^n : A\\mathbf{x} = \\mathbf{0} \\}",
        "right": false,
        "kinds": [
         "styled",
-        "subscript"
+        "number_sets",
+        "superscript",
+        "set_relation",
+        "set_builder",
+        "function"
        ],
        "changes": [
         {
          "kind": "structure",
-         "page": "(",
-         "reading": "\\begin{matrix}"
-        },
-        {
-         "kind": "added",
-         "page": "",
-         "reading": "\\\\"
-        },
+         "page": "nul",
+         "reading": "{ N u l }"
+        }
+       ]
+      },
+      {
+       "latex": "\\operatorname{Col} A",
+       "right": false,
+       "kinds": [
+        "function"
+       ],
+       "changes": [
         {
          "kind": "structure",
-         "page": ")",
-         "reading": "\\end{matrix}"
+         "page": "col",
+         "reading": "{ C o l }"
+        }
+       ]
+      },
+      {
+       "latex": "\\operatorname{Col} A",
+       "right": false,
+       "kinds": [
+        "function"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "col",
+         "reading": "{ C o l }"
+        }
+       ]
+      },
+      {
+       "latex": "\\operatorname{rank} A + \\dim \\operatorname{Nul} A = n",
+       "right": false,
+       "kinds": [
+        "function"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "nul",
+         "reading": "null"
         }
        ]
       }
@@ -1269,556 +1408,485 @@
     },
     "app": {
      "kept": "whole",
-     "seconds": 54.9
+     "seconds": 11.7,
+     "formulas": 58,
+     "right": 58,
+     "maths_tokens": 392,
+     "maths_errors": 0,
+     "prose_words": 263,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "1"
+      }
+     ]
     }
    },
    {
     "lecture": "03-vector-spaces-and-eigenvalues.pdf",
     "page": 2,
     "whole": {
-     "seconds": 34.0,
-     "usable": true,
-     "reason": "Its operators differ from the PDF's text: 3 missing (·×3).",
-     "accepted": false,
-     "formulas": 31,
-     "right": 14,
-     "maths_tokens": 255,
-     "maths_errors": 82,
-     "prose_words": 136,
-     "prose_errors": 4,
-     "styling": -30,
-     "results": [
-      {
-       "latex": "\\mathbf{u}, \\mathbf{v} \\in \\mathbb{R}^n",
-       "right": false,
-       "kinds": [
-        "styled",
-        "number_sets",
-        "superscript",
-        "set_relation"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "\\in \\mathbb R ^ n",
-         "reading": "ℝⁿ"
-        }
-       ]
-      },
-      {
-       "latex": "\\langle \\mathbf{u}, \\mathbf{v} \\rangle = \\mathbf{u}^{T}\\mathbf{v} = u_1 v_1 + \\cdots + u_n v_n",
-       "right": false,
-       "kinds": [
-        "styled",
-        "subscript",
-        "superscript",
-        "transpose_inverse",
-        "norm",
-        "dots"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "\\langle",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\rangle",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": "u ^ T v",
-         "reading": "uᵀv"
-        },
-        {
-         "kind": "structure",
-         "page": "u _ 1 v _ 1",
-         "reading": "u₁v₁"
-        },
-        {
-         "kind": "left out",
-         "page": "\\dots",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": "u _ n v _ n",
-         "reading": "uₙvₙ"
-        }
-       ]
-      },
-      {
-       "latex": "\\|\\mathbf{v}\\| = \\sqrt{\\langle \\mathbf{v}, \\mathbf{v} \\rangle}",
-       "right": false,
-       "kinds": [
-        "styled",
-        "root",
-        "norm",
-        "bars"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "\\|",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\|",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\sqrt { \\langle",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\rangle }",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "\\mathbf{u} \\perp \\mathbf{v}",
-       "right": false,
-       "kinds": [
-        "styled",
-        "relation"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "\\perp",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "\\langle \\mathbf{u}, \\mathbf{v} \\rangle = 0",
-       "right": false,
-       "kinds": [
-        "styled",
-        "norm"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "\\langle",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\rangle",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "(3, 1)",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "(",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "(-1, 3)",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "( -",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "|\\langle \\mathbf{u}, \\mathbf{v} \\rangle| \\leq \\|\\mathbf{u}\\| \\, \\|\\mathbf{v}\\|",
-       "right": false,
-       "kinds": [
-        "styled",
-        "norm",
-        "inequality",
-        "bars"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "| \\langle",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\rangle | \\leq \\|",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\| \\|",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\|",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "\\theta",
-       "right": false,
-       "kinds": [
-        "greek"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "\\theta",
-         "reading": "θ"
-        }
-       ]
-      },
-      {
-       "latex": "\\cos\\theta = \\frac{\\langle \\mathbf{u}, \\mathbf{v} \\rangle}{\\|\\mathbf{u}\\| \\, \\|\\mathbf{v}\\|}",
-       "right": false,
-       "kinds": [
-        "greek",
-        "styled",
-        "fraction",
-        "norm",
-        "function",
-        "bars"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "\\theta",
-         "reading": "θ"
-        },
-        {
-         "kind": "left out",
-         "page": "\\frac { \\langle",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\rangle } { \\|",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\| \\|",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\| }",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "\\mathbf{y} - \\hat{\\mathbf{y}}",
-       "right": false,
-       "kinds": [
-        "styled",
-        "accent"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "- \\hat y",
-         "reading": "ŷ"
-        }
-       ]
-      },
-      {
-       "latex": "\\hat{\\mathbf{y}}",
-       "right": false,
-       "kinds": [
-        "styled",
-        "accent"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "\\hat y",
-         "reading": "ŷ"
-        }
-       ]
-      },
-      {
-       "latex": "\\|\\mathbf{b} - A\\hat{\\mathbf{x}}\\|",
-       "right": false,
-       "kinds": [
-        "styled",
-        "accent",
-        "norm",
-        "bars"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "\\|",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": "- A",
-         "reading": "a"
-        },
-        {
-         "kind": "left out",
-         "page": "\\|",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "(0, 1)",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "(",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": ") (",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "(1, 1)",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": ") (",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "(2, 4)",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "(",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "\\|\\mathbf{b} - A\\hat{\\boldsymbol{\\beta}}\\|^2 = \\frac{3}{2}",
-       "right": false,
-       "kinds": [
-        "greek",
-        "styled",
-        "superscript",
-        "fraction",
-        "accent",
-        "norm",
-        "bars"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "\\|",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": "- A",
-         "reading": "a"
-        },
-        {
-         "kind": "structure",
-         "page": "\\| ^ 2",
-         "reading": "²"
-        }
-       ]
-      }
-     ],
-     "prose_changes": [
-      {
-       "kind": "left out",
-       "page": "of a symmetric matrix",
-       "reading": ""
-      }
-     ]
-    },
-    "halves": {
-     "seconds": 46.4,
+     "seconds": 9.1,
      "usable": true,
      "reason": null,
      "accepted": true,
+     "pieces": 0,
+     "kept": 0,
+     "formulas": 31,
+     "right": 31,
+     "maths_tokens": 255,
+     "maths_errors": 0,
+     "prose_words": 136,
+     "prose_errors": 1,
+     "styling": -1,
+     "results": [],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
+    },
+    "pieces": {
+     "seconds": 9.8,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 10,
+     "kept": 0,
      "formulas": 31,
      "right": 31,
      "maths_tokens": 255,
      "maths_errors": 0,
      "prose_words": 136,
      "prose_errors": 0,
-     "styling": 0,
+     "styling": -1,
      "results": [],
      "prose_changes": []
     },
     "app": {
-     "kept": "halves",
-     "seconds": 80.4
+     "kept": "whole",
+     "seconds": 9.1,
+     "formulas": 31,
+     "right": 31,
+     "maths_tokens": 255,
+     "maths_errors": 0,
+     "prose_words": 136,
+     "prose_errors": 1,
+     "styling": -1,
+     "results": [],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
     }
    },
    {
     "lecture": "04-limits-derivatives-integrals.pdf",
     "page": 1,
     "whole": {
-     "seconds": 57.1,
+     "seconds": 10.8,
      "usable": true,
      "reason": null,
      "accepted": true,
+     "pieces": 0,
+     "kept": 0,
      "formulas": 53,
-     "right": 53,
+     "right": 52,
      "maths_tokens": 603,
-     "maths_errors": 0,
+     "maths_errors": 1,
      "prose_words": 178,
      "prose_errors": 0,
      "styling": 0,
-     "results": [],
+     "results": [
+      {
+       "latex": "\\lim_{x \\to a} f(x) = L \\iff \\forall \\varepsilon > 0 \\; \\exists \\delta > 0 : 0 < |x - a| < \\delta \\implies |f(x) - L| < \\varepsilon",
+       "right": false,
+       "kinds": [
+        "greek",
+        "delta",
+        "subscript",
+        "limit",
+        "logic",
+        "inequality",
+        "arrow",
+        "bars"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        }
+       ]
+      }
+     ],
      "prose_changes": []
     },
-    "halves": {
-     "seconds": 66.4,
+    "pieces": {
+     "seconds": 12.9,
      "usable": true,
      "reason": null,
      "accepted": true,
+     "pieces": 21,
+     "kept": 0,
      "formulas": 53,
-     "right": 53,
+     "right": 52,
      "maths_tokens": 603,
-     "maths_errors": 0,
+     "maths_errors": 1,
      "prose_words": 178,
      "prose_errors": 0,
      "styling": 0,
-     "results": [],
+     "results": [
+      {
+       "latex": "\\begin{aligned} f'(x) &= \\lim_{h \\to 0} \\frac{(x + h)^3 - x^3}{h} \\\\ &= \\lim_{h \\to 0} \\frac{3x^2 h + 3x h^2 + h^3}{h} \\\\ &= \\lim_{h \\to 0} \\left( 3x^2 + 3xh + h^2 \\right) = 3x^2 \\end{aligned}",
+       "right": false,
+       "kinds": [
+        "subscript",
+        "superscript",
+        "fraction",
+        "prime",
+        "limit",
+        "derivative",
+        "arrow",
+        "aligned"
+       ],
+       "changes": [
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "^"
+        }
+       ]
+      }
+     ],
      "prose_changes": []
     },
     "app": {
      "kept": "whole",
-     "seconds": 57.1
+     "seconds": 10.8,
+     "formulas": 53,
+     "right": 52,
+     "maths_tokens": 603,
+     "maths_errors": 1,
+     "prose_words": 178,
+     "prose_errors": 0,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "\\lim_{x \\to a} f(x) = L \\iff \\forall \\varepsilon > 0 \\; \\exists \\delta > 0 : 0 < |x - a| < \\delta \\implies |f(x) - L| < \\varepsilon",
+       "right": false,
+       "kinds": [
+        "greek",
+        "delta",
+        "subscript",
+        "limit",
+        "logic",
+        "inequality",
+        "arrow",
+        "bars"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        }
+       ]
+      }
+     ],
+     "prose_changes": []
     }
    },
    {
     "lecture": "04-limits-derivatives-integrals.pdf",
     "page": 2,
     "whole": {
-     "seconds": 54.3,
+     "seconds": 8.6,
      "usable": true,
      "reason": null,
      "accepted": true,
+     "pieces": 0,
+     "kept": 0,
      "formulas": 40,
-     "right": 40,
+     "right": 38,
      "maths_tokens": 485,
-     "maths_errors": 0,
+     "maths_errors": 8,
      "prose_words": 168,
-     "prose_errors": 0,
-     "styling": 0,
-     "results": [],
-     "prose_changes": []
-    },
-    "halves": {
-     "seconds": 59.3,
-     "usable": true,
-     "reason": null,
-     "accepted": true,
-     "formulas": 40,
-     "right": 40,
-     "maths_tokens": 485,
-     "maths_errors": 0,
-     "prose_words": 168,
-     "prose_errors": 1,
-     "styling": 0,
-     "results": [],
+     "prose_errors": 10,
+     "styling": 2,
+     "results": [
+      {
+       "latex": "\\int_0^2 (3x^2 + 1) \\, dx = \\left[ x^3 + x \\right]_0^2 = 10",
+       "right": false,
+       "kinds": [
+        "subscript",
+        "superscript",
+        "integral"
+       ],
+       "changes": [
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "^ 2"
+        },
+        {
+         "kind": "left out",
+         "page": "^ 2",
+         "reading": ""
+        }
+       ]
+      },
+      {
+       "latex": "\\int_0^{\\pi} \\sin x \\, dx = \\left[ -\\cos x \\right]_0^{\\pi} = 2",
+       "right": false,
+       "kinds": [
+        "greek",
+        "subscript",
+        "superscript",
+        "integral",
+        "function"
+       ],
+       "changes": [
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "^ \\pi"
+        },
+        {
+         "kind": "left out",
+         "page": "^ \\pi",
+         "reading": ""
+        }
+       ]
+      }
+     ],
      "prose_changes": [
       {
-       "kind": "left out",
-       "page": "then",
-       "reading": ""
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      },
+      {
+       "kind": "structure",
+       "page": "so",
+       "reading": "{ S o }"
+      },
+      {
+       "kind": "structure",
+       "page": "and",
+       "reading": "{ a n d }"
       }
      ]
     },
+    "pieces": {
+     "seconds": 10.6,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 13,
+     "kept": 0,
+     "formulas": 40,
+     "right": 39,
+     "maths_tokens": 485,
+     "maths_errors": 4,
+     "prose_words": 168,
+     "prose_errors": 0,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "\\int_0^2 (3x^2 + 1) \\, dx = \\left[ x^3 + x \\right]_0^2 = 10",
+       "right": false,
+       "kinds": [
+        "subscript",
+        "superscript",
+        "integral"
+       ],
+       "changes": [
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "^ 2"
+        },
+        {
+         "kind": "left out",
+         "page": "^ 2",
+         "reading": ""
+        }
+       ]
+      }
+     ],
+     "prose_changes": []
+    },
     "app": {
      "kept": "whole",
-     "seconds": 54.3
+     "seconds": 8.6,
+     "formulas": 40,
+     "right": 38,
+     "maths_tokens": 485,
+     "maths_errors": 8,
+     "prose_words": 168,
+     "prose_errors": 10,
+     "styling": 2,
+     "results": [
+      {
+       "latex": "\\int_0^2 (3x^2 + 1) \\, dx = \\left[ x^3 + x \\right]_0^2 = 10",
+       "right": false,
+       "kinds": [
+        "subscript",
+        "superscript",
+        "integral"
+       ],
+       "changes": [
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "^ 2"
+        },
+        {
+         "kind": "left out",
+         "page": "^ 2",
+         "reading": ""
+        }
+       ]
+      },
+      {
+       "latex": "\\int_0^{\\pi} \\sin x \\, dx = \\left[ -\\cos x \\right]_0^{\\pi} = 2",
+       "right": false,
+       "kinds": [
+        "greek",
+        "subscript",
+        "superscript",
+        "integral",
+        "function"
+       ],
+       "changes": [
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "^ \\pi"
+        },
+        {
+         "kind": "left out",
+         "page": "^ \\pi",
+         "reading": ""
+        }
+       ]
+      }
+     ],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      },
+      {
+       "kind": "structure",
+       "page": "so",
+       "reading": "{ S o }"
+      },
+      {
+       "kind": "structure",
+       "page": "and",
+       "reading": "{ a n d }"
+      }
+     ]
     }
    },
    {
     "lecture": "05-multivariable-calculus.pdf",
     "page": 1,
     "whole": {
-     "seconds": 65.5,
+     "seconds": 13.3,
      "usable": true,
-     "reason": "Its digits differ from the PDF's text: 4 missing (3 1 5 4), 3 added (2×2 0).",
+     "reason": "Its operators differ from the PDF's text: 12 missing (̂×12).",
      "accepted": false,
+     "pieces": 0,
+     "kept": 0,
      "formulas": 53,
-     "right": 46,
+     "right": 48,
      "maths_tokens": 679,
-     "maths_errors": 23,
+     "maths_errors": 12,
      "prose_words": 225,
      "prose_errors": 1,
      "styling": 0,
      "results": [
       {
-       "latex": "\\hat{\\mathbf{v}} = \\mathbf{v} / \\|\\mathbf{v}\\|",
+       "latex": "\\mathbf{v} = v_1 \\hat{\\mathbf{i}} + v_2 \\hat{\\mathbf{j}} + v_3 \\hat{\\mathbf{k}}",
        "right": false,
        "kinds": [
         "styled",
-        "accent",
-        "norm",
-        "bars"
+        "subscript",
+        "accent"
        ],
        "changes": [
         {
-         "kind": "added",
-         "page": "",
-         "reading": "\\frac"
+         "kind": "left out",
+         "page": "\\hat",
+         "reading": ""
         },
         {
-         "kind": "structure",
-         "page": "/",
-         "reading": "{"
+         "kind": "left out",
+         "page": "\\hat",
+         "reading": ""
+        },
+        {
+         "kind": "left out",
+         "page": "\\hat",
+         "reading": ""
+        }
+       ]
+      },
+      {
+       "latex": "\\hat{\\mathbf{i}}",
+       "right": false,
+       "kinds": [
+        "styled",
+        "accent"
+       ],
+       "changes": [
+        {
+         "kind": "left out",
+         "page": "\\hat",
+         "reading": ""
+        }
+       ]
+      },
+      {
+       "latex": "\\hat{\\mathbf{j}}",
+       "right": false,
+       "kinds": [
+        "styled",
+        "accent"
+       ],
+       "changes": [
+        {
+         "kind": "left out",
+         "page": "\\hat",
+         "reading": ""
+        }
+       ]
+      },
+      {
+       "latex": "\\hat{\\mathbf{k}}",
+       "right": false,
+       "kinds": [
+        "styled",
+        "accent"
+       ],
+       "changes": [
+        {
+         "kind": "left out",
+         "page": "\\hat",
+         "reading": ""
         }
        ]
       },
@@ -1833,99 +1901,34 @@
        ],
        "changes": [
         {
-         "kind": "added",
-         "page": "",
-         "reading": "\\\\"
-        }
-       ]
-      },
-      {
-       "latex": "\\frac{\\partial^2 f}{\\partial x \\, \\partial y}",
-       "right": false,
-       "kinds": [
-        "superscript",
-        "fraction",
-        "partial"
-       ],
-       "changes": [
-        {
          "kind": "left out",
-         "page": "x \\partial",
+         "page": "\\hat",
          "reading": ""
         },
         {
-         "kind": "added",
-         "page": "",
-         "reading": "^ 2"
-        }
-       ]
-      },
-      {
-       "latex": "\\nabla f = \\left\\langle \\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y}, \\frac{\\partial f}{\\partial z} \\right\\rangle",
-       "right": false,
-       "kinds": [
-        "fraction",
-        "partial",
-        "nabla",
-        "norm"
-       ],
-       "changes": [
-        {
          "kind": "left out",
-         "page": "\\frac { \\partial f } { \\partial z }",
+         "page": "\\hat",
          "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "\\mathbf{u} = \\langle \\frac{3}{5}, \\frac{4}{5} \\rangle",
-       "right": false,
-       "kinds": [
-        "styled",
-        "fraction",
-        "norm"
-       ],
-       "changes": [
-        {
-         "kind": "digit",
-         "page": "3",
-         "reading": "2"
         },
         {
-         "kind": "digit",
-         "page": "4",
-         "reading": "6"
-        }
-       ]
-      },
-      {
-       "latex": "\\frac{6}{5} + \\frac{24}{5} = 6",
-       "right": false,
-       "kinds": [
-        "fraction"
-       ],
-       "changes": [
+         "kind": "left out",
+         "page": "\\hat",
+         "reading": ""
+        },
         {
          "kind": "left out",
-         "page": "\\frac 6 5 +",
+         "page": "\\hat",
          "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "\\iint_R xy^2 \\, dA = \\int_0^2 \\int_1^3 xy^2 \\, dy \\, dx = \\int_0^2 \\frac{26}{3} x \\, dx = \\frac{52}{3}",
-       "right": false,
-       "kinds": [
-        "subscript",
-        "superscript",
-        "fraction",
-        "integral"
-       ],
-       "changes": [
+        },
         {
-         "kind": "digit",
-         "page": "1",
-         "reading": "0"
+         "kind": "left out",
+         "page": "\\hat",
+         "reading": ""
+        },
+        {
+         "kind": "left out",
+         "page": "\\hat",
+         "reading": ""
         }
        ]
       }
@@ -1934,88 +1937,118 @@
       {
        "kind": "added",
        "page": "",
-       "reading": "}"
+       "reading": "1"
       }
      ]
     },
-    "halves": {
-     "seconds": 72.0,
+    "pieces": {
+     "seconds": 16.1,
      "usable": true,
-     "reason": "Its digits differ from the PDF's text: 1 added (2).",
-     "accepted": false,
+     "reason": null,
+     "accepted": true,
+     "pieces": 19,
+     "kept": 0,
      "formulas": 53,
-     "right": 51,
+     "right": 52,
      "maths_tokens": 679,
-     "maths_errors": 6,
+     "maths_errors": 1,
      "prose_words": 225,
-     "prose_errors": 1,
-     "styling": 0,
+     "prose_errors": 0,
+     "styling": 1,
      "results": [
       {
-       "latex": "\\hat{\\mathbf{v}} = \\mathbf{v} / \\|\\mathbf{v}\\|",
+       "latex": "D_{\\mathbf{u}} f = \\nabla f \\cdot \\mathbf{u} = \\|\\nabla f\\| \\cos\\theta",
        "right": false,
        "kinds": [
+        "greek",
         "styled",
-        "accent",
+        "subscript",
+        "nabla",
         "norm",
+        "function",
         "bars"
        ],
        "changes": [
         {
-         "kind": "added",
-         "page": "",
-         "reading": "\\frac"
-        },
-        {
-         "kind": "structure",
-         "page": "/",
-         "reading": "{"
-        }
-       ]
-      },
-      {
-       "latex": "\\frac{\\partial^2 f}{\\partial x \\, \\partial y}",
-       "right": false,
-       "kinds": [
-        "superscript",
-        "fraction",
-        "partial"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "x \\partial",
-         "reading": ""
-        },
-        {
-         "kind": "added",
-         "page": "",
-         "reading": "^ 2"
+         "kind": "letter",
+         "page": "f",
+         "reading": "u"
         }
        ]
       }
      ],
-     "prose_changes": [
-      {
-       "kind": "added",
-       "page": "",
-       "reading": "}"
-      }
-     ]
+     "prose_changes": []
     },
     "app": {
-     "kept": "text layer",
-     "seconds": 137.5
+     "kept": "pieces",
+     "seconds": 29.4,
+     "formulas": 53,
+     "right": 52,
+     "maths_tokens": 679,
+     "maths_errors": 1,
+     "prose_words": 225,
+     "prose_errors": 0,
+     "styling": 1,
+     "results": [
+      {
+       "latex": "D_{\\mathbf{u}} f = \\nabla f \\cdot \\mathbf{u} = \\|\\nabla f\\| \\cos\\theta",
+       "right": false,
+       "kinds": [
+        "greek",
+        "styled",
+        "subscript",
+        "nabla",
+        "norm",
+        "function",
+        "bars"
+       ],
+       "changes": [
+        {
+         "kind": "letter",
+         "page": "f",
+         "reading": "u"
+        }
+       ]
+      }
+     ],
+     "prose_changes": [],
+     "pieces": 19,
+     "pieces_kept": 0
     }
    },
    {
     "lecture": "05-multivariable-calculus.pdf",
     "page": 2,
     "whole": {
-     "seconds": 25.8,
+     "seconds": 5.6,
      "usable": true,
      "reason": null,
      "accepted": true,
+     "pieces": 0,
+     "kept": 0,
+     "formulas": 20,
+     "right": 20,
+     "maths_tokens": 214,
+     "maths_errors": 0,
+     "prose_words": 111,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
+    },
+    "pieces": {
+     "seconds": 5.8,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 6,
+     "kept": 0,
      "formulas": 20,
      "right": 20,
      "maths_tokens": 214,
@@ -2026,58 +2059,42 @@
      "results": [],
      "prose_changes": []
     },
-    "halves": {
-     "seconds": 31.6,
-     "usable": true,
-     "reason": "Its operators differ from the PDF's text: 1 missing (∮), 1 added (∫).",
-     "accepted": false,
-     "formulas": 20,
-     "right": 19,
-     "maths_tokens": 214,
-     "maths_errors": 8,
-     "prose_words": 111,
-     "prose_errors": 0,
-     "styling": 0,
-     "results": [
-      {
-       "latex": "\\oint_C P \\, dx + Q \\, dy = \\iint_D \\left( \\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y} \\right) dA",
-       "right": false,
-       "kinds": [
-        "subscript",
-        "fraction",
-        "integral",
-        "partial"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "\\oint",
-         "reading": "the transcribed content from the image is \\int"
-        }
-       ]
-      }
-     ],
-     "prose_changes": []
-    },
     "app": {
      "kept": "whole",
-     "seconds": 25.8
+     "seconds": 5.6,
+     "formulas": 20,
+     "right": 20,
+     "maths_tokens": 214,
+     "maths_errors": 0,
+     "prose_words": 111,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
     }
    },
    {
     "lecture": "06-differential-equations.pdf",
     "page": 1,
     "whole": {
-     "seconds": 58.4,
+     "seconds": 11.2,
      "usable": true,
-     "reason": "Its digits differ from the PDF's text: 1 added (0).",
-     "accepted": false,
+     "reason": null,
+     "accepted": true,
+     "pieces": 0,
+     "kept": 0,
      "formulas": 52,
      "right": 51,
      "maths_tokens": 603,
-     "maths_errors": 2,
+     "maths_errors": 8,
      "prose_words": 233,
-     "prose_errors": 0,
+     "prose_errors": 1,
      "styling": 0,
      "results": [
       {
@@ -2095,198 +2112,192 @@
         {
          "kind": "added",
          "page": "",
-         "reading": "\\neq 0"
-        }
-       ]
-      }
-     ],
-     "prose_changes": []
-    },
-    "halves": {
-     "seconds": 61.6,
-     "usable": true,
-     "reason": "Its digits differ from the PDF's text: 1 added (0).",
-     "accepted": false,
-     "formulas": 52,
-     "right": 51,
-     "maths_tokens": 603,
-     "maths_errors": 25,
-     "prose_words": 233,
-     "prose_errors": 0,
-     "styling": 0,
-     "results": [
-      {
-       "latex": "a y'' + b y' + c y = 0, \\qquad a \\neq 0",
-       "right": false,
-       "kinds": [
-        "prime",
-        "derivative",
-        "relation"
-       ],
-       "changes": [
-        {
-         "kind": "added",
-         "page": "",
-         "reading": "0 the general solution to a second order linear differential equation of the form y ' ' + b y ' + c y ="
-        }
-       ]
-      }
-     ],
-     "prose_changes": []
-    },
-    "app": {
-     "kept": "text layer",
-     "seconds": 120.0
-    }
-   },
-   {
-    "lecture": "06-differential-equations.pdf",
-    "page": 2,
-    "whole": {
-     "seconds": 32.0,
-     "usable": true,
-     "reason": "Its operators differ from the PDF's text: 3 missing (′×2 =), 1 added (≈).",
-     "accepted": false,
-     "formulas": 29,
-     "right": 10,
-     "maths_tokens": 296,
-     "maths_errors": 84,
-     "prose_words": 135,
-     "prose_errors": 3,
-     "styling": -10,
-     "results": [
-      {
-       "latex": "\\mathbf{x}' = A\\mathbf{x}",
-       "right": false,
-       "kinds": [
-        "styled",
-        "prime",
-        "derivative"
-       ],
-       "changes": [
+         "reading": "'"
+        },
         {
          "kind": "left out",
          "page": "'",
          "reading": ""
         },
         {
-         "kind": "structure",
-         "page": "A x",
-         "reading": "ax"
-        }
-       ]
-      },
-      {
-       "latex": "\\lambda",
-       "right": false,
-       "kinds": [
-        "greek"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "\\lambda",
-         "reading": "λ"
-        }
-       ]
-      },
-      {
-       "latex": "A",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "letter",
-         "page": "A",
-         "reading": "a"
-        }
-       ]
-      },
-      {
-       "latex": "\\mathbf{x}(t) = e^{\\lambda t} \\mathbf{v}",
-       "right": false,
-       "kinds": [
-        "greek",
-        "styled",
-        "superscript"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "(",
-         "reading": ""
+         "kind": "added",
+         "page": "",
+         "reading": "'"
         },
         {
          "kind": "left out",
-         "page": ")",
+         "page": "'",
          "reading": ""
         },
         {
-         "kind": "structure",
-         "page": "^ { \\lambda t } v",
-         "reading": "λtv"
-        }
-       ]
-      },
-      {
-       "latex": "A",
-       "right": false,
-       "kinds": [],
-       "changes": [
+         "kind": "added",
+         "page": "",
+         "reading": "'"
+        },
         {
-         "kind": "letter",
-         "page": "A",
-         "reading": "a"
+         "kind": "left out",
+         "page": "'",
+         "reading": ""
+        },
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "'"
+        },
+        {
+         "kind": "left out",
+         "page": "'",
+         "reading": ""
         }
        ]
-      },
+      }
+     ],
+     "prose_changes": [
       {
-       "latex": "\\mathbf{v}_1, \\mathbf{v}_2",
+       "kind": "added",
+       "page": "",
+       "reading": "1"
+      }
+     ]
+    },
+    "pieces": {
+     "seconds": 14.3,
+     "usable": false,
+     "reason": "1 of 19 pieces keep the PDF's own text. Piece 12: It has LaTeX outside a formula.",
+     "accepted": false,
+     "pieces": 19,
+     "kept": 1,
+     "results": []
+    },
+    "app": {
+     "kept": "whole",
+     "seconds": 11.2,
+     "formulas": 52,
+     "right": 51,
+     "maths_tokens": 603,
+     "maths_errors": 8,
+     "prose_words": 233,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "W(y_1, y_2) = \\begin{vmatrix} y_1 & y_2 \\\\ y_1' & y_2' \\end{vmatrix} = y_1 y_2' - y_2 y_1', \\qquad W(e^{2t}, e^{3t}) = e^{5t} \\neq 0",
        "right": false,
        "kinds": [
-        "styled",
-        "subscript"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "v _ 1 v _ 2",
-         "reading": "v₁ v₂"
-        }
-       ]
-      },
-      {
-       "latex": "\\mathbf{x}(t) = c_1 e^{\\lambda_1 t} \\mathbf{v}_1 + c_2 e^{\\lambda_2 t} \\mathbf{v}_2",
-       "right": false,
-       "kinds": [
-        "greek",
-        "styled",
         "subscript",
-        "superscript"
+        "superscript",
+        "prime",
+        "derivative",
+        "determinant",
+        "relation"
        ],
        "changes": [
         {
-         "kind": "left out",
-         "page": "(",
-         "reading": ""
+         "kind": "added",
+         "page": "",
+         "reading": "'"
         },
         {
          "kind": "left out",
-         "page": ")",
+         "page": "'",
          "reading": ""
         },
         {
-         "kind": "structure",
-         "page": "c _ 1 e ^ { \\lambda _ 1 t } v _ 1",
-         "reading": "c₁e λ₁tv₁"
+         "kind": "added",
+         "page": "",
+         "reading": "'"
         },
         {
-         "kind": "structure",
-         "page": "c _ 2 e ^ { \\lambda _ 2 t } v _ 2",
-         "reading": "c₂e λ₂tv₂"
+         "kind": "left out",
+         "page": "'",
+         "reading": ""
+        },
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "'"
+        },
+        {
+         "kind": "left out",
+         "page": "'",
+         "reading": ""
+        },
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "'"
+        },
+        {
+         "kind": "left out",
+         "page": "'",
+         "reading": ""
         }
        ]
-      },
+      }
+     ],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "1"
+      }
+     ]
+    }
+   },
+   {
+    "lecture": "06-differential-equations.pdf",
+    "page": 2,
+    "whole": {
+     "seconds": 7.2,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 0,
+     "kept": 0,
+     "formulas": 29,
+     "right": 28,
+     "maths_tokens": 296,
+     "maths_errors": 1,
+     "prose_words": 135,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "-1",
+       "right": false,
+       "kinds": [],
+       "changes": [
+        {
+         "kind": "left out",
+         "page": "-",
+         "reading": ""
+        }
+       ]
+      }
+     ],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
+    },
+    "pieces": {
+     "seconds": 8.8,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 11,
+     "kept": 0,
+     "formulas": 29,
+     "right": 28,
+     "maths_tokens": 296,
+     "maths_errors": 1,
+     "prose_words": 135,
+     "prose_errors": 0,
+     "styling": 0,
+     "results": [
       {
        "latex": "\\begin{pmatrix} x_1 \\\\ x_2 \\end{pmatrix}' = \\begin{pmatrix} 1 & 2 \\\\ 2 & 1 \\end{pmatrix} \\begin{pmatrix} x_1 \\\\ x_2 \\end{pmatrix}",
        "right": false,
@@ -2300,17 +2311,225 @@
         {
          "kind": "added",
          "page": "",
-         "reading": "'"
-        },
-        {
-         "kind": "added",
-         "page": "",
-         "reading": "'"
-        },
+         "reading": "^"
+        }
+       ]
+      }
+     ],
+     "prose_changes": []
+    },
+    "app": {
+     "kept": "whole",
+     "seconds": 7.2,
+     "formulas": 29,
+     "right": 28,
+     "maths_tokens": 296,
+     "maths_errors": 1,
+     "prose_words": 135,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "-1",
+       "right": false,
+       "kinds": [],
+       "changes": [
         {
          "kind": "left out",
-         "page": "'",
+         "page": "-",
          "reading": ""
+        }
+       ]
+      }
+     ],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
+    }
+   },
+   {
+    "lecture": "07-probability-and-statistics.pdf",
+    "page": 1,
+    "whole": {
+     "seconds": 10.5,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 0,
+     "kept": 0,
+     "formulas": 44,
+     "right": 43,
+     "maths_tokens": 524,
+     "maths_errors": 5,
+     "prose_words": 241,
+     "prose_errors": 0,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "\\begin{aligned} \\operatorname{Var}(X) &= \\mathbb{E}\\left[(X - \\mu)^2\\right] \\\\ &= \\mathbb{E}[X^2] - 2\\mu\\,\\mathbb{E}[X] + \\mu^2 \\\\ &= \\mathbb{E}[X^2] - \\mu^2 \\end{aligned}",
+       "right": false,
+       "kinds": [
+        "greek",
+        "styled",
+        "superscript",
+        "function",
+        "aligned",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "var",
+         "reading": "{ V a r }"
+        }
+       ]
+      }
+     ],
+     "prose_changes": []
+    },
+    "pieces": {
+     "seconds": 14.1,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 20,
+     "kept": 0,
+     "formulas": 44,
+     "right": 43,
+     "maths_tokens": 524,
+     "maths_errors": 5,
+     "prose_words": 241,
+     "prose_errors": 0,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "\\begin{aligned} \\operatorname{Var}(X) &= \\mathbb{E}\\left[(X - \\mu)^2\\right] \\\\ &= \\mathbb{E}[X^2] - 2\\mu\\,\\mathbb{E}[X] + \\mu^2 \\\\ &= \\mathbb{E}[X^2] - \\mu^2 \\end{aligned}",
+       "right": false,
+       "kinds": [
+        "greek",
+        "styled",
+        "superscript",
+        "function",
+        "aligned",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "var",
+         "reading": "{ V a r }"
+        }
+       ]
+      }
+     ],
+     "prose_changes": []
+    },
+    "app": {
+     "kept": "whole",
+     "seconds": 10.5,
+     "formulas": 44,
+     "right": 43,
+     "maths_tokens": 524,
+     "maths_errors": 5,
+     "prose_words": 241,
+     "prose_errors": 0,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "\\begin{aligned} \\operatorname{Var}(X) &= \\mathbb{E}\\left[(X - \\mu)^2\\right] \\\\ &= \\mathbb{E}[X^2] - 2\\mu\\,\\mathbb{E}[X] + \\mu^2 \\\\ &= \\mathbb{E}[X^2] - \\mu^2 \\end{aligned}",
+       "right": false,
+       "kinds": [
+        "greek",
+        "styled",
+        "superscript",
+        "function",
+        "aligned",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "var",
+         "reading": "{ V a r }"
+        }
+       ]
+      }
+     ],
+     "prose_changes": []
+    }
+   },
+   {
+    "lecture": "07-probability-and-statistics.pdf",
+    "page": 2,
+    "whole": {
+     "seconds": 8.8,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 0,
+     "kept": 0,
+     "formulas": 51,
+     "right": 45,
+     "maths_tokens": 481,
+     "maths_errors": 26,
+     "prose_words": 162,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "\\sigma = \\sqrt{\\operatorname{Var}(X)}",
+       "right": false,
+       "kinds": [
+        "greek",
+        "sigma",
+        "root",
+        "function",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "var",
+         "reading": "{ V a r }"
+        }
+       ]
+      },
+      {
+       "latex": "\\operatorname{Cov}(X, Y) = \\mathbb{E}[XY] - \\mathbb{E}[X]\\,\\mathbb{E}[Y]",
+       "right": false,
+       "kinds": [
+        "styled",
+        "function",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "cov",
+         "reading": "{ C o v }"
+        }
+       ]
+      },
+      {
+       "latex": "\\rho = \\frac{\\operatorname{Cov}(X, Y)}{\\sigma_X \\sigma_Y}",
+       "right": false,
+       "kinds": [
+        "greek",
+        "sigma",
+        "subscript",
+        "fraction",
+        "function",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "cov",
+         "reading": "{ C o v }"
         }
        ]
       },
@@ -2327,1062 +2546,532 @@
        ]
       },
       {
-       "latex": "(1, 1)",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "(",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "(1, -1)",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "(",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "-",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "(1, -1)",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "(",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "-",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "(1, 1)",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "(",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "y' = f(t, y)",
+       "latex": "X \\sim \\operatorname{Bin}(n, p)",
        "right": false,
        "kinds": [
-        "prime",
-        "derivative"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "'",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "(",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "h = \\Delta t",
-       "right": false,
-       "kinds": [
-        "greek",
-        "delta"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "\\Delta t",
-         "reading": "δt"
-        }
-       ]
-      },
-      {
-       "latex": "y' = y",
-       "right": false,
-       "kinds": [
-        "prime",
-        "derivative"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "'",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "y(0) = 1",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "(",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "y_{10} = 1.1^{10} \\approx 2.5937",
-       "right": false,
-       "kinds": [
-        "subscript",
-        "superscript",
-        "relation"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "y _ { 1 0 } =",
-         "reading": "y₁₀"
-        },
-        {
-         "kind": "left out",
-         "page": "^ {",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "} \\approx",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "e \\approx 2.7183",
-       "right": false,
-       "kinds": [
-        "relation"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "\\approx",
-         "reading": ""
-        }
-       ]
-      }
-     ],
-     "prose_changes": [
-      {
-       "kind": "left out",
-       "page": "with initial values",
-       "reading": ""
-      }
-     ]
-    },
-    "halves": {
-     "seconds": 37.4,
-     "usable": false,
-     "reason": "It has LaTeX outside a formula.",
-     "accepted": false,
-     "results": []
-    },
-    "app": {
-     "kept": "text layer",
-     "seconds": 69.4
-    }
-   },
-   {
-    "lecture": "07-probability-and-statistics.pdf",
-    "page": 1,
-    "whole": {
-     "seconds": 50.2,
-     "usable": true,
-     "reason": "Its operators differ from the PDF's text: 3 missing (·×3).",
-     "accepted": false,
-     "formulas": 44,
-     "right": 15,
-     "maths_tokens": 524,
-     "maths_errors": 200,
-     "prose_words": 241,
-     "prose_errors": 0,
-     "styling": -1,
-     "results": [
-      {
-       "latex": "\\Omega",
-       "right": false,
-       "kinds": [
-        "greek"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "\\Omega",
-         "reading": "ω"
-        }
-       ]
-      },
-      {
-       "latex": "A \\subseteq \\Omega",
-       "right": false,
-       "kinds": [
-        "greek",
-        "set_relation"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "A \\subseteq \\Omega",
-         "reading": "a ω"
-        }
-       ]
-      },
-      {
-       "latex": "P",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "letter",
-         "page": "P",
-         "reading": "p"
-        }
-       ]
-      },
-      {
-       "latex": "P(\\Omega) = 1",
-       "right": false,
-       "kinds": [
-        "greek"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "P ( \\Omega )",
-         "reading": "p ω"
-        }
-       ]
-      },
-      {
-       "latex": "0 \\leq P(A) \\leq 1",
-       "right": false,
-       "kinds": [
-        "inequality"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "\\leq P ( A ) \\leq",
-         "reading": "p a"
-        }
-       ]
-      },
-      {
-       "latex": "P\\left(\\bigcup_{i=1}^{\\infty} A_i\\right) = \\sum_{i=1}^{\\infty} P(A_i)",
-       "right": false,
-       "kinds": [
-        "subscript",
-        "superscript",
-        "sum",
-        "big_set",
-        "infinity"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "P ( \\bigcup _ {",
-         "reading": "p"
-        },
-        {
-         "kind": "structure",
-         "page": "} ^ \\infty A _",
-         "reading": "a"
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\sum _ {",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": "} ^ \\infty P ( A _",
-         "reading": "p a"
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "A_i",
-       "right": false,
-       "kinds": [
-        "subscript"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "A _",
-         "reading": "a"
-        }
-       ]
-      },
-      {
-       "latex": "P(A^c) = 1 - P(A)",
-       "right": false,
-       "kinds": [
-        "superscript",
-        "set_operation"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "P ( A ^",
-         "reading": "p a"
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": "- P ( A )",
-         "reading": "p a"
-        }
-       ]
-      },
-      {
-       "latex": "|\\Omega|",
-       "right": false,
-       "kinds": [
-        "greek",
-        "bars"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "| \\Omega |",
-         "reading": "ω"
-        }
-       ]
-      },
-      {
-       "latex": "P(A) = \\frac{|A|}{|\\Omega|}",
-       "right": false,
-       "kinds": [
-        "greek",
-        "fraction",
-        "bars"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "P ( A )",
-         "reading": "p a"
-        },
-        {
-         "kind": "structure",
-         "page": "\\frac { | A | } { | \\Omega | }",
-         "reading": "a ω"
-        }
-       ]
-      },
-      {
-       "latex": "A",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "letter",
-         "page": "A",
-         "reading": "a"
-        }
-       ]
-      },
-      {
-       "latex": "B",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "letter",
-         "page": "B",
-         "reading": "b"
-        }
-       ]
-      },
-      {
-       "latex": "A",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "letter",
-         "page": "A",
-         "reading": "a"
-        }
-       ]
-      },
-      {
-       "latex": "B",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "letter",
-         "page": "B",
-         "reading": "b"
-        }
-       ]
-      },
-      {
-       "latex": "P(A \\cap B) = P(A) \\, P(B)",
-       "right": false,
-       "kinds": [
-        "set_operation"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "P ( A \\cap B )",
-         "reading": "p a b"
-        },
-        {
-         "kind": "structure",
-         "page": "P ( A ) P ( B )",
-         "reading": "p a p b"
-        }
-       ]
-      },
-      {
-       "latex": "B",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "letter",
-         "page": "B",
-         "reading": "b"
-        }
-       ]
-      },
-      {
-       "latex": "A",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "letter",
-         "page": "A",
-         "reading": "a"
-        }
-       ]
-      },
-      {
-       "latex": "A_1, \\ldots, A_n",
-       "right": false,
-       "kinds": [
-        "subscript",
-        "dots"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "A _",
-         "reading": "a"
-        },
-        {
-         "kind": "structure",
-         "page": "\\dots A _",
-         "reading": "a"
-        }
-       ]
-      },
-      {
-       "latex": "P(A_1 \\cap \\cdots \\cap A_n) = \\prod_{i=1}^{n} P(A_i)",
-       "right": false,
-       "kinds": [
-        "subscript",
-        "superscript",
-        "product",
-        "dots",
-        "set_operation"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "P ( A _",
-         "reading": "p a"
-        },
-        {
-         "kind": "structure",
-         "page": "\\cap \\dots \\cap A _",
-         "reading": "a"
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\prod _ {",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "} ^",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": "P ( A _",
-         "reading": "p a"
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "B_1, \\ldots, B_k",
-       "right": false,
-       "kinds": [
-        "subscript",
-        "dots"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "B _",
-         "reading": "b"
-        },
-        {
-         "kind": "structure",
-         "page": "\\dots B _",
-         "reading": "b"
-        }
-       ]
-      },
-      {
-       "latex": "\\Omega",
-       "right": false,
-       "kinds": [
-        "greek"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "\\Omega",
-         "reading": "ω"
-        }
-       ]
-      },
-      {
-       "latex": "P(A) = \\sum_{i=1}^{k} P(A \\mid B_i) \\, P(B_i)",
-       "right": false,
-       "kinds": [
-        "subscript",
-        "superscript",
-        "sum",
-        "probability"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "P ( A )",
-         "reading": "p a"
-        },
-        {
-         "kind": "left out",
-         "page": "\\sum _ {",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "} ^",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": "P ( A | B _",
-         "reading": "p a b"
-        },
-        {
-         "kind": "structure",
-         "page": ") P ( B _",
-         "reading": "p b"
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "X",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "letter",
-         "page": "X",
-         "reading": "x"
-        }
-       ]
-      },
-      {
-       "latex": "p(x) = P(X = x)",
-       "right": false,
-       "kinds": [],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "(",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": "P ( X",
-         "reading": "p x"
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        }
-       ]
-      },
-      {
-       "latex": "P(a \\leq X \\leq b) = \\int_a^b f(x) \\, dx",
-       "right": false,
-       "kinds": [
-        "subscript",
-        "superscript",
-        "integral",
-        "inequality"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "P (",
-         "reading": "p"
-        },
-        {
-         "kind": "structure",
-         "page": "\\leq X \\leq",
-         "reading": "x"
-        },
-        {
-         "kind": "left out",
-         "page": ")",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\int _",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "^",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "(",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": ") d x",
-         "reading": "dx"
-        }
-       ]
-      },
-      {
-       "latex": "\\mathbb{E}[X] = \\sum_{x} x \\, p(x) \\qquad \\text{or} \\qquad \\mathbb{E}[X] = \\int_{-\\infty}^{\\infty} x f(x) \\, dx",
-       "right": false,
-       "kinds": [
-        "styled",
-        "subscript",
-        "superscript",
-        "sum",
-        "integral",
-        "infinity",
-        "probability"
-       ],
-       "changes": [
-        {
-         "kind": "left out",
-         "page": "\\mathbb",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "\\mathbb",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": "\\infty",
-         "reading": "∞"
-        },
-        {
-         "kind": "structure",
-         "page": "\\infty",
-         "reading": "∞"
-        }
-       ]
-      },
-      {
-       "latex": "\\mathbb{E}[aX + bY] = a\\,\\mathbb{E}[X] + b\\,\\mathbb{E}[Y]",
-       "right": false,
-       "kinds": [
-        "styled",
-        "probability"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "\\mathbb E [ a X",
-         "reading": "e ax"
-        },
-        {
-         "kind": "structure",
-         "page": "b Y ]",
-         "reading": "by"
-        },
-        {
-         "kind": "structure",
-         "page": "a \\mathbb E [ X ]",
-         "reading": "ae x"
-        },
-        {
-         "kind": "structure",
-         "page": "b \\mathbb E [ Y ]",
-         "reading": "be y"
-        }
-       ]
-      },
-      {
-       "latex": "\\mu = \\mathbb{E}[X]",
-       "right": false,
-       "kinds": [
-        "greek",
-        "styled",
-        "probability"
-       ],
-       "changes": [
-        {
-         "kind": "structure",
-         "page": "\\mu",
-         "reading": "μ"
-        },
-        {
-         "kind": "structure",
-         "page": "\\mathbb E [ X ]",
-         "reading": "e x"
-        }
-       ]
-      },
-      {
-       "latex": "\\begin{aligned} \\operatorname{Var}(X) &= \\mathbb{E}\\left[(X - \\mu)^2\\right] \\\\ &= \\mathbb{E}[X^2] - 2\\mu\\,\\mathbb{E}[X] + \\mu^2 \\\\ &= \\mathbb{E}[X^2] - \\mu^2 \\end{aligned}",
-       "right": false,
-       "kinds": [
-        "greek",
-        "styled",
-        "superscript",
+        "relation",
         "function",
-        "aligned",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "bin",
+         "reading": "{ B i n }"
+        }
+       ]
+      },
+      {
+       "latex": "\\operatorname{Var}(X) = np(1 - p)",
+       "right": false,
+       "kinds": [
+        "function",
         "probability"
        ],
        "changes": [
         {
          "kind": "structure",
          "page": "var",
-         "reading": "V a r"
-        },
-        {
-         "kind": "left out",
-         "page": "\\mathbb",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": "\\mu",
-         "reading": "μ"
-        },
-        {
-         "kind": "left out",
-         "page": "\\mathbb",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": "\\mu \\mathbb",
-         "reading": "μ"
-        },
-        {
-         "kind": "structure",
-         "page": "\\mu",
-         "reading": "μ"
-        },
-        {
-         "kind": "left out",
-         "page": "\\mathbb",
-         "reading": ""
-        },
-        {
-         "kind": "structure",
-         "page": "\\mu",
-         "reading": "μ"
+         "reading": "{ V a r }"
         }
        ]
       }
      ],
-     "prose_changes": []
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
     },
-    "halves": {
-     "seconds": 58.3,
+    "pieces": {
+     "seconds": 10.9,
      "usable": true,
      "reason": null,
      "accepted": true,
-     "formulas": 44,
-     "right": 44,
-     "maths_tokens": 524,
-     "maths_errors": 0,
-     "prose_words": 241,
-     "prose_errors": 0,
-     "styling": 0,
-     "results": [],
-     "prose_changes": []
-    },
-    "app": {
-     "kept": "halves",
-     "seconds": 108.5
-    }
-   },
-   {
-    "lecture": "07-probability-and-statistics.pdf",
-    "page": 2,
-    "whole": {
-     "seconds": 51.3,
-     "usable": true,
-     "reason": "Its digits differ from the PDF's text: 2 missing (1 9), 2 added (3 5).",
-     "accepted": false,
+     "pieces": 14,
+     "kept": 0,
      "formulas": 51,
-     "right": 50,
+     "right": 46,
      "maths_tokens": 481,
-     "maths_errors": 2,
+     "maths_errors": 25,
      "prose_words": 162,
      "prose_errors": 0,
      "styling": 0,
      "results": [
       {
-       "latex": "\\sigma^2 = \\frac{91}{6} - 3.5^2 = \\frac{35}{12}",
+       "latex": "\\sigma = \\sqrt{\\operatorname{Var}(X)}",
        "right": false,
        "kinds": [
         "greek",
         "sigma",
-        "superscript",
-        "fraction"
+        "root",
+        "function",
+        "probability"
        ],
        "changes": [
         {
-         "kind": "digit",
-         "page": "9 1",
-         "reading": "3 5"
+         "kind": "structure",
+         "page": "var",
+         "reading": "{ V a r }"
+        }
+       ]
+      },
+      {
+       "latex": "\\operatorname{Cov}(X, Y) = \\mathbb{E}[XY] - \\mathbb{E}[X]\\,\\mathbb{E}[Y]",
+       "right": false,
+       "kinds": [
+        "styled",
+        "function",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "cov",
+         "reading": "{ C o v }"
+        }
+       ]
+      },
+      {
+       "latex": "\\rho = \\frac{\\operatorname{Cov}(X, Y)}{\\sigma_X \\sigma_Y}",
+       "right": false,
+       "kinds": [
+        "greek",
+        "sigma",
+        "subscript",
+        "fraction",
+        "function",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "cov",
+         "reading": "{ C o v }"
+        }
+       ]
+      },
+      {
+       "latex": "X \\sim \\operatorname{Bin}(n, p)",
+       "right": false,
+       "kinds": [
+        "relation",
+        "function",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "bin",
+         "reading": "{ B i n }"
+        }
+       ]
+      },
+      {
+       "latex": "\\operatorname{Var}(X) = np(1 - p)",
+       "right": false,
+       "kinds": [
+        "function",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "var",
+         "reading": "{ V a r }"
         }
        ]
       }
      ],
      "prose_changes": []
     },
-    "halves": {
-     "seconds": 53.1,
-     "usable": true,
-     "reason": "Its words differ from the PDF's text: 36 letters, 36 added (e×7 a×5 m×4 n×3 r×3 …).",
-     "accepted": false,
+    "app": {
+     "kept": "whole",
+     "seconds": 8.8,
      "formulas": 51,
-     "right": 51,
+     "right": 45,
      "maths_tokens": 481,
-     "maths_errors": 0,
+     "maths_errors": 26,
      "prose_words": 162,
-     "prose_errors": 11,
+     "prose_errors": 1,
      "styling": 0,
-     "results": [],
+     "results": [
+      {
+       "latex": "\\sigma = \\sqrt{\\operatorname{Var}(X)}",
+       "right": false,
+       "kinds": [
+        "greek",
+        "sigma",
+        "root",
+        "function",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "var",
+         "reading": "{ V a r }"
+        }
+       ]
+      },
+      {
+       "latex": "\\operatorname{Cov}(X, Y) = \\mathbb{E}[XY] - \\mathbb{E}[X]\\,\\mathbb{E}[Y]",
+       "right": false,
+       "kinds": [
+        "styled",
+        "function",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "cov",
+         "reading": "{ C o v }"
+        }
+       ]
+      },
+      {
+       "latex": "\\rho = \\frac{\\operatorname{Cov}(X, Y)}{\\sigma_X \\sigma_Y}",
+       "right": false,
+       "kinds": [
+        "greek",
+        "sigma",
+        "subscript",
+        "fraction",
+        "function",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "cov",
+         "reading": "{ C o v }"
+        }
+       ]
+      },
+      {
+       "latex": "-1",
+       "right": false,
+       "kinds": [],
+       "changes": [
+        {
+         "kind": "left out",
+         "page": "-",
+         "reading": ""
+        }
+       ]
+      },
+      {
+       "latex": "X \\sim \\operatorname{Bin}(n, p)",
+       "right": false,
+       "kinds": [
+        "relation",
+        "function",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "bin",
+         "reading": "{ B i n }"
+        }
+       ]
+      },
+      {
+       "latex": "\\operatorname{Var}(X) = np(1 - p)",
+       "right": false,
+       "kinds": [
+        "function",
+        "probability"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "var",
+         "reading": "{ V a r }"
+        }
+       ]
+      }
+     ],
      "prose_changes": [
       {
        "kind": "added",
        "page": "",
-       "reading": "the formulas for sample mean and sample variance are given by"
+       "reading": "2"
       }
      ]
-    },
-    "app": {
-     "kept": "text layer",
-     "seconds": 104.4
     }
    },
    {
     "lecture": "08-sets-logic-and-proof.pdf",
     "page": 1,
     "whole": {
-     "seconds": 67.0,
+     "seconds": 12.2,
      "usable": true,
-     "reason": "Its operators differ from the PDF's text: 1 missing (∩), 1 added (∪).",
-     "accepted": false,
+     "reason": null,
+     "accepted": true,
+     "pieces": 0,
+     "kept": 0,
      "formulas": 57,
-     "right": 56,
+     "right": 52,
      "maths_tokens": 489,
-     "maths_errors": 1,
+     "maths_errors": 7,
+     "prose_words": 288,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "\\mathbb{Q} = \\{ \\frac{p}{q} : p, q \\in \\mathbb{Z}, \\ q \\neq 0 \\}",
+       "right": false,
+       "kinds": [
+        "styled",
+        "number_sets",
+        "fraction",
+        "set_relation",
+        "set_builder",
+        "relation"
+       ],
+       "changes": [
+        {
+         "kind": "left out",
+         "page": "\\frac",
+         "reading": ""
+        },
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "/"
+        }
+       ]
+      },
+      {
+       "latex": "p \\iff q",
+       "right": false,
+       "kinds": [
+        "logic"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        }
+       ]
+      },
+      {
+       "latex": "(p \\implies q) \\iff (\\neg q \\implies \\neg p)",
+       "right": false,
+       "kinds": [
+        "logic"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        }
+       ]
+      },
+      {
+       "latex": "\\neg(p \\land q) \\iff \\neg p \\lor \\neg q",
+       "right": false,
+       "kinds": [
+        "logic"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        }
+       ]
+      },
+      {
+       "latex": "\\neg \\left( \\forall x \\; P(x) \\right) \\iff \\exists x \\; \\neg P(x), \\qquad \\neg \\left( \\exists x \\; P(x) \\right) \\iff \\forall x \\; \\neg P(x)",
+       "right": false,
+       "kinds": [
+        "logic"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        },
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        }
+       ]
+      }
+     ],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "1"
+      }
+     ]
+    },
+    "pieces": {
+     "seconds": 16.1,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 18,
+     "kept": 0,
+     "formulas": 57,
+     "right": 54,
+     "maths_tokens": 489,
+     "maths_errors": 4,
      "prose_words": 288,
      "prose_errors": 0,
      "styling": 0,
      "results": [
       {
-       "latex": "A \\cap B = \\{1, 2, 3\\}",
+       "latex": "A",
+       "right": false,
+       "kinds": [],
+       "changes": [
+        {
+         "kind": "letter",
+         "page": "A",
+         "reading": "a"
+        }
+       ]
+      },
+      {
+       "latex": "(p \\implies q) \\iff (\\neg q \\implies \\neg p)",
        "right": false,
        "kinds": [
-        "set_operation",
-        "set_builder"
+        "logic"
        ],
        "changes": [
         {
          "kind": "structure",
-         "page": "\\cap",
-         "reading": "\\cup"
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        }
+       ]
+      },
+      {
+       "latex": "\\neg \\left( \\forall x \\; P(x) \\right) \\iff \\exists x \\; \\neg P(x), \\qquad \\neg \\left( \\exists x \\; P(x) \\right) \\iff \\forall x \\; \\neg P(x)",
+       "right": false,
+       "kinds": [
+        "logic"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        },
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
         }
        ]
       }
      ],
      "prose_changes": []
     },
-    "halves": {
-     "seconds": 67.2,
-     "usable": true,
-     "reason": "Its words differ from the PDF's text: 25 letters, 25 added (i×4 e×3 n×3 t×2 s×2 …).",
-     "accepted": false,
-     "formulas": 57,
-     "right": 57,
-     "maths_tokens": 489,
-     "maths_errors": 0,
-     "prose_words": 288,
-     "prose_errors": 10,
-     "styling": 0,
-     "results": [],
-     "prose_changes": [
-      {
-       "kind": "added",
-       "page": "",
-       "reading": "the indicator function of a set A is defined as"
-      }
-     ]
-    },
     "app": {
-     "kept": "text layer",
-     "seconds": 134.2
-    }
-   },
-   {
-    "lecture": "08-sets-logic-and-proof.pdf",
-    "page": 2,
-    "whole": {
-     "seconds": 47.8,
-     "usable": true,
-     "reason": null,
-     "accepted": true,
+     "kept": "whole",
+     "seconds": 12.2,
      "formulas": 57,
-     "right": 56,
-     "maths_tokens": 442,
-     "maths_errors": 5,
-     "prose_words": 204,
-     "prose_errors": 3,
+     "right": 52,
+     "maths_tokens": 489,
+     "maths_errors": 7,
+     "prose_words": 288,
+     "prose_errors": 1,
      "styling": 0,
      "results": [
       {
-       "latex": "\\binom{n}{k} = \\binom{n - 1}{k - 1} + \\binom{n - 1}{k}",
+       "latex": "\\mathbb{Q} = \\{ \\frac{p}{q} : p, q \\in \\mathbb{Z}, \\ q \\neq 0 \\}",
        "right": false,
        "kinds": [
-        "binomial"
+        "styled",
+        "number_sets",
+        "fraction",
+        "set_relation",
+        "set_builder",
+        "relation"
        ],
        "changes": [
         {
          "kind": "left out",
-         "page": "{",
-         "reading": ""
-        },
-        {
-         "kind": "left out",
-         "page": "- 1 }",
+         "page": "\\frac",
          "reading": ""
         },
         {
          "kind": "added",
          "page": "",
-         "reading": "{"
+         "reading": "/"
+        }
+       ]
+      },
+      {
+       "latex": "p \\iff q",
+       "right": false,
+       "kinds": [
+        "logic"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        }
+       ]
+      },
+      {
+       "latex": "(p \\implies q) \\iff (\\neg q \\implies \\neg p)",
+       "right": false,
+       "kinds": [
+        "logic"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        }
+       ]
+      },
+      {
+       "latex": "\\neg(p \\land q) \\iff \\neg p \\lor \\neg q",
+       "right": false,
+       "kinds": [
+        "logic"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        }
+       ]
+      },
+      {
+       "latex": "\\neg \\left( \\forall x \\; P(x) \\right) \\iff \\exists x \\; \\neg P(x), \\qquad \\neg \\left( \\exists x \\; P(x) \\right) \\iff \\forall x \\; \\neg P(x)",
+       "right": false,
+       "kinds": [
+        "logic"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        },
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
         }
        ]
       }
@@ -3391,38 +3080,134 @@
       {
        "kind": "added",
        "page": "",
-       "reading": "- 1 }"
+       "reading": "1"
       }
      ]
-    },
-    "halves": {
-     "seconds": 53.5,
+    }
+   },
+   {
+    "lecture": "08-sets-logic-and-proof.pdf",
+    "page": 2,
+    "whole": {
+     "seconds": 9.2,
      "usable": true,
-     "reason": "Its digits differ from the PDF's text: 3 added (1×2 2).",
-     "accepted": false,
+     "reason": null,
+     "accepted": true,
+     "pieces": 0,
+     "kept": 0,
      "formulas": 57,
-     "right": 55,
+     "right": 56,
      "maths_tokens": 442,
-     "maths_errors": 20,
+     "maths_errors": 1,
      "prose_words": 204,
-     "prose_errors": 6,
+     "prose_errors": 1,
      "styling": 0,
      "results": [
       {
-       "latex": "\\begin{aligned} \\sum_{k=1}^{n+1} k &= \\sum_{k=1}^{n} k + (n + 1) \\\\ &= \\frac{n(n + 1)}{2} + (n + 1) \\\\ &= \\frac{(n + 1)(n + 2)}{2} \\end{aligned}",
+       "latex": "a \\equiv b \\pmod{n} \\iff n \\mid (a - b)",
        "right": false,
        "kinds": [
-        "subscript",
-        "superscript",
-        "fraction",
-        "sum",
-        "aligned"
+        "logic",
+        "relation",
+        "probability",
+        "modular"
        ],
        "changes": [
         {
-         "kind": "added",
-         "page": "",
-         "reading": "n ( n + 1 ) + 2 ( n + 1 ) } 2 = \\frac {"
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        }
+       ]
+      }
+     ],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
+    },
+    "pieces": {
+     "seconds": 11.2,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 16,
+     "kept": 0,
+     "formulas": 57,
+     "right": 51,
+     "maths_tokens": 442,
+     "maths_errors": 8,
+     "prose_words": 204,
+     "prose_errors": 0,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "a \\equiv b \\pmod{n} \\iff n \\mid (a - b)",
+       "right": false,
+       "kinds": [
+        "logic",
+        "relation",
+        "probability",
+        "modular"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
+        }
+       ]
+      },
+      {
+       "latex": "38 \\equiv 2 \\pmod{12}",
+       "right": false,
+       "kinds": [
+        "relation",
+        "modular"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\pmod {",
+         "reading": "mod"
+        },
+        {
+         "kind": "left out",
+         "page": "}",
+         "reading": ""
+        }
+       ]
+      },
+      {
+       "latex": "c \\equiv d \\pmod{n}",
+       "right": false,
+       "kinds": [
+        "relation",
+        "modular"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\pmod",
+         "reading": "mod"
+        }
+       ]
+      },
+      {
+       "latex": "ac \\equiv bd \\pmod{n}",
+       "right": false,
+       "kinds": [
+        "relation",
+        "modular"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\pmod",
+         "reading": "mod"
         }
        ]
       },
@@ -3435,9 +3220,56 @@
        ],
        "changes": [
         {
-         "kind": "added",
-         "page": "",
-         "reading": "^ k"
+         "kind": "structure",
+         "page": "\\pmod",
+         "reading": "mod"
+        }
+       ]
+      },
+      {
+       "latex": "10^k \\equiv 1 \\pmod{9}",
+       "right": false,
+       "kinds": [
+        "superscript",
+        "relation",
+        "modular"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\pmod",
+         "reading": "mod"
+        }
+       ]
+      }
+     ],
+     "prose_changes": []
+    },
+    "app": {
+     "kept": "whole",
+     "seconds": 9.2,
+     "formulas": 57,
+     "right": 56,
+     "maths_tokens": 442,
+     "maths_errors": 1,
+     "prose_words": 204,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "a \\equiv b \\pmod{n} \\iff n \\mid (a - b)",
+       "right": false,
+       "kinds": [
+        "logic",
+        "relation",
+        "probability",
+        "modular"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\Leftrightarrow",
+         "reading": "\\Longleftrightarrow"
         }
        ]
       }
@@ -3446,54 +3278,29 @@
       {
        "kind": "added",
        "page": "",
-       "reading": "the binomial expansion is given by"
+       "reading": "2"
       }
      ]
-    },
-    "app": {
-     "kept": "whole",
-     "seconds": 47.8
     }
    },
    {
     "lecture": "09-series-and-complex-numbers.pdf",
     "page": 1,
     "whole": {
-     "seconds": 59.6,
+     "seconds": 11.3,
      "usable": true,
-     "reason": "Its digits differ from the PDF's text: 1 missing (1), 2 added (2×2).",
+     "reason": "Its digits differ from the PDF's text: 3 added (1×2 3).",
      "accepted": false,
+     "pieces": 0,
+     "kept": 0,
      "formulas": 56,
-     "right": 54,
+     "right": 53,
      "maths_tokens": 672,
-     "maths_errors": 8,
+     "maths_errors": 14,
      "prose_words": 196,
-     "prose_errors": 0,
+     "prose_errors": 1,
      "styling": 0,
      "results": [
-      {
-       "latex": "\\lim_{n \\to \\infty} \\frac{3n + 1}{n + 2} = 3",
-       "right": false,
-       "kinds": [
-        "subscript",
-        "fraction",
-        "limit",
-        "infinity",
-        "arrow"
-       ],
-       "changes": [
-        {
-         "kind": "added",
-         "page": "",
-         "reading": "^ 2"
-        },
-        {
-         "kind": "added",
-         "page": "",
-         "reading": "^ 2"
-        }
-       ]
-      },
       {
        "latex": "\\lim_{n \\to \\infty} \\sqrt[n]{n} = 1",
        "right": false,
@@ -3506,192 +3313,461 @@
        ],
        "changes": [
         {
+         "kind": "structure",
+         "page": "n",
+         "reading": "3"
+        }
+       ]
+      },
+      {
+       "latex": "a_n = \\frac{2^n}{n!}",
+       "right": false,
+       "kinds": [
+        "subscript",
+        "superscript",
+        "fraction"
+       ],
+       "changes": [
+        {
          "kind": "left out",
-         "page": "[ n ]",
+         "page": "{",
          "reading": ""
         },
         {
+         "kind": "left out",
+         "page": "^ n }",
+         "reading": ""
+        }
+       ]
+      },
+      {
+       "latex": "\\sum \\frac{2^n}{n!}",
+       "right": false,
+       "kinds": [
+        "superscript",
+        "fraction",
+        "sum"
+       ],
+       "changes": [
+        {
          "kind": "structure",
-         "page": "1",
-         "reading": "\\infty"
+         "page": "\\frac",
+         "reading": "_ { n = 1 } ^"
+        },
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "\\frac 1"
+        }
+       ]
+      }
+     ],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "1"
+      }
+     ]
+    },
+    "pieces": {
+     "seconds": 14.5,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 19,
+     "kept": 0,
+     "formulas": 56,
+     "right": 53,
+     "maths_tokens": 672,
+     "maths_errors": 9,
+     "prose_words": 196,
+     "prose_errors": 0,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "\\operatorname{Re} z = a",
+       "right": false,
+       "kinds": [
+        "function",
+        "complex"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "re",
+         "reading": "{ R e }"
+        }
+       ]
+      },
+      {
+       "latex": "\\operatorname{Im} z = b",
+       "right": false,
+       "kinds": [
+        "function",
+        "complex"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "im",
+         "reading": "{ I m }"
+        }
+       ]
+      },
+      {
+       "latex": "|z| = \\sqrt{a^2 + b^2} = \\sqrt{z \\overline{z}}",
+       "right": false,
+       "kinds": [
+        "superscript",
+        "root",
+        "accent",
+        "bars",
+        "complex"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\overline",
+         "reading": "\\bar"
         }
        ]
       }
      ],
      "prose_changes": []
     },
-    "halves": {
-     "seconds": 60.7,
-     "usable": true,
-     "reason": null,
-     "accepted": true,
+    "app": {
+     "kept": "pieces",
+     "seconds": 25.8,
      "formulas": 56,
-     "right": 56,
+     "right": 53,
      "maths_tokens": 672,
-     "maths_errors": 0,
+     "maths_errors": 9,
      "prose_words": 196,
      "prose_errors": 0,
      "styling": 0,
-     "results": [],
-     "prose_changes": []
-    },
-    "app": {
-     "kept": "halves",
-     "seconds": 120.3
+     "results": [
+      {
+       "latex": "\\operatorname{Re} z = a",
+       "right": false,
+       "kinds": [
+        "function",
+        "complex"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "re",
+         "reading": "{ R e }"
+        }
+       ]
+      },
+      {
+       "latex": "\\operatorname{Im} z = b",
+       "right": false,
+       "kinds": [
+        "function",
+        "complex"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "im",
+         "reading": "{ I m }"
+        }
+       ]
+      },
+      {
+       "latex": "|z| = \\sqrt{a^2 + b^2} = \\sqrt{z \\overline{z}}",
+       "right": false,
+       "kinds": [
+        "superscript",
+        "root",
+        "accent",
+        "bars",
+        "complex"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "\\overline",
+         "reading": "\\bar"
+        }
+       ]
+      }
+     ],
+     "prose_changes": [],
+     "pieces": 19,
+     "pieces_kept": 0
     }
    },
    {
     "lecture": "09-series-and-complex-numbers.pdf",
     "page": 2,
     "whole": {
-     "seconds": 29.3,
+     "seconds": 7.8,
      "usable": true,
-     "reason": "Its digits differ from the PDF's text: 1 added (4).",
-     "accepted": false,
+     "reason": null,
+     "accepted": true,
+     "pieces": 0,
+     "kept": 0,
      "formulas": 24,
-     "right": 23,
+     "right": 22,
      "maths_tokens": 263,
-     "maths_errors": 3,
+     "maths_errors": 2,
      "prose_words": 119,
-     "prose_errors": 0,
+     "prose_errors": 1,
      "styling": 0,
      "results": [
       {
-       "latex": "\\begin{aligned} (2 + 3i)(1 - i) &= 2 - 2i + 3i - 3i^2 \\\\ &= 2 + i + 3 = 5 + i \\end{aligned}",
+       "latex": "\\overline{z + w} = \\overline{z} + \\overline{w}",
        "right": false,
        "kinds": [
-        "superscript",
-        "aligned"
+        "accent",
+        "complex"
        ],
        "changes": [
         {
          "kind": "added",
          "page": "",
-         "reading": "+ i"
-        },
+         "reading": "\\overline"
+        }
+       ]
+      },
+      {
+       "latex": "\\overline{zw} = \\overline{z} \\, \\overline{w}",
+       "right": false,
+       "kinds": [
+        "accent",
+        "complex"
+       ],
+       "changes": [
         {
          "kind": "added",
          "page": "",
-         "reading": "4"
+         "reading": "\\overline"
+        }
+       ]
+      }
+     ],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
+    },
+    "pieces": {
+     "seconds": 6.4,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 11,
+     "kept": 0,
+     "formulas": 24,
+     "right": 23,
+     "maths_tokens": 263,
+     "maths_errors": 8,
+     "prose_words": 119,
+     "prose_errors": 0,
+     "styling": 0,
+     "results": [
+      {
+       "latex": "\\operatorname{Re} z = \\frac{z + \\overline{z}}{2}, \\qquad \\operatorname{Im} z = \\frac{z - \\overline{z}}{2i}",
+       "right": false,
+       "kinds": [
+        "fraction",
+        "accent",
+        "function",
+        "complex"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "re",
+         "reading": "{ R e }"
+        },
+        {
+         "kind": "structure",
+         "page": "im",
+         "reading": "{ I m }"
         }
        ]
       }
      ],
      "prose_changes": []
     },
-    "halves": {
-     "seconds": 34.8,
-     "usable": true,
-     "reason": "Its words differ from the PDF's text: 60 letters, 1 missing (d), 59 added (o×9 t×7 e×4 n×4 r×4 …).",
-     "accepted": false,
+    "app": {
+     "kept": "whole",
+     "seconds": 7.8,
      "formulas": 24,
-     "right": 24,
+     "right": 22,
      "maths_tokens": 263,
-     "maths_errors": 0,
+     "maths_errors": 2,
      "prose_words": 119,
-     "prose_errors": 20,
+     "prose_errors": 1,
      "styling": 0,
-     "results": [],
+     "results": [
+      {
+       "latex": "\\overline{z + w} = \\overline{z} + \\overline{w}",
+       "right": false,
+       "kinds": [
+        "accent",
+        "complex"
+       ],
+       "changes": [
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "\\overline"
+        }
+       ]
+      },
+      {
+       "latex": "\\overline{zw} = \\overline{z} \\, \\overline{w}",
+       "right": false,
+       "kinds": [
+        "accent",
+        "complex"
+       ],
+       "changes": [
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "\\overline"
+        }
+       ]
+      }
+     ],
      "prose_changes": [
       {
        "kind": "added",
        "page": "",
-       "reading": "the n th roots of unity are n complex numbers"
-      },
-      {
-       "kind": "added",
-       "page": "",
-       "reading": "they satisfy the following properties"
-      },
-      {
-       "kind": "left out",
-       "page": "and",
-       "reading": ""
-      },
-      {
-       "kind": "structure",
-       "page": "they",
-       "reading": "the roots of unity"
+       "reading": "2"
       }
      ]
-    },
-    "app": {
-     "kept": "text layer",
-     "seconds": 64.1
     }
    },
    {
     "lecture": "10-numerical-methods.pdf",
     "page": 1,
     "whole": {
-     "seconds": 52.9,
+     "seconds": 10.5,
      "usable": true,
      "reason": null,
      "accepted": true,
+     "pieces": 0,
+     "kept": 0,
      "formulas": 50,
-     "right": 48,
+     "right": 50,
      "maths_tokens": 518,
-     "maths_errors": 3,
+     "maths_errors": 0,
+     "prose_words": 275,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "1"
+      }
+     ]
+    },
+    "pieces": {
+     "seconds": 11.8,
+     "usable": true,
+     "reason": null,
+     "accepted": true,
+     "pieces": 17,
+     "kept": 0,
+     "formulas": 50,
+     "right": 44,
+     "maths_tokens": 518,
+     "maths_errors": 39,
      "prose_words": 275,
      "prose_errors": 0,
-     "styling": 0,
+     "styling": -3,
      "results": [
       {
-       "latex": "x_2 = 1.41\\overline{6}",
+       "latex": "\\epsilon_{\\text{mach}} = 2^{-52} \\approx 2.22 \\times 10^{-16}",
        "right": false,
        "kinds": [
+        "greek",
         "subscript",
-        "accent"
+        "superscript",
+        "transpose_inverse",
+        "relation"
        ],
        "changes": [
         {
-         "kind": "left out",
-         "page": "\\overline",
-         "reading": ""
+         "kind": "structure",
+         "page": "mach",
+         "reading": "{ \\rm m a c h }"
         }
        ]
       },
       {
-       "latex": "|e_{n+1}| \\approx \\left| \\frac{f''(x^{*})}{2 f'(x^{*})} \\right| |e_n|^2",
+       "latex": "\\operatorname{fl}(x)",
        "right": false,
        "kinds": [
+        "function"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "fl",
+         "reading": "{ f l }"
+        }
+       ]
+      },
+      {
+       "latex": "\\frac{|\\operatorname{fl}(x) - x|}{|x|} \\leq \\frac{\\epsilon_{\\text{mach}}}{2}",
+       "right": false,
+       "kinds": [
+        "greek",
         "subscript",
-        "superscript",
         "fraction",
-        "prime",
-        "derivative",
-        "relation",
+        "inequality",
+        "function",
         "bars"
        ],
        "changes": [
         {
-         "kind": "left out",
-         "page": "|",
-         "reading": ""
+         "kind": "structure",
+         "page": "fl",
+         "reading": "{ f l }"
         },
         {
-         "kind": "left out",
-         "page": "|",
-         "reading": ""
+         "kind": "structure",
+         "page": "mach",
+         "reading": "{ { m a c h } }"
         }
        ]
-      }
-     ],
-     "prose_changes": []
-    },
-    "halves": {
-     "seconds": 56.4,
-     "usable": true,
-     "reason": null,
-     "accepted": true,
-     "formulas": 50,
-     "right": 49,
-     "maths_tokens": 518,
-     "maths_errors": 2,
-     "prose_words": 275,
-     "prose_errors": 0,
-     "styling": 0,
-     "results": [
+      },
+      {
+       "latex": "f'(x) \\approx \\frac{f(x + h) - f(x)}{h}, \\qquad f'(x) \\approx \\frac{f(x + h) - f(x - h)}{2h}",
+       "right": false,
+       "kinds": [
+        "fraction",
+        "prime",
+        "derivative",
+        "relation"
+       ],
+       "changes": [
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "^"
+        },
+        {
+         "kind": "added",
+         "page": "",
+         "reading": "^"
+        }
+       ]
+      },
       {
        "latex": "\\epsilon_{\\text{mach}} / h",
        "right": false,
@@ -3701,9 +3777,27 @@
        ],
        "changes": [
         {
-         "kind": "left out",
-         "page": "/ h",
-         "reading": ""
+         "kind": "structure",
+         "page": "mach",
+         "reading": "{ \\rm m a c h }"
+        }
+       ]
+      },
+      {
+       "latex": "h \\approx \\sqrt{\\epsilon_{\\text{mach}}} \\approx 10^{-8}",
+       "right": false,
+       "kinds": [
+        "greek",
+        "subscript",
+        "superscript",
+        "root",
+        "relation"
+       ],
+       "changes": [
+        {
+         "kind": "structure",
+         "page": "mach",
+         "reading": "{ \\rm m a c h }"
         }
        ]
       }
@@ -3712,57 +3806,97 @@
     },
     "app": {
      "kept": "whole",
-     "seconds": 52.9
+     "seconds": 10.5,
+     "formulas": 50,
+     "right": 50,
+     "maths_tokens": 518,
+     "maths_errors": 0,
+     "prose_words": 275,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "1"
+      }
+     ]
     }
    },
    {
     "lecture": "10-numerical-methods.pdf",
     "page": 2,
     "whole": {
-     "seconds": 32.6,
+     "seconds": 6.7,
      "usable": true,
      "reason": null,
      "accepted": true,
+     "pieces": 0,
+     "kept": 0,
      "formulas": 26,
      "right": 26,
      "maths_tokens": 248,
      "maths_errors": 0,
      "prose_words": 160,
-     "prose_errors": 0,
-     "styling": -4,
+     "prose_errors": 1,
+     "styling": 0,
      "results": [],
-     "prose_changes": []
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
     },
-    "halves": {
-     "seconds": 34.9,
+    "pieces": {
+     "seconds": 6.8,
      "usable": true,
      "reason": null,
      "accepted": true,
+     "pieces": 11,
+     "kept": 0,
      "formulas": 26,
      "right": 26,
      "maths_tokens": 248,
      "maths_errors": 0,
      "prose_words": 160,
      "prose_errors": 0,
-     "styling": -4,
+     "styling": 0,
      "results": [],
      "prose_changes": []
     },
     "app": {
      "kept": "whole",
-     "seconds": 32.6
+     "seconds": 6.7,
+     "formulas": 26,
+     "right": 26,
+     "maths_tokens": 248,
+     "maths_errors": 0,
+     "prose_words": 160,
+     "prose_errors": 1,
+     "styling": 0,
+     "results": [],
+     "prose_changes": [
+      {
+       "kind": "added",
+       "page": "",
+       "reading": "2"
+      }
+     ]
     }
    }
   ]
  },
  "timing": {
-  "parse_ms_per_page": 9.0,
-  "find_maths_ms_per_page": 9.1,
-  "page_image_ms": 32.7,
-  "page_layer_ms": 22.7,
-  "check_ms": 4.5,
-  "model_seconds_per_page": 83.3,
-  "hours_for_400_pages": 9.3
+  "parse_ms_per_page": 10.3,
+  "find_maths_ms_per_page": 9.5,
+  "page_image_ms": 49.3,
+  "page_layer_ms": 38.7,
+  "check_ms": 4.8,
+  "model_seconds_per_page": 9.8,
+  "hours_for_400_pages": 1.1
  },
  "retrieval": {
   "variants": {
@@ -3803,10 +3937,10 @@
      "lexical": {
       "name": "B. Lexical",
       "recall@5": {
-       "all": 0.8958333333333334,
+       "all": 0.9166666666666666,
        "term": 1.0,
        "meaning": 0.8,
-       "formula": 0.95,
+       "formula": 1.0,
        "notation": 0.75
       },
       "recall@10": {
@@ -3817,10 +3951,10 @@
        "notation": 0.875
       },
       "rr": {
-       "all": 0.8425925925925926,
+       "all": 0.843287037037037,
        "term": 0.9333333333333333,
        "meaning": 0.6444444444444445,
-       "formula": 0.9583333333333334,
+       "formula": 0.96,
        "notation": 0.6875
       },
       "hit@1": {
@@ -3848,17 +3982,17 @@
        "notation": 0.75
       },
       "rr": {
-       "all": 0.8461805555555556,
+       "all": 0.8385416666666666,
        "term": 0.95,
-       "meaning": 0.6366666666666666,
-       "formula": 0.9625,
+       "meaning": 0.6416666666666667,
+       "formula": 0.9416666666666667,
        "notation": 0.6875
       },
       "hit@1": {
-       "all": 0.7916666666666666,
+       "all": 0.7708333333333334,
        "term": 0.9,
        "meaning": 0.5,
-       "formula": 0.95,
+       "formula": 0.9,
        "notation": 0.625
       }
      },
@@ -3909,69 +4043,69 @@
       "recall@5": {
        "all": 0.8958333333333334,
        "term": 1.0,
-       "meaning": 0.9,
+       "meaning": 1.0,
        "formula": 1.0,
-       "notation": 0.5
+       "notation": 0.375
       },
       "recall@10": {
-       "all": 0.9791666666666666,
+       "all": 0.9375,
        "term": 1.0,
        "meaning": 1.0,
        "formula": 1.0,
-       "notation": 0.875
+       "notation": 0.625
       },
       "rr": {
-       "all": 0.7642939814814814,
-       "term": 0.9,
-       "meaning": 0.625,
-       "formula": 0.8916666666666666,
-       "notation": 0.45034722222222223
+       "all": 0.7870370370370371,
+       "term": 0.95,
+       "meaning": 0.6566666666666666,
+       "formula": 0.925,
+       "notation": 0.4013888888888889
       },
       "hit@1": {
-       "all": 0.6458333333333334,
-       "term": 0.8,
-       "meaning": 0.4,
-       "formula": 0.8,
+       "all": 0.7083333333333334,
+       "term": 0.9,
+       "meaning": 0.5,
+       "formula": 0.85,
        "notation": 0.375
       }
      },
      "lexical": {
       "name": "B. Lexical",
       "recall@5": {
-       "all": 0.8958333333333334,
-       "term": 1.0,
-       "meaning": 0.7,
-       "formula": 1.0,
-       "notation": 0.75
-      },
-      "recall@10": {
-       "all": 0.9583333333333334,
+       "all": 0.9375,
        "term": 1.0,
        "meaning": 0.8,
+       "formula": 1.0,
+       "notation": 0.875
+      },
+      "recall@10": {
+       "all": 0.9791666666666666,
+       "term": 1.0,
+       "meaning": 0.9,
        "formula": 1.0,
        "notation": 1.0
       },
       "rr": {
-       "all": 0.790500992063492,
-       "term": 0.9333333333333333,
-       "meaning": 0.4625,
-       "formula": 0.9349999999999999,
-       "notation": 0.6607142857142857
+       "all": 0.8048859126984128,
+       "term": 0.8833333333333334,
+       "meaning": 0.44761904761904764,
+       "formula": 0.96,
+       "notation": 0.765625
       },
       "hit@1": {
        "all": 0.7083333333333334,
-       "term": 0.9,
-       "meaning": 0.3,
-       "formula": 0.9,
-       "notation": 0.5
+       "term": 0.8,
+       "meaning": 0.2,
+       "formula": 0.95,
+       "notation": 0.625
       }
      },
      "hybrid": {
       "name": "C. Hybrid (fused)",
       "recall@5": {
-       "all": 0.9583333333333334,
+       "all": 0.9791666666666666,
        "term": 1.0,
-       "meaning": 0.9,
+       "meaning": 1.0,
        "formula": 1.0,
        "notation": 0.875
       },
@@ -3983,77 +4117,77 @@
        "notation": 1.0
       },
       "rr": {
-       "all": 0.8118055555555556,
+       "all": 0.8526289682539683,
        "term": 1.0,
-       "meaning": 0.6366666666666666,
-       "formula": 0.9166666666666666,
-       "notation": 0.5333333333333333
+       "meaning": 0.6783333333333333,
+       "formula": 0.975,
+       "notation": 0.5803571428571428
       },
       "hit@1": {
-       "all": 0.7083333333333334,
+       "all": 0.7708333333333334,
        "term": 1.0,
        "meaning": 0.5,
-       "formula": 0.85,
-       "notation": 0.25
+       "formula": 0.95,
+       "notation": 0.375
       }
      },
      "hybrid_rerank": {
       "name": "D. Hybrid + reranker (the app)",
       "recall@5": {
-       "all": 0.9583333333333334,
+       "all": 1.0,
        "term": 1.0,
-       "meaning": 0.9,
+       "meaning": 1.0,
        "formula": 1.0,
-       "notation": 0.875
+       "notation": 1.0
       },
       "recall@10": {
-       "all": 0.9791666666666666,
+       "all": 1.0,
        "term": 1.0,
-       "meaning": 0.9,
+       "meaning": 1.0,
        "formula": 1.0,
        "notation": 1.0
       },
       "rr": {
-       "all": 0.8363095238095238,
+       "all": 0.8826388888888889,
        "term": 0.9,
-       "meaning": 0.8,
-       "formula": 0.9166666666666666,
-       "notation": 0.6011904761904762
+       "meaning": 0.8533333333333333,
+       "formula": 0.95,
+       "notation": 0.7291666666666666
       },
       "hit@1": {
-       "all": 0.7291666666666666,
+       "all": 0.7916666666666666,
        "term": 0.8,
-       "meaning": 0.7,
-       "formula": 0.85,
-       "notation": 0.375
+       "meaning": 0.8,
+       "formula": 0.9,
+       "notation": 0.5
       }
      }
     },
     "latex_words": {
-     "passages": 69,
+     "passages": 76,
      "commands": {
-      "frac": 102,
-      "mathbf": 92,
-      "begin": 40,
-      "sum": 34,
-      "infty": 30,
-      "times": 29,
-      "text": 26,
-      "to": 25,
-      "mathbb": 22,
-      "det": 21,
-      "int": 20,
-      "lim": 19
+      "frac": 161,
+      "mathbf": 143,
+      "begin": 51,
+      "mathbb": 46,
+      "partial": 42,
+      "to": 38,
+      "sum": 38,
+      "infty": 33,
+      "times": 32,
+      "in": 30,
+      "int": 29,
+      "left": 26
      },
      "environments": {
-      "pmatrix": 27,
-      "vmatrix": 5,
-      "cases": 4,
-      "bmatrix": 3,
-      "align*": 1
+      "pmatrix": 20,
+      "bmatrix": 14,
+      "vmatrix": 7,
+      "cases": 6,
+      "aligned": 4
      }
     },
-    "seconds_to_read_again": 4.46
+    "seconds_to_read_again": 6.69
    },
    "truth": {
     "name": "Perfect readings",
@@ -4092,10 +4226,10 @@
      "lexical": {
       "name": "B. Lexical",
       "recall@5": {
-       "all": 0.9375,
+       "all": 0.9583333333333334,
        "term": 1.0,
        "meaning": 0.8,
-       "formula": 0.95,
+       "formula": 1.0,
        "notation": 1.0
       },
       "recall@10": {
@@ -4106,16 +4240,16 @@
        "notation": 1.0
       },
       "rr": {
-       "all": 0.8140625,
+       "all": 0.8040509259259259,
        "term": 0.8833333333333334,
-       "meaning": 0.4875,
-       "formula": 0.9583333333333334,
+       "meaning": 0.43611111111111106,
+       "formula": 0.96,
        "notation": 0.775
       },
       "hit@1": {
-       "all": 0.7291666666666666,
+       "all": 0.7083333333333334,
        "term": 0.8,
-       "meaning": 0.3,
+       "meaning": 0.2,
        "formula": 0.95,
        "notation": 0.625
       }
@@ -4137,16 +4271,16 @@
        "notation": 1.0
       },
       "rr": {
-       "all": 0.85,
+       "all": 0.8395833333333332,
        "term": 1.0,
-       "meaning": 0.7366666666666666,
+       "meaning": 0.6866666666666666,
        "formula": 0.9666666666666666,
        "notation": 0.5125
       },
       "hit@1": {
-       "all": 0.7708333333333334,
+       "all": 0.75,
        "term": 1.0,
-       "meaning": 0.6,
+       "meaning": 0.5,
        "formula": 0.95,
        "notation": 0.25
       }
@@ -4208,7 +4342,7 @@
       "bmatrix": 4
      }
     },
-    "seconds_to_read_again": 6.11
+    "seconds_to_read_again": 6.88
    }
   },
   "questions": {
@@ -4359,7 +4493,7 @@
        "top3": [
         "01#7",
         "03#1",
-        "01#6"
+        "03#2"
        ]
       },
       "hybrid_rerank": {
@@ -4402,7 +4536,7 @@
        "top3": [
         "04#6",
         "05#5",
-        "01#6"
+        "05#4"
        ]
       },
       "hybrid": {
@@ -4413,7 +4547,7 @@
        "top3": [
         "04#6",
         "05#5",
-        "01#6"
+        "05#0"
        ]
       },
       "hybrid_rerank": {
@@ -4454,8 +4588,8 @@
        "rr": 0.3333333333333333,
        "hit@1": 0.0,
        "top3": [
-        "02#3",
         "02#1",
+        "02#3",
         "05#2"
        ]
       },
@@ -4520,8 +4654,8 @@
        "hit@1": 1.0,
        "top3": [
         "06#1",
-        "06#6",
-        "06#3"
+        "06#0",
+        "06#6"
        ]
       },
       "hybrid_rerank": {
@@ -4726,8 +4860,8 @@
        "hit@1": 1.0,
        "top3": [
         "10#2",
-        "06#6",
-        "09#5"
+        "09#5",
+        "06#6"
        ]
       },
       "hybrid": {
@@ -4737,7 +4871,7 @@
        "hit@1": 1.0,
        "top3": [
         "10#2",
-        "06#6",
+        "09#5",
         "06#3"
        ]
       },
@@ -4845,8 +4979,8 @@
        "hit@1": 1.0,
        "top3": [
         "02#5",
-        "02#0",
-        "02#6"
+        "02#6",
+        "02#0"
        ]
       },
       "hybrid_rerank": {
@@ -5057,7 +5191,7 @@
       "hybrid": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.2,
+       "rr": 0.25,
        "hit@1": 0.0,
        "top3": [
         "10#3",
@@ -5148,7 +5282,7 @@
        "top3": [
         "08#6",
         "08#5",
-        "03#2"
+        "01#4"
        ]
       },
       "lexical": {
@@ -5490,11 +5624,11 @@
       "hybrid": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
+       "rr": 0.5,
+       "hit@1": 0.0,
        "top3": [
-        "02#2",
         "02#1",
+        "02#2",
         "02#4"
        ]
       },
@@ -5549,7 +5683,7 @@
        "top3": [
         "03#3",
         "06#5",
-        "02#3"
+        "02#4"
        ]
       },
       "hybrid_rerank": {
@@ -6197,7 +6331,7 @@
        "top3": [
         "09#1",
         "09#3",
-        "09#0"
+        "09#5"
        ]
       },
       "hybrid_rerank": {
@@ -6233,9 +6367,9 @@
        ]
       },
       "lexical": {
-       "recall@5": 0.0,
+       "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.16666666666666666,
+       "rr": 0.2,
        "hit@1": 0.0,
        "top3": [
         "09#4",
@@ -6246,12 +6380,12 @@
       "hybrid": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.25,
+       "rr": 0.3333333333333333,
        "hit@1": 0.0,
        "top3": [
         "09#4",
         "06#6",
-        "09#0"
+        "09#5"
        ]
       },
       "hybrid_rerank": {
@@ -6629,7 +6763,7 @@
        "top3": [
         "05#3",
         "05#1",
-        "03#5"
+        "04#3"
        ]
       },
       "hybrid_rerank": {
@@ -6715,7 +6849,7 @@
        "top3": [
         "02#4",
         "03#3",
-        "02#0"
+        "01#4"
        ]
       },
       "lexical": {
@@ -6814,7 +6948,7 @@
      "kind": "term",
      "question": "What is reduced row echelon form?",
      "evidence": [
-      "01#4"
+      "01#5"
      ],
      "methods": {
       "semantic": {
@@ -6823,9 +6957,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "01#4",
-        "01#7",
-        "01#5"
+        "01#5",
+        "01#6",
+        "01#3"
        ]
       },
       "lexical": {
@@ -6834,9 +6968,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "01#4",
-        "01#6",
-        "02#5"
+        "01#5",
+        "01#7",
+        "02#6"
        ]
       },
       "hybrid": {
@@ -6845,9 +6979,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "01#4",
         "01#5",
-        "02#5"
+        "01#6",
+        "02#6"
        ]
       },
       "hybrid_rerank": {
@@ -6856,9 +6990,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "01#4",
-        "01#6",
-        "02#5"
+        "01#5",
+        "01#7",
+        "01#6"
        ]
       }
      }
@@ -6868,7 +7002,7 @@
      "kind": "term",
      "question": "What is the trace of a square matrix?",
      "evidence": [
-      "02#0"
+      "02#1"
      ],
      "methods": {
       "semantic": {
@@ -6877,9 +7011,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "02#0",
-        "02#4",
-        "02#5"
+        "02#1",
+        "02#5",
+        "02#6"
        ]
       },
       "lexical": {
@@ -6888,9 +7022,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "02#0",
-        "02#2",
-        "03#6"
+        "02#1",
+        "02#3",
+        "03#7"
        ]
       },
       "hybrid": {
@@ -6899,9 +7033,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "02#0",
-        "02#4",
-        "02#2"
+        "02#1",
+        "02#5",
+        "02#4"
        ]
       },
       "hybrid_rerank": {
@@ -6910,9 +7044,9 @@
        "rr": 0.5,
        "hit@1": 0.0,
        "top3": [
-        "02#4",
-        "02#0",
-        "03#2"
+        "02#5",
+        "02#1",
+        "03#3"
        ]
       }
      }
@@ -6922,7 +7056,7 @@
      "kind": "term",
      "question": "What does the rank–nullity theorem say?",
      "evidence": [
-      "03#1"
+      "03#2"
      ],
      "methods": {
       "semantic": {
@@ -6931,9 +7065,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#1",
-        "01#7",
-        "01#6"
+        "03#2",
+        "01#8",
+        "08#5"
        ]
       },
       "lexical": {
@@ -6942,9 +7076,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#1",
-        "01#6",
-        "05#6"
+        "03#2",
+        "01#8",
+        "05#5"
        ]
       },
       "hybrid": {
@@ -6953,8 +7087,8 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#1",
-        "01#6",
+        "03#2",
+        "01#8",
         "01#7"
        ]
       },
@@ -6964,8 +7098,8 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#1",
-        "01#6",
+        "03#2",
+        "01#8",
         "01#7"
        ]
       }
@@ -6987,7 +7121,7 @@
        "top3": [
         "04#1",
         "04#5",
-        "05#0"
+        "04#0"
        ]
       },
       "lexical": {
@@ -6997,8 +7131,8 @@
        "hit@1": 1.0,
        "top3": [
         "04#5",
-        "05#6",
-        "01#6"
+        "05#5",
+        "01#7"
        ]
       },
       "hybrid": {
@@ -7008,8 +7142,8 @@
        "hit@1": 1.0,
        "top3": [
         "04#5",
-        "05#6",
-        "05#0"
+        "05#5",
+        "01#7"
        ]
       },
       "hybrid_rerank": {
@@ -7019,8 +7153,8 @@
        "hit@1": 1.0,
        "top3": [
         "04#5",
-        "01#6",
-        "08#5"
+        "01#7",
+        "08#7"
        ]
       }
      }
@@ -7030,7 +7164,7 @@
      "kind": "term",
      "question": "What is the Hessian matrix of a function?",
      "evidence": [
-      "05#2"
+      "05#1"
      ],
      "methods": {
       "semantic": {
@@ -7039,9 +7173,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#2",
-        "03#1",
-        "05#3"
+        "05#1",
+        "03#2",
+        "01#2"
        ]
       },
       "lexical": {
@@ -7050,9 +7184,9 @@
        "rr": 0.3333333333333333,
        "hit@1": 0.0,
        "top3": [
-        "02#2",
-        "02#0",
-        "05#2"
+        "02#3",
+        "02#1",
+        "05#1"
        ]
       },
       "hybrid": {
@@ -7061,9 +7195,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#2",
-        "02#3",
-        "03#1"
+        "05#1",
+        "02#4",
+        "01#2"
        ]
       },
       "hybrid_rerank": {
@@ -7072,9 +7206,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#2",
-        "02#2",
-        "02#4"
+        "05#1",
+        "02#3",
+        "02#5"
        ]
       }
      }
@@ -7090,23 +7224,23 @@
       "semantic": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
-       "hit@1": 0.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
        "top3": [
-        "06#0",
         "06#1",
-        "06#6"
+        "06#7",
+        "06#3"
        ]
       },
       "lexical": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
+       "rr": 0.5,
+       "hit@1": 0.0,
        "top3": [
+        "10#2",
         "06#1",
-        "10#1",
-        "10#2"
+        "10#3"
        ]
       },
       "hybrid": {
@@ -7116,7 +7250,7 @@
        "hit@1": 1.0,
        "top3": [
         "06#1",
-        "10#1",
+        "10#2",
         "06#3"
        ]
       },
@@ -7127,8 +7261,8 @@
        "hit@1": 1.0,
        "top3": [
         "06#1",
-        "10#1",
-        "10#2"
+        "06#3",
+        "06#2"
        ]
       }
      }
@@ -7171,7 +7305,7 @@
        "top3": [
         "07#1",
         "04#3",
-        "10#4"
+        "10#5"
        ]
       },
       "hybrid_rerank": {
@@ -7192,8 +7326,8 @@
      "kind": "term",
      "question": "How many elements does the power set of a finite set have?",
      "evidence": [
-      "08#2",
-      "08#6"
+      "08#3",
+      "08#8"
      ],
      "methods": {
       "semantic": {
@@ -7202,8 +7336,8 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "08#6",
-        "08#2",
+        "08#3",
+        "08#8",
         "08#1"
        ]
       },
@@ -7213,9 +7347,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "08#2",
+        "08#3",
         "08#1",
-        "01#6"
+        "08#2"
        ]
       },
       "hybrid": {
@@ -7224,9 +7358,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "08#2",
+        "08#3",
         "08#1",
-        "08#6"
+        "08#8"
        ]
       },
       "hybrid_rerank": {
@@ -7235,9 +7369,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "08#2",
+        "08#3",
         "08#1",
-        "08#6"
+        "08#8"
        ]
       }
      }
@@ -7257,8 +7391,8 @@
        "hit@1": 1.0,
        "top3": [
         "09#1",
-        "09#0",
-        "10#2"
+        "10#3",
+        "09#0"
        ]
       },
       "lexical": {
@@ -7280,7 +7414,7 @@
        "top3": [
         "09#1",
         "09#0",
-        "10#2"
+        "10#3"
        ]
       },
       "hybrid_rerank": {
@@ -7291,7 +7425,7 @@
        "top3": [
         "09#1",
         "09#0",
-        "10#2"
+        "10#3"
        ]
       }
      }
@@ -7301,7 +7435,7 @@
      "kind": "term",
      "question": "How does Newton's method find a root?",
      "evidence": [
-      "10#1"
+      "10#2"
      ],
      "methods": {
       "semantic": {
@@ -7310,9 +7444,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "10#1",
-        "06#3",
-        "09#4"
+        "10#2",
+        "06#7",
+        "06#3"
        ]
       },
       "lexical": {
@@ -7321,9 +7455,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "10#1",
+        "10#2",
         "09#4",
-        "06#6"
+        "06#7"
        ]
       },
       "hybrid": {
@@ -7332,9 +7466,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "10#1",
-        "09#4",
-        "06#3"
+        "10#2",
+        "06#7",
+        "09#4"
        ]
       },
       "hybrid_rerank": {
@@ -7343,9 +7477,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "10#1",
+        "10#2",
         "06#3",
-        "09#4"
+        "06#7"
        ]
       }
      }
@@ -7355,52 +7489,52 @@
      "kind": "meaning",
      "question": "How does row reduction show that a set of equations cannot all hold at once?",
      "evidence": [
-      "01#5",
-      "01#6"
+      "01#6",
+      "01#7"
      ],
      "methods": {
       "semantic": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.25,
+       "rr": 0.3333333333333333,
        "hit@1": 0.0,
        "top3": [
-        "01#0",
-        "01#7",
-        "01#2"
+        "01#1",
+        "01#3",
+        "01#6"
        ]
       },
       "lexical": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
+       "rr": 0.25,
        "hit@1": 0.0,
        "top3": [
-        "01#0",
-        "01#6",
-        "01#7"
+        "01#1",
+        "01#3",
+        "01#8"
        ]
       },
       "hybrid": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.25,
+       "rr": 0.3333333333333333,
        "hit@1": 0.0,
        "top3": [
-        "01#0",
-        "01#7",
-        "01#2"
+        "01#1",
+        "01#3",
+        "01#6"
        ]
       },
       "hybrid_rerank": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
+       "rr": 0.3333333333333333,
        "hit@1": 0.0,
        "top3": [
-        "01#0",
-        "01#5",
-        "01#7"
+        "01#1",
+        "01#3",
+        "01#6"
        ]
       }
      }
@@ -7410,18 +7544,18 @@
      "kind": "meaning",
      "question": "How can a determinant be computed from smaller determinants with alternating signs?",
      "evidence": [
-      "02#4"
+      "02#5"
      ],
      "methods": {
       "semantic": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
+       "rr": 0.3333333333333333,
        "hit@1": 0.0,
        "top3": [
-        "02#5",
-        "02#4",
-        "01#1"
+        "02#6",
+        "01#2",
+        "02#5"
        ]
       },
       "lexical": {
@@ -7430,20 +7564,20 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "02#4",
         "02#5",
-        "02#6"
+        "02#6",
+        "02#7"
        ]
       },
       "hybrid": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
+       "rr": 0.5,
+       "hit@1": 0.0,
        "top3": [
-        "02#4",
+        "02#6",
         "02#5",
-        "02#0"
+        "02#7"
        ]
       },
       "hybrid_rerank": {
@@ -7452,9 +7586,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "02#4",
+        "02#5",
         "02#6",
-        "02#5"
+        "02#7"
        ]
       }
      }
@@ -7464,40 +7598,40 @@
      "kind": "meaning",
      "question": "How do you find the point on a line that is nearest to a given vector?",
      "evidence": [
-      "03#5"
+      "03#6"
      ],
      "methods": {
       "semantic": {
-       "recall@5": 0.0,
+       "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.16666666666666666,
+       "rr": 0.2,
        "hit@1": 0.0,
        "top3": [
-        "01#3",
-        "05#3",
-        "05#1"
+        "05#4",
+        "03#7",
+        "04#4"
        ]
       },
       "lexical": {
        "recall@5": 0.0,
        "recall@10": 1.0,
-       "rr": 0.125,
+       "rr": 0.14285714285714285,
        "hit@1": 0.0,
        "top3": [
-        "05#1",
-        "01#5",
-        "05#6"
+        "01#6",
+        "05#5",
+        "10#1"
        ]
       },
       "hybrid": {
-       "recall@5": 0.0,
+       "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.16666666666666666,
+       "rr": 0.25,
        "hit@1": 0.0,
        "top3": [
-        "05#1",
-        "05#3",
-        "03#6"
+        "03#7",
+        "04#4",
+        "05#2"
        ]
       },
       "hybrid_rerank": {
@@ -7506,9 +7640,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#5",
+        "03#6",
         "04#4",
-        "01#5"
+        "05#2"
        ]
       }
      }
@@ -7528,8 +7662,8 @@
        "hit@1": 1.0,
        "top3": [
         "04#4",
-        "10#3",
-        "05#0"
+        "10#4",
+        "05#2"
        ]
       },
       "lexical": {
@@ -7538,7 +7672,7 @@
        "rr": 0.5,
        "hit@1": 0.0,
        "top3": [
-        "08#4",
+        "08#6",
         "04#4",
         "07#3"
        ]
@@ -7550,8 +7684,8 @@
        "hit@1": 1.0,
        "top3": [
         "04#4",
-        "05#2",
-        "04#1"
+        "04#1",
+        "05#1"
        ]
       },
       "hybrid_rerank": {
@@ -7561,7 +7695,7 @@
        "hit@1": 1.0,
        "top3": [
         "04#4",
-        "08#4",
+        "08#6",
         "04#1"
        ]
       }
@@ -7572,7 +7706,7 @@
      "kind": "meaning",
      "question": "Why is there an extra factor of r when integrating in polar coordinates?",
      "evidence": [
-      "05#5"
+      "05#4"
      ],
      "methods": {
       "semantic": {
@@ -7581,20 +7715,20 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#5",
         "05#4",
+        "05#3",
         "09#4"
        ]
       },
       "lexical": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
+       "rr": 0.5,
+       "hit@1": 0.0,
        "top3": [
-        "05#5",
+        "05#3",
         "05#4",
-        "05#6"
+        "05#5"
        ]
       },
       "hybrid": {
@@ -7603,9 +7737,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#5",
         "05#4",
-        "05#6"
+        "05#3",
+        "09#4"
        ]
       },
       "hybrid_rerank": {
@@ -7614,9 +7748,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#5",
         "05#4",
-        "09#4"
+        "05#3",
+        "06#2"
        ]
       }
      }
@@ -7626,18 +7760,18 @@
      "kind": "meaning",
      "question": "How can the solution of a differential equation be approximated numerically, by following its slope forward over short intervals?",
      "evidence": [
-      "06#6"
+      "06#7"
      ],
      "methods": {
       "semantic": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.3333333333333333,
+       "rr": 0.5,
        "hit@1": 0.0,
        "top3": [
-        "10#3",
-        "10#1",
-        "06#6"
+        "10#4",
+        "06#7",
+        "05#2"
        ]
       },
       "lexical": {
@@ -7647,8 +7781,8 @@
        "hit@1": 0.0,
        "top3": [
         "06#1",
-        "10#1",
-        "01#0"
+        "10#2",
+        "01#1"
        ]
       },
       "hybrid": {
@@ -7657,18 +7791,18 @@
        "rr": 0.2,
        "hit@1": 0.0,
        "top3": [
-        "10#1",
-        "10#3",
+        "10#4",
+        "10#2",
         "06#1"
        ]
       },
       "hybrid_rerank": {
-       "recall@5": 0.0,
-       "recall@10": 0.0,
-       "rr": 0.0,
+       "recall@5": 1.0,
+       "recall@10": 1.0,
+       "rr": 0.2,
        "hit@1": 0.0,
        "top3": [
-        "10#3",
+        "10#4",
         "06#1",
         "10#2"
        ]
@@ -7686,34 +7820,34 @@
       "semantic": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
-       "hit@1": 0.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
        "top3": [
-        "07#4",
         "07#6",
-        "03#6"
+        "07#4",
+        "03#7"
        ]
       },
       "lexical": {
-       "recall@5": 0.0,
-       "recall@10": 0.0,
-       "rr": 0.0,
-       "hit@1": 0.0,
-       "top3": [
-        "06#1",
-        "07#3",
-        "03#6"
-       ]
-      },
-      "hybrid": {
        "recall@5": 1.0,
        "recall@10": 1.0,
        "rr": 0.25,
        "hit@1": 0.0,
        "top3": [
-        "03#6",
+        "06#1",
         "07#3",
-        "07#0"
+        "03#7"
+       ]
+      },
+      "hybrid": {
+       "recall@5": 1.0,
+       "recall@10": 1.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
+       "top3": [
+        "07#6",
+        "03#7",
+        "07#3"
        ]
       },
       "hybrid_rerank": {
@@ -7723,8 +7857,8 @@
        "hit@1": 1.0,
        "top3": [
         "07#6",
-        "06#1",
-        "08#7"
+        "07#4",
+        "07#3"
        ]
       }
      }
@@ -7734,7 +7868,7 @@
      "kind": "meaning",
      "question": "What does it mean for two whole numbers to leave the same remainder when divided by n?",
      "evidence": [
-      "08#7"
+      "08#9"
      ],
      "methods": {
       "semantic": {
@@ -7743,9 +7877,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "08#7",
-        "10#2",
-        "08#6"
+        "08#9",
+        "10#3",
+        "08#8"
        ]
       },
       "lexical": {
@@ -7754,9 +7888,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "08#7",
-        "09#3",
-        "08#1"
+        "08#9",
+        "08#1",
+        "10#6"
        ]
       },
       "hybrid": {
@@ -7765,9 +7899,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "08#7",
+        "08#9",
         "09#3",
-        "10#5"
+        "10#6"
        ]
       },
       "hybrid_rerank": {
@@ -7776,8 +7910,8 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "08#7",
-        "10#2",
+        "08#9",
+        "10#3",
         "09#0"
        ]
       }
@@ -7794,22 +7928,22 @@
       "semantic": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
+       "rr": 0.2,
        "hit@1": 0.0,
        "top3": [
-        "02#3",
-        "09#4",
-        "01#0"
+        "01#1",
+        "02#4",
+        "06#6"
        ]
       },
       "lexical": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.25,
+       "rr": 0.5,
        "hit@1": 0.0,
        "top3": [
-        "01#6",
-        "01#0",
+        "01#1",
+        "09#4",
         "01#7"
        ]
       },
@@ -7819,9 +7953,9 @@
        "rr": 0.5,
        "hit@1": 0.0,
        "top3": [
-        "01#0",
+        "01#1",
         "09#4",
-        "01#7"
+        "06#6"
        ]
       },
       "hybrid_rerank": {
@@ -7831,8 +7965,8 @@
        "hit@1": 1.0,
        "top3": [
         "09#4",
-        "01#0",
-        "05#4"
+        "01#1",
+        "05#3"
        ]
       }
      }
@@ -7842,7 +7976,7 @@
      "kind": "meaning",
      "question": "Why does shrinking the increment too far make a numerically computed derivative worse instead of better?",
      "evidence": [
-      "10#3"
+      "10#4"
      ],
      "methods": {
       "semantic": {
@@ -7851,20 +7985,20 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
+        "10#4",
         "10#3",
-        "10#2",
-        "10#0"
+        "05#2"
        ]
       },
       "lexical": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.25,
+       "rr": 0.3333333333333333,
        "hit@1": 0.0,
        "top3": [
-        "10#4",
+        "10#5",
         "04#2",
-        "05#2"
+        "10#4"
        ]
       },
       "hybrid": {
@@ -7873,20 +8007,20 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "10#3",
         "10#4",
-        "10#0"
+        "10#5",
+        "10#1"
        ]
       },
       "hybrid_rerank": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
-       "hit@1": 0.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
        "top3": [
-        "06#6",
-        "10#3",
-        "04#2"
+        "10#4",
+        "04#2",
+        "06#1"
        ]
       }
      }
@@ -7896,7 +8030,7 @@
      "kind": "formula",
      "question": "How is the solution set of a linear system with a free variable written as a point plus a multiple of a direction vector?",
      "evidence": [
-      "01#5"
+      "01#6"
      ],
      "methods": {
       "semantic": {
@@ -7905,20 +8039,20 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "01#5",
+        "01#6",
         "01#7",
-        "01#6"
+        "02#4"
        ]
       },
       "lexical": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
-       "hit@1": 0.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
        "top3": [
         "01#6",
-        "01#5",
-        "01#0"
+        "01#8",
+        "01#1"
        ]
       },
       "hybrid": {
@@ -7927,9 +8061,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "01#5",
         "01#6",
-        "01#7"
+        "01#7",
+        "01#1"
        ]
       },
       "hybrid_rerank": {
@@ -7938,9 +8072,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "01#5",
         "01#6",
-        "01#7"
+        "01#7",
+        "01#8"
        ]
       }
      }
@@ -7950,19 +8084,19 @@
      "kind": "formula",
      "question": "How many arithmetic operations does elimination on an n by n system take?",
      "evidence": [
-      "01#7",
-      "02#5"
+      "01#8",
+      "02#6"
      ],
      "methods": {
       "semantic": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
+       "rr": 0.5,
+       "hit@1": 0.0,
        "top3": [
-        "01#7",
-        "10#2",
-        "02#5"
+        "10#3",
+        "02#6",
+        "01#8"
        ]
       },
       "lexical": {
@@ -7971,9 +8105,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "01#7",
-        "01#0",
-        "01#2"
+        "01#8",
+        "01#1",
+        "01#3"
        ]
       },
       "hybrid": {
@@ -7982,9 +8116,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "01#7",
-        "02#5",
-        "01#2"
+        "01#8",
+        "02#6",
+        "01#3"
        ]
       },
       "hybrid_rerank": {
@@ -7993,9 +8127,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "01#7",
-        "02#5",
-        "10#5"
+        "01#8",
+        "02#6",
+        "10#6"
        ]
       }
      }
@@ -8005,7 +8139,7 @@
      "kind": "formula",
      "question": "What is the formula for the inverse of a 2 by 2 matrix?",
      "evidence": [
-      "02#2"
+      "02#3"
      ],
      "methods": {
       "semantic": {
@@ -8014,9 +8148,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "02#2",
-        "01#3",
-        "02#5"
+        "02#3",
+        "01#4",
+        "02#6"
        ]
       },
       "lexical": {
@@ -8025,9 +8159,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "02#2",
         "02#3",
-        "02#0"
+        "02#4",
+        "02#1"
        ]
       },
       "hybrid": {
@@ -8036,9 +8170,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "02#2",
         "02#3",
-        "02#0"
+        "02#4",
+        "02#1"
        ]
       },
       "hybrid_rerank": {
@@ -8047,9 +8181,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "02#2",
         "02#3",
-        "02#0"
+        "02#4",
+        "02#1"
        ]
       }
      }
@@ -8059,7 +8193,7 @@
      "kind": "formula",
      "question": "How is each entry of a matrix product computed?",
      "evidence": [
-      "02#1"
+      "02#2"
      ],
      "methods": {
       "semantic": {
@@ -8068,9 +8202,9 @@
        "rr": 0.5,
        "hit@1": 0.0,
        "top3": [
-        "02#0",
         "02#1",
-        "01#1"
+        "02#2",
+        "01#2"
        ]
       },
       "lexical": {
@@ -8079,18 +8213,18 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
+        "02#2",
         "02#1",
-        "02#0",
-        "03#4"
+        "02#3"
        ]
       },
       "hybrid": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
-       "hit@1": 0.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
        "top3": [
-        "02#0",
+        "02#2",
         "02#1",
         "02#3"
        ]
@@ -8101,8 +8235,8 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "02#1",
-        "01#4",
+        "02#2",
+        "01#5",
         "02#3"
        ]
       }
@@ -8113,7 +8247,7 @@
      "kind": "formula",
      "question": "Which equation do the eigenvalues of a matrix satisfy?",
      "evidence": [
-      "03#2"
+      "03#3"
      ],
      "methods": {
       "semantic": {
@@ -8122,9 +8256,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#2",
-        "02#3",
-        "06#5"
+        "03#3",
+        "06#6",
+        "02#4"
        ]
       },
       "lexical": {
@@ -8133,9 +8267,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#2",
-        "06#5",
-        "10#1"
+        "03#3",
+        "06#6",
+        "10#2"
        ]
       },
       "hybrid": {
@@ -8144,9 +8278,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#2",
-        "06#5",
-        "02#2"
+        "03#3",
+        "06#6",
+        "01#2"
        ]
       },
       "hybrid_rerank": {
@@ -8155,9 +8289,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#2",
-        "06#5",
-        "03#3"
+        "03#3",
+        "06#6",
+        "03#4"
        ]
       }
      }
@@ -8167,7 +8301,7 @@
      "kind": "formula",
      "question": "What are the normal equations of a least-squares problem?",
      "evidence": [
-      "03#6"
+      "03#7"
      ],
      "methods": {
       "semantic": {
@@ -8176,9 +8310,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#6",
-        "01#7",
-        "03#1"
+        "03#7",
+        "02#4",
+        "06#4"
        ]
       },
       "lexical": {
@@ -8187,9 +8321,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#6",
-        "06#1",
-        "01#0"
+        "03#7",
+        "01#1",
+        "06#1"
        ]
       },
       "hybrid": {
@@ -8198,9 +8332,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#6",
-        "06#1",
-        "06#3"
+        "03#7",
+        "06#3",
+        "06#4"
        ]
       },
       "hybrid_rerank": {
@@ -8209,9 +8343,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#6",
-        "06#0",
-        "06#1"
+        "03#7",
+        "06#1",
+        "06#7"
        ]
       }
      }
@@ -8232,7 +8366,7 @@
        "top3": [
         "04#2",
         "04#0",
-        "05#2"
+        "05#1"
        ]
       },
       "lexical": {
@@ -8254,7 +8388,7 @@
        "top3": [
         "04#2",
         "04#0",
-        "05#2"
+        "10#4"
        ]
       },
       "hybrid_rerank": {
@@ -8286,7 +8420,7 @@
        "top3": [
         "04#6",
         "04#5",
-        "05#0"
+        "05#3"
        ]
       },
       "lexical": {
@@ -8296,8 +8430,8 @@
        "hit@1": 1.0,
        "top3": [
         "04#6",
-        "05#6",
-        "05#4"
+        "05#5",
+        "04#5"
        ]
       },
       "hybrid": {
@@ -8308,7 +8442,7 @@
        "top3": [
         "04#6",
         "04#5",
-        "05#4"
+        "05#3"
        ]
       },
       "hybrid_rerank": {
@@ -8318,7 +8452,7 @@
        "hit@1": 1.0,
        "top3": [
         "04#6",
-        "05#4",
+        "05#3",
         "04#5"
        ]
       }
@@ -8329,7 +8463,7 @@
      "kind": "formula",
      "question": "How is the directional derivative computed from the gradient?",
      "evidence": [
-      "05#3"
+      "05#2"
      ],
      "methods": {
       "semantic": {
@@ -8338,9 +8472,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#3",
-        "10#3",
-        "05#0"
+        "05#2",
+        "05#4",
+        "05#1"
        ]
       },
       "lexical": {
@@ -8349,9 +8483,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#3",
+        "05#2",
         "04#2",
-        "05#2"
+        "10#4"
        ]
       },
       "hybrid": {
@@ -8360,9 +8494,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#3",
+        "05#2",
         "04#2",
-        "10#3"
+        "10#4"
        ]
       },
       "hybrid_rerank": {
@@ -8371,9 +8505,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#3",
+        "05#2",
         "04#2",
-        "10#3"
+        "10#4"
        ]
       }
      }
@@ -8383,7 +8517,7 @@
      "kind": "formula",
      "question": "What does Green's theorem say about a line integral around a closed curve?",
      "evidence": [
-      "05#6"
+      "05#5"
      ],
      "methods": {
       "semantic": {
@@ -8392,8 +8526,8 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#6",
-        "05#4",
+        "05#5",
+        "05#3",
         "04#5"
        ]
       },
@@ -8403,9 +8537,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#6",
+        "05#5",
         "04#5",
-        "05#4"
+        "10#5"
        ]
       },
       "hybrid": {
@@ -8414,9 +8548,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#6",
+        "05#5",
         "04#5",
-        "05#4"
+        "05#3"
        ]
       },
       "hybrid_rerank": {
@@ -8425,8 +8559,8 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#6",
-        "05#4",
+        "05#5",
+        "05#3",
         "04#5"
        ]
       }
@@ -8447,8 +8581,8 @@
        "hit@1": 1.0,
        "top3": [
         "06#3",
-        "01#0",
-        "01#5"
+        "01#2",
+        "06#6"
        ]
       },
       "lexical": {
@@ -8458,8 +8592,8 @@
        "hit@1": 1.0,
        "top3": [
         "06#3",
-        "01#0",
-        "06#1"
+        "06#4",
+        "01#1"
        ]
       },
       "hybrid": {
@@ -8469,8 +8603,8 @@
        "hit@1": 1.0,
        "top3": [
         "06#3",
-        "01#0",
-        "06#5"
+        "01#2",
+        "01#1"
        ]
       },
       "hybrid_rerank": {
@@ -8480,8 +8614,8 @@
        "hit@1": 1.0,
        "top3": [
         "06#3",
-        "01#0",
-        "06#5"
+        "06#4",
+        "01#1"
        ]
       }
      }
@@ -8491,7 +8625,7 @@
      "kind": "formula",
      "question": "What is the Laplace transform of a function and of its derivative?",
      "evidence": [
-      "06#6"
+      "06#7"
      ],
      "methods": {
       "semantic": {
@@ -8500,9 +8634,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "06#6",
+        "06#7",
         "04#2",
-        "05#3"
+        "05#2"
        ]
       },
       "lexical": {
@@ -8511,9 +8645,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "06#6",
-        "05#2",
-        "04#2"
+        "06#7",
+        "04#2",
+        "08#6"
        ]
       },
       "hybrid": {
@@ -8522,9 +8656,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "06#6",
+        "06#7",
         "04#2",
-        "05#2"
+        "10#4"
        ]
       },
       "hybrid_rerank": {
@@ -8533,9 +8667,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "06#6",
-        "04#2",
-        "05#2"
+        "06#7",
+        "05#1",
+        "04#2"
        ]
       }
      }
@@ -8551,11 +8685,11 @@
       "semantic": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
-       "hit@1": 0.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
        "top3": [
-        "07#4",
         "07#3",
+        "07#4",
         "07#6"
        ]
       },
@@ -8567,29 +8701,29 @@
        "top3": [
         "07#3",
         "07#4",
-        "07#5"
+        "01#8"
        ]
       },
       "hybrid": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
-       "hit@1": 0.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
        "top3": [
-        "07#4",
         "07#3",
+        "07#4",
         "07#5"
        ]
       },
       "hybrid_rerank": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
-       "hit@1": 0.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
        "top3": [
-        "07#4",
         "07#3",
-        "07#5"
+        "07#4",
+        "07#6"
        ]
       }
      }
@@ -8621,7 +8755,7 @@
        "top3": [
         "07#5",
         "07#1",
-        "03#0"
+        "03#1"
        ]
       },
       "hybrid": {
@@ -8653,7 +8787,7 @@
      "kind": "formula",
      "question": "How do you prove by induction that the sum of the first n whole numbers is n(n+1)/2?",
      "evidence": [
-      "08#5"
+      "08#7"
      ],
      "methods": {
       "semantic": {
@@ -8662,9 +8796,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "08#5",
-        "08#6",
-        "08#7"
+        "08#7",
+        "08#8",
+        "09#3"
        ]
       },
       "lexical": {
@@ -8673,62 +8807,8 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "08#5",
-        "08#6",
-        "09#0"
-       ]
-      },
-      "hybrid": {
-       "recall@5": 1.0,
-       "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
-       "top3": [
-        "08#5",
-        "08#6",
-        "08#7"
-       ]
-      },
-      "hybrid_rerank": {
-       "recall@5": 1.0,
-       "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
-       "top3": [
-        "08#5",
-        "08#6",
-        "09#1"
-       ]
-      }
-     }
-    },
-    {
-     "id": "f16",
-     "kind": "formula",
-     "question": "How do you negate a statement that something holds for every x?",
-     "evidence": [
-      "08#3"
-     ],
-     "methods": {
-      "semantic": {
-       "recall@5": 1.0,
-       "recall@10": 1.0,
-       "rr": 0.3333333333333333,
-       "hit@1": 0.0,
-       "top3": [
-        "04#1",
-        "08#0",
-        "08#3"
-       ]
-      },
-      "lexical": {
-       "recall@5": 1.0,
-       "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
-       "top3": [
-        "08#3",
-        "08#5",
+        "08#7",
+        "08#8",
         "09#2"
        ]
       },
@@ -8738,8 +8818,62 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "08#3",
-        "08#5",
+        "08#7",
+        "08#8",
+        "08#9"
+       ]
+      },
+      "hybrid_rerank": {
+       "recall@5": 1.0,
+       "recall@10": 1.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
+       "top3": [
+        "08#7",
+        "08#8",
+        "07#6"
+       ]
+      }
+     }
+    },
+    {
+     "id": "f16",
+     "kind": "formula",
+     "question": "How do you negate a statement that something holds for every x?",
+     "evidence": [
+      "08#4"
+     ],
+     "methods": {
+      "semantic": {
+       "recall@5": 1.0,
+       "recall@10": 1.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
+       "top3": [
+        "08#4",
+        "04#1",
+        "08#5"
+       ]
+      },
+      "lexical": {
+       "recall@5": 1.0,
+       "recall@10": 1.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
+       "top3": [
+        "08#4",
+        "08#7",
+        "09#2"
+       ]
+      },
+      "hybrid": {
+       "recall@5": 1.0,
+       "recall@10": 1.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
+       "top3": [
+        "08#4",
+        "08#7",
         "08#1"
        ]
       },
@@ -8749,8 +8883,8 @@
        "rr": 0.5,
        "hit@1": 0.0,
        "top3": [
-        "08#5",
-        "08#3",
+        "08#7",
+        "08#4",
         "09#2"
        ]
       }
@@ -8771,8 +8905,8 @@
        "hit@1": 1.0,
        "top3": [
         "09#0",
-        "02#6",
-        "08#6"
+        "02#7",
+        "09#2"
        ]
       },
       "lexical": {
@@ -8782,8 +8916,8 @@
        "hit@1": 1.0,
        "top3": [
         "09#0",
-        "09#2",
-        "09#1"
+        "09#1",
+        "09#2"
        ]
       },
       "hybrid": {
@@ -8794,7 +8928,7 @@
        "top3": [
         "09#0",
         "09#2",
-        "08#6"
+        "02#7"
        ]
       },
       "hybrid_rerank": {
@@ -8826,7 +8960,7 @@
        "top3": [
         "09#3",
         "09#4",
-        "06#6"
+        "01#2"
        ]
       },
       "lexical": {
@@ -8835,31 +8969,31 @@
        "rr": 0.2,
        "hit@1": 0.0,
        "top3": [
-        "09#3",
-        "06#6",
-        "10#0"
+        "06#7",
+        "10#1",
+        "09#2"
        ]
       },
       "hybrid": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.3333333333333333,
+       "rr": 0.5,
        "hit@1": 0.0,
        "top3": [
-        "09#3",
-        "06#6",
-        "09#4"
+        "06#7",
+        "09#4",
+        "09#2"
        ]
       },
       "hybrid_rerank": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.3333333333333333,
+       "rr": 0.5,
        "hit@1": 0.0,
        "top3": [
-        "09#3",
-        "06#6",
-        "09#4"
+        "06#7",
+        "09#4",
+        "09#3"
        ]
       }
      }
@@ -8868,60 +9002,6 @@
      "id": "f19",
      "kind": "formula",
      "question": "How is a derivative approximated with a central difference?",
-     "evidence": [
-      "10#3"
-     ],
-     "methods": {
-      "semantic": {
-       "recall@5": 1.0,
-       "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
-       "top3": [
-        "10#3",
-        "04#4",
-        "04#2"
-       ]
-      },
-      "lexical": {
-       "recall@5": 1.0,
-       "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
-       "top3": [
-        "10#3",
-        "04#2",
-        "05#2"
-       ]
-      },
-      "hybrid": {
-       "recall@5": 1.0,
-       "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
-       "top3": [
-        "10#3",
-        "04#2",
-        "04#4"
-       ]
-      },
-      "hybrid_rerank": {
-       "recall@5": 1.0,
-       "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
-       "top3": [
-        "10#3",
-        "04#2",
-        "04#4"
-       ]
-      }
-     }
-    },
-    {
-     "id": "f20",
-     "kind": "formula",
-     "question": "What is the trapezoidal rule for approximating an integral?",
      "evidence": [
       "10#4"
      ],
@@ -8933,8 +9013,8 @@
        "hit@1": 1.0,
        "top3": [
         "10#4",
-        "04#5",
-        "05#0"
+        "05#2",
+        "04#4"
        ]
       },
       "lexical": {
@@ -8944,8 +9024,8 @@
        "hit@1": 1.0,
        "top3": [
         "10#4",
-        "04#6",
-        "05#6"
+        "04#2",
+        "04#3"
        ]
       },
       "hybrid": {
@@ -8955,6 +9035,60 @@
        "hit@1": 1.0,
        "top3": [
         "10#4",
+        "04#2",
+        "04#4"
+       ]
+      },
+      "hybrid_rerank": {
+       "recall@5": 1.0,
+       "recall@10": 1.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
+       "top3": [
+        "10#4",
+        "07#6",
+        "04#2"
+       ]
+      }
+     }
+    },
+    {
+     "id": "f20",
+     "kind": "formula",
+     "question": "What is the trapezoidal rule for approximating an integral?",
+     "evidence": [
+      "10#5"
+     ],
+     "methods": {
+      "semantic": {
+       "recall@5": 1.0,
+       "recall@10": 1.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
+       "top3": [
+        "10#5",
+        "05#3",
+        "04#5"
+       ]
+      },
+      "lexical": {
+       "recall@5": 1.0,
+       "recall@10": 1.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
+       "top3": [
+        "10#5",
+        "04#6",
+        "05#5"
+       ]
+      },
+      "hybrid": {
+       "recall@5": 1.0,
+       "recall@10": 1.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
+       "top3": [
+        "10#5",
         "04#6",
         "04#5"
        ]
@@ -8965,9 +9099,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "10#4",
-        "04#6",
-        "04#0"
+        "10#5",
+        "05#3",
+        "04#6"
        ]
       }
      }
@@ -8987,41 +9121,41 @@
        "hit@1": 1.0,
        "top3": [
         "09#4",
-        "05#5",
-        "06#0"
+        "05#4",
+        "06#4"
        ]
       },
       "lexical": {
-       "recall@5": 0.0,
+       "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.14285714285714285,
-       "hit@1": 0.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
        "top3": [
-        "05#5",
-        "04#3",
-        "05#4"
+        "09#4",
+        "05#4",
+        "04#3"
        ]
       },
       "hybrid": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
-       "hit@1": 0.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
        "top3": [
-        "05#5",
         "09#4",
+        "05#4",
         "04#3"
        ]
       },
       "hybrid_rerank": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
-       "hit@1": 0.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
        "top3": [
-        "05#5",
         "09#4",
-        "05#4"
+        "05#4",
+        "05#3"
        ]
       }
      }
@@ -9042,7 +9176,7 @@
        "top3": [
         "04#6",
         "04#5",
-        "04#0"
+        "06#4"
        ]
       },
       "lexical": {
@@ -9052,8 +9186,8 @@
        "hit@1": 1.0,
        "top3": [
         "04#6",
-        "05#4",
-        "03#6"
+        "03#7",
+        "04#5"
        ]
       },
       "hybrid": {
@@ -9064,7 +9198,7 @@
        "top3": [
         "04#6",
         "04#5",
-        "05#4"
+        "10#5"
        ]
       },
       "hybrid_rerank": {
@@ -9085,18 +9219,18 @@
      "kind": "notation",
      "question": "A transpose A x hat equals A transpose b",
      "evidence": [
-      "03#6"
+      "03#7"
      ],
      "methods": {
       "semantic": {
        "recall@5": 0.0,
        "recall@10": 1.0,
-       "rr": 0.1111111111111111,
+       "rr": 0.1,
        "hit@1": 0.0,
        "top3": [
-        "02#1",
-        "03#5",
-        "02#3"
+        "08#2",
+        "02#2",
+        "03#6"
        ]
       },
       "lexical": {
@@ -9105,9 +9239,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#6",
-        "02#1",
-        "08#1"
+        "03#7",
+        "02#2",
+        "08#6"
        ]
       },
       "hybrid": {
@@ -9116,20 +9250,20 @@
        "rr": 0.3333333333333333,
        "hit@1": 0.0,
        "top3": [
-        "02#1",
-        "02#3",
-        "03#6"
+        "02#2",
+        "08#2",
+        "03#7"
        ]
       },
       "hybrid_rerank": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.3333333333333333,
+       "rr": 0.5,
        "hit@1": 0.0,
        "top3": [
-        "02#1",
-        "02#3",
-        "03#6"
+        "02#2",
+        "03#7",
+        "08#6"
        ]
       }
      }
@@ -9144,12 +9278,12 @@
      "methods": {
       "semantic": {
        "recall@5": 0.0,
-       "recall@10": 1.0,
-       "rr": 0.16666666666666666,
+       "recall@10": 0.0,
+       "rr": 0.0,
        "hit@1": 0.0,
        "top3": [
-        "08#6",
-        "08#5",
+        "08#8",
+        "08#7",
         "07#2"
        ]
       },
@@ -9161,29 +9295,29 @@
        "top3": [
         "07#1",
         "07#5",
-        "02#1"
+        "02#2"
        ]
       },
       "hybrid": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
+       "rr": 0.3333333333333333,
        "hit@1": 0.0,
        "top3": [
-        "08#5",
-        "07#5",
-        "07#1"
+        "08#7",
+        "08#8",
+        "07#5"
        ]
       },
       "hybrid_rerank": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
+       "rr": 0.5,
+       "hit@1": 0.0,
        "top3": [
+        "08#7",
         "07#5",
-        "08#5",
-        "02#1"
+        "02#2"
        ]
       }
      }
@@ -9193,18 +9327,18 @@
      "kind": "notation",
      "question": "nabla f dot u",
      "evidence": [
-      "05#3"
+      "05#2"
      ],
      "methods": {
       "semantic": {
-       "recall@5": 1.0,
-       "recall@10": 1.0,
-       "rr": 0.2,
+       "recall@5": 0.0,
+       "recall@10": 0.0,
+       "rr": 0.0,
        "hit@1": 0.0,
        "top3": [
-        "03#5",
-        "01#1",
-        "05#5"
+        "03#0",
+        "01#0",
+        "06#0"
        ]
       },
       "lexical": {
@@ -9213,9 +9347,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#3",
-        "05#4",
-        "05#6"
+        "05#2",
+        "05#1",
+        "04#3"
        ]
       },
       "hybrid": {
@@ -9224,19 +9358,19 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "05#3",
-        "05#1",
-        "04#3"
+        "05#2",
+        "04#3",
+        "05#1"
        ]
       },
       "hybrid_rerank": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.5,
-       "hit@1": 0.0,
+       "rr": 1.0,
+       "hit@1": 1.0,
        "top3": [
-        "05#6",
-        "05#3",
+        "05#2",
+        "05#5",
         "04#3"
        ]
       }
@@ -9247,7 +9381,7 @@
      "kind": "notation",
      "question": "x n plus 1 equals x n minus f of x n over f prime of x n",
      "evidence": [
-      "10#1"
+      "10#2"
      ],
      "methods": {
       "semantic": {
@@ -9256,9 +9390,9 @@
        "rr": 0.0,
        "hit@1": 0.0,
        "top3": [
-        "08#5",
-        "08#6",
-        "10#2"
+        "08#7",
+        "08#8",
+        "02#4"
        ]
       },
       "lexical": {
@@ -9268,30 +9402,30 @@
        "hit@1": 0.0,
        "top3": [
         "09#2",
-        "10#1",
+        "10#2",
         "04#5"
        ]
       },
       "hybrid": {
        "recall@5": 0.0,
        "recall@10": 1.0,
-       "rr": 0.1,
-       "hit@1": 0.0,
-       "top3": [
-        "08#5",
-        "08#4",
-        "08#2"
-       ]
-      },
-      "hybrid_rerank": {
-       "recall@5": 0.0,
-       "recall@10": 1.0,
        "rr": 0.14285714285714285,
        "hit@1": 0.0,
        "top3": [
-        "09#2",
-        "10#4",
+        "08#7",
+        "08#6",
         "04#5"
+       ]
+      },
+      "hybrid_rerank": {
+       "recall@5": 1.0,
+       "recall@10": 1.0,
+       "rr": 0.3333333333333333,
+       "hit@1": 0.0,
+       "top3": [
+        "09#2",
+        "10#5",
+        "10#2"
        ]
       }
      }
@@ -9301,18 +9435,18 @@
      "kind": "notation",
      "question": "det of A minus lambda I equals zero",
      "evidence": [
-      "03#2"
+      "03#3"
      ],
      "methods": {
       "semantic": {
        "recall@5": 0.0,
        "recall@10": 1.0,
-       "rr": 0.125,
+       "rr": 0.1111111111111111,
        "hit@1": 0.0,
        "top3": [
-        "02#5",
-        "01#7",
-        "02#4"
+        "02#6",
+        "01#2",
+        "09#3"
        ]
       },
       "lexical": {
@@ -9321,9 +9455,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#2",
-        "02#4",
-        "02#0"
+        "03#3",
+        "02#5",
+        "02#1"
        ]
       },
       "hybrid": {
@@ -9332,9 +9466,9 @@
        "rr": 0.3333333333333333,
        "hit@1": 0.0,
        "top3": [
+        "02#6",
         "02#5",
-        "02#4",
-        "03#2"
+        "03#3"
        ]
       },
       "hybrid_rerank": {
@@ -9343,9 +9477,9 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "03#2",
-        "02#5",
-        "02#4"
+        "03#3",
+        "02#6",
+        "02#5"
        ]
       }
      }
@@ -9355,7 +9489,7 @@
      "kind": "notation",
      "question": "sum over k of n choose k equals 2 to the n",
      "evidence": [
-      "08#6"
+      "08#8"
      ],
      "methods": {
       "semantic": {
@@ -9364,18 +9498,18 @@
        "rr": 1.0,
        "hit@1": 1.0,
        "top3": [
-        "08#6",
-        "08#5",
-        "10#2"
+        "08#8",
+        "08#7",
+        "09#3"
        ]
       },
       "lexical": {
        "recall@5": 0.0,
        "recall@10": 1.0,
-       "rr": 0.14285714285714285,
+       "rr": 0.125,
        "hit@1": 0.0,
        "top3": [
-        "08#5",
+        "08#7",
         "09#2",
         "07#5"
        ]
@@ -9386,20 +9520,20 @@
        "rr": 0.5,
        "hit@1": 0.0,
        "top3": [
-        "08#5",
-        "08#6",
-        "08#7"
+        "08#7",
+        "08#8",
+        "08#9"
        ]
       },
       "hybrid_rerank": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.3333333333333333,
+       "rr": 0.5,
        "hit@1": 0.0,
        "top3": [
-        "08#5",
-        "07#5",
-        "08#6"
+        "08#7",
+        "08#8",
+        "07#5"
        ]
       }
      }
@@ -9919,8 +10053,8 @@
        "hit@1": 1.0,
        "top3": [
         "10#1",
-        "06#6",
-        "09#4"
+        "09#4",
+        "06#6"
        ]
       },
       "hybrid": {
@@ -9930,8 +10064,8 @@
        "hit@1": 1.0,
        "top3": [
         "10#1",
-        "06#6",
-        "09#4"
+        "09#4",
+        "06#6"
        ]
       },
       "hybrid_rerank": {
@@ -10024,22 +10158,22 @@
       "lexical": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
+       "rr": 0.5,
+       "hit@1": 0.0,
        "top3": [
-        "02#4",
         "02#5",
+        "02#4",
         "02#6"
        ]
       },
       "hybrid": {
        "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 1.0,
-       "hit@1": 1.0,
+       "rr": 0.5,
+       "hit@1": 0.0,
        "top3": [
-        "02#4",
         "02#5",
+        "02#4",
         "02#6"
        ]
       },
@@ -10078,7 +10212,7 @@
       "lexical": {
        "recall@5": 0.0,
        "recall@10": 1.0,
-       "rr": 0.125,
+       "rr": 0.1111111111111111,
        "hit@1": 0.0,
        "top3": [
         "01#5",
@@ -10958,8 +11092,8 @@
        "hit@1": 1.0,
        "top3": [
         "05#4",
-        "04#2",
-        "10#3"
+        "10#3",
+        "04#2"
        ]
       },
       "hybrid_rerank": {
@@ -11427,9 +11561,9 @@
        ]
       },
       "lexical": {
-       "recall@5": 0.0,
+       "recall@5": 1.0,
        "recall@10": 1.0,
-       "rr": 0.16666666666666666,
+       "rr": 0.2,
        "hit@1": 0.0,
        "top3": [
         "09#3",
@@ -11553,7 +11687,7 @@
        "top3": [
         "10#4",
         "04#6",
-        "05#6"
+        "04#5"
        ]
       },
       "hybrid_rerank": {
@@ -11649,8 +11783,8 @@
        "hit@1": 1.0,
        "top3": [
         "04#6",
-        "05#6",
-        "03#6"
+        "03#6",
+        "05#6"
        ]
       },
       "hybrid": {
@@ -11660,8 +11794,8 @@
        "hit@1": 1.0,
        "top3": [
         "04#6",
-        "05#6",
-        "04#5"
+        "04#5",
+        "05#6"
        ]
       },
       "hybrid_rerank": {

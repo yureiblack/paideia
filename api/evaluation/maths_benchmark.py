@@ -12,12 +12,13 @@ module, through scripts/evaluate_maths.py; none is typed by hand. A run:
    page whose perfect reading is refused shows a quirk of the check;
 3. plants one mistake at a time in those perfect readings, of every kind
    in evaluation/maths_planted.py, and counts the ones the check catches;
-4. takes the model's readings of every page, whole and in halves, from
+4. takes the model's readings of every page, whole and in pieces, from
    docs/evaluation/maths/readings.json (asking the model only for pages it
-   has not read, and only with --read), turns each into page text as the
-   app does, checks it as the app does, and compares it with the truth
+   has not read, and only with --read), reads each page both ways by the
+   app's own functions with those answers (app/services/maths_reading.py,
+   decision record 37), and compares each attempt's reading with the truth
    formula by formula (evaluation/maths_compare.py); from the two attempts
-   it works out what the app would have kept;
+   it works out what the app would have kept, and compares that too;
 5. times each step the app takes;
 6. reads the lectures into a database of its own three times, as the PDF's
    text layer has them, with the model's accepted readings in place, and
@@ -44,6 +45,7 @@ import tempfile
 import time
 import uuid
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -61,6 +63,7 @@ from app.reranking import Reranker, default_reranker
 from app.schemas import EnvironmentCreate
 from app.services import documents as document_service
 from app.services import environments as environment_service
+from app.services import maths_reading
 from app.services.search import RetrievalSizes
 from evaluation import (
     benchmark,
@@ -127,6 +130,13 @@ def _one_line_displays(markdown: str) -> str:
     )
 
 
+def page_layer(pdf: Path, page: int) -> PageLayer:
+    """The page's text layer as the app checks a reading against it: what
+    is in the figures painted out of the reader's view may be left out
+    (decision record 36)."""
+    return parsing.page_layer(pdf, page, parsing.hidden_figures(pdf, page))
+
+
 def stored_truth(markdown: str, layer: PageLayer = NO_LAYER) -> transcription.PageText:
     """A page's truth as the app would store a perfect reading of it."""
     return transcription.page_text(_one_line_displays(markdown), layer)
@@ -167,7 +177,7 @@ def truth_check(built: list[Built]) -> list[dict]:
     rows = []
     for b in built:
         for page in b.pages:
-            _, reason = _verdict(b.truth(page), parsing.page_layer(b.pdf, page))
+            _, reason = _verdict(b.truth(page), page_layer(b.pdf, page))
             rows.append({"lecture": b.lecture.filename, "page": page, "reason": reason})
     return rows
 
@@ -181,7 +191,7 @@ def planted(built: list[Built], passing: set[tuple[str, int]]) -> dict:
         for page in b.pages:
             if (b.lecture.filename, page) not in passing:
                 continue
-            layer = parsing.page_layer(b.pdf, page)
+            layer = page_layer(b.pdf, page)
             truth = b.truth(page)
             for kind in maths_planted.KINDS:
                 seed = f"{b.lecture.filename}:{page}:{kind.name}"
@@ -206,109 +216,143 @@ def planted(built: list[Built], passing: set[tuple[str, int]]) -> dict:
 # --- the model's readings ------------------------------------------------------------
 
 
-def _attempt(
-    answers: list[maths_readings.Reading], truth_text: str, layer: PageLayer
-) -> dict:
-    """One attempt at a page, as the app would take it: its answers joined,
-    made page text, checked; then compared with the truth."""
-    joined = "\n\n".join(
-        transcription.without_chatter(r.answer).strip() for r in answers
-    )
-    page, reason = _verdict(joined, layer)
-    row: dict = {
-        "seconds": round(sum(r.seconds for r in answers), 1),
-        "usable": page is not None,
-        "reason": reason,
-        "accepted": page is not None and reason is None,
-    }
-    if page is None:
-        return row
+def _compared(page: transcription.PageText, truth_text: str) -> dict:
+    """The page text compared with the truth, formula by formula."""
     found = maths_compare.compare(truth_text, page.text)
-    row.update(
-        {
-            "formulas": len(found.formulas),
-            "right": sum(f.right for f in found.formulas),
-            "maths_tokens": found.maths_tokens,
-            "maths_errors": found.maths_errors,
-            "prose_words": found.prose_words,
-            "prose_errors": found.prose_errors,
-            "styling": found.styling,
-            "results": [
-                {
-                    "latex": f.latex,
-                    "right": f.right,
-                    "kinds": notation.kinds_in(f.latex),
-                    "changes": [
-                        {
-                            "kind": c.kind,
-                            "page": " ".join(c.page),
-                            "reading": " ".join(c.reading),
-                        }
-                        for c in f.changes
-                    ],
-                }
-                for f in found.formulas
-            ],
-            "prose_changes": [
-                {
-                    "kind": c.kind,
-                    "page": " ".join(c.page),
-                    "reading": " ".join(c.reading),
-                }
-                for c in found.other_changes
-            ][:10],
-        }
-    )
+    return {
+        "formulas": len(found.formulas),
+        "right": sum(f.right for f in found.formulas),
+        "maths_tokens": found.maths_tokens,
+        "maths_errors": found.maths_errors,
+        "prose_words": found.prose_words,
+        "prose_errors": found.prose_errors,
+        "styling": found.styling,
+        "results": [
+            {
+                "latex": f.latex,
+                "right": f.right,
+                "kinds": notation.kinds_in(f.latex),
+                "changes": [
+                    {
+                        "kind": c.kind,
+                        "page": " ".join(c.page),
+                        "reading": " ".join(c.reading),
+                    }
+                    for c in f.changes
+                ],
+            }
+            for f in found.formulas
+        ],
+        "prose_changes": [
+            {
+                "kind": c.kind,
+                "page": " ".join(c.page),
+                "reading": " ".join(c.reading),
+            }
+            for c in found.other_changes
+        ][:10],
+    }
+
+
+def _scored(attempt: maths_reading.Attempt, truth_text: str) -> dict:
+    """One attempt at a page, as the app takes it: how the check judged it,
+    and its reading, every part as the model wrote it, compared with the
+    truth."""
+    row: dict = {
+        "seconds": round(attempt.seconds, 1),
+        "usable": attempt.reading is not None,
+        "reason": attempt.reason,
+        "accepted": attempt.accepted,
+        "pieces": attempt.pieces,
+        "kept": attempt.kept,
+    }
+    if attempt.reading is not None:
+        row.update(_compared(attempt.reading, truth_text))
     return row
 
 
 def score_page(
-    parts: dict[str, maths_readings.Reading], truth_text: str, layer: PageLayer
+    whole: maths_reading.Attempt, pieces: maths_reading.Attempt, truth_text: str
 ) -> dict:
-    """A page's two attempts, judged and compared, and what the app keeps:
-    the whole reading if the check accepts it, else the halves if it
-    accepts those, else the text layer."""
-    whole = _attempt([parts["whole"]], truth_text, layer)
-    halves = _attempt([parts["top"], parts["bottom"]], truth_text, layer)
-    both = round(whole["seconds"] + halves["seconds"], 1)
-    if whole["accepted"]:
-        app = {"kept": "whole", "seconds": whole["seconds"]}
-    elif halves["accepted"]:
-        app = {"kept": "halves", "seconds": both}
+    """A page's two attempts, judged and compared, and what the app keeps
+    (decision record 37): the whole reading if the check accepts it, else
+    the page read in pieces if the check accepts any piece, its refused
+    pieces keeping the PDF's text, else the text layer. What the app keeps
+    is compared with the truth too."""
+    both = round(whole.seconds + pieces.seconds, 1)
+    if whole.accepted and whole.page is not None:
+        app: dict = {"kept": "whole", "seconds": round(whole.seconds, 1)}
+        app.update(_compared(whole.page, truth_text))
+    elif pieces.page is not None:
+        app = {"kept": "pieces" if pieces.accepted else "in part", "seconds": both}
+        app.update(_compared(pieces.page, truth_text))
+        app.update({"pieces": pieces.pieces, "pieces_kept": pieces.kept})
     else:
         app = {"kept": "text layer", "seconds": both}
-    return {"whole": whole, "halves": halves, "app": app}
+    return {
+        "whole": _scored(whole, truth_text),
+        "pieces": _scored(pieces, truth_text),
+        "app": app,
+    }
+
+
+def kept_page(
+    whole: maths_reading.Attempt, pieces: maths_reading.Attempt
+) -> transcription.PageText | None:
+    """The page text the app keeps from the two attempts, if any."""
+    return whole.page if whole.accepted else pieces.page
+
+
+def _texts(pdf: Path) -> Callable[[], list[str]]:
+    """The lecture's pages, as its text layer has them: a piece that keeps
+    the PDF's text rejoins its broken words by them, as in the app."""
+    pages = [page.text for page in PyMuPDFParser().parse(pdf).pages]
+    return lambda: pages
 
 
 def score_readings(
     built: list[Built], readings: list[maths_readings.Reading]
-) -> list[dict]:
-    by_part = {(r.lecture, r.page, r.part): r for r in readings}
-    pages = []
+) -> tuple[list[dict], dict[tuple[str, int], transcription.PageText]]:
+    """Every page read both ways by the app's own functions, the model's
+    answers taken from the readings, and scored; and the page text the app
+    keeps of each page it keeps one of."""
+    ask = maths_readings.answers(readings)
+    pages, kept = [], {}
     for b in built:
+        name = b.lecture.filename
+        texts = _texts(b.pdf)
         for page in b.pages:
-            name = b.lecture.filename
-            found = {p: by_part.get((name, page, p)) for p in maths_readings.PARTS}
-            parts = {p: r for p, r in found.items() if r is not None}
-            if len(parts) < len(found):
+            try:
+                whole = maths_reading.read_whole(b.pdf, page, ask)
+                pieces = maths_reading.read_in_pieces(b.pdf, page, ask, texts)
+            except maths_readings.NotRead as exc:
                 raise RuntimeError(
-                    f"{name} page {page} has not been read; run with --read"
-                )
-            layer = parsing.page_layer(b.pdf, page)
+                    f"{name} page {page}, {exc}, has not been read; run with --read"
+                ) from exc
             truth_text = stored_truth(b.truth(page)).text
             pages.append(
-                {"lecture": name, "page": page, **score_page(parts, truth_text, layer)}
+                {"lecture": name, "page": page, **score_page(whole, pieces, truth_text)}
             )
-    return pages
+            found = kept_page(whole, pieces)
+            if found is not None:
+                kept[(name, page)] = found
+    return pages, kept
 
 
 def _wrong(attempt: dict) -> bool:
     return attempt["right"] < attempt["formulas"]
 
 
+ATTEMPTS = ("whole", "pieces")
+# What the app keeps of a page that it read: the whole reading, the page in
+# pieces every one of which agreed, or the page in pieces some of which keep
+# the PDF's text (decision record 37).
+READ = ("whole", "pieces", "in part")
+
+
 def reading_summary(pages: list[dict]) -> dict:
     summary: dict = {}
-    for name in ("whole", "halves"):
+    for name in ATTEMPTS:
         attempts = [p[name] for p in pages]
         usable = [a for a in attempts if a["usable"]]
         summary[name] = {
@@ -323,23 +367,32 @@ def reading_summary(pages: list[dict]) -> dict:
             "prose_errors": sum(a["prose_errors"] for a in usable),
             "seconds": _spread([a["seconds"] for a in attempts]),
         }
-    # What the app keeps: the first accepted attempt, else the text layer.
+    # What the app keeps: the whole reading if accepted, else the page in
+    # pieces if any piece was, else the text layer. A wrong formula on a
+    # page accepted throughout got past the check; on a page read in part
+    # it may be in a piece that keeps the PDF's text.
     kept = Counter(p["app"]["kept"] for p in pages)
     let_through = right_kept = formulas_kept = 0
+    in_part = {"pages": 0, "pieces": 0, "pieces_kept": 0}
     for p in pages:
-        choice = p["app"]["kept"]
-        if choice == "text layer":
+        app = p["app"]
+        if app["kept"] not in READ:
             continue
-        attempt = p["whole" if choice == "whole" else "halves"]
-        formulas_kept += attempt["formulas"]
-        right_kept += attempt["right"]
-        let_through += _wrong(attempt)
+        formulas_kept += app["formulas"]
+        right_kept += app["right"]
+        if app["kept"] == "in part":
+            in_part["pages"] += 1
+            in_part["pieces"] += app["pieces"]
+            in_part["pieces_kept"] += app["pieces_kept"]
+        else:
+            let_through += _wrong(app)
     summary["app"] = {
         "pages": len(pages),
         "kept": dict(kept),
         "formulas_in_read_pages": formulas_kept,
         "right_in_read_pages": right_kept,
         "read_pages_with_a_wrong_formula": let_through,
+        "in_part": in_part,
         "seconds_per_page": _spread([p["app"]["seconds"] for p in pages]),
     }
     return summary
@@ -349,7 +402,7 @@ def check_on_readings(pages: list[dict]) -> dict:
     """How the check judged the model's real attempts: a reading is wrong
     when any formula in it is."""
     table: dict = {}
-    for name in ("whole", "halves"):
+    for name in ATTEMPTS:
         cells: Counter = Counter()
         for p in pages:
             a = p[name]
@@ -361,7 +414,7 @@ def check_on_readings(pages: list[dict]) -> dict:
         table[name] = dict(cells)
     refusals: Counter = Counter()
     for p in pages:
-        for name in ("whole", "halves"):
+        for name in ATTEMPTS:
             a = p[name]
             if a["reason"] and a["usable"] and not _wrong(a):
                 refusals[a["reason"].split(":")[0]] += 1
@@ -375,25 +428,23 @@ def notation_table(pages: list[dict]) -> dict:
     app keeps, how many are right."""
     rows: dict = {k.name: Counter() for k in notation.KINDS}
     for p in pages:
-        for name in ("whole", "halves"):
+        for name in ATTEMPTS:
             a = p[name]
             for f in a.get("results", []):
                 for kind in f["kinds"]:
                     rows[kind][f"{name}_formulas"] += 1
                     rows[kind][f"{name}_right"] += f["right"]
-        choice = p["app"]["kept"]
-        if choice != "text layer":
-            for f in p["whole" if choice == "whole" else "halves"].get("results", []):
-                for kind in f["kinds"]:
-                    rows[kind]["kept_formulas"] += 1
-                    rows[kind]["kept_right"] += f["right"]
+        for f in p["app"].get("results", []):
+            for kind in f["kinds"]:
+                rows[kind]["kept_formulas"] += 1
+                rows[kind]["kept_right"] += f["right"]
     return {k.name: {"label": k.label, **rows[k.name]} for k in notation.KINDS}
 
 
 def change_kinds(pages: list[dict]) -> dict:
     found: Counter = Counter()
     for p in pages:
-        for name in ("whole", "halves"):
+        for name in ATTEMPTS:
             for f in p[name].get("results", []):
                 for c in f["changes"]:
                     found[c["kind"]] += 1
@@ -426,13 +477,13 @@ def timing(built: list[Built], pages: list[dict] | None) -> dict:
         find.append((time.perf_counter() - start) / b.typeset.page_count)
         for page in b.pages:
             start = time.perf_counter()
-            parsing.page_image(b.pdf, page)
+            parsing.page_image(b.pdf, page, None, parsing.hidden_figures(b.pdf, page))
             image.append(time.perf_counter() - start)
             start = time.perf_counter()
-            page_layer = parsing.page_layer(b.pdf, page)
+            its_layer = page_layer(b.pdf, page)
             layer.append(time.perf_counter() - start)
             start = time.perf_counter()
-            _verdict(b.truth(page), page_layer)
+            _verdict(b.truth(page), its_layer)
             check.append(time.perf_counter() - start)
     result = {
         "parse_ms_per_page": round(1000 * statistics.median(parse), 1),
@@ -746,7 +797,7 @@ def slimmed(results: dict) -> dict:
                         f for f in page[name].get("results", []) if not f["right"]
                     ],
                 }
-                for name in ("whole", "halves")
+                for name in (*ATTEMPTS, "app")
             },
         }
         for page in results["reading"]["pages"]
@@ -791,7 +842,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--read",
         action="store_true",
-        help="ask the local model to read any page it has not read (about 40 s a part)",
+        help="ask the page reader for any part of a page it has not read (about 10 s a whole page, 1 s a piece)",
     )
     parser.add_argument(
         "--practice",
@@ -835,12 +886,12 @@ def main(argv: list[str] | None = None) -> int:
             print("Reading the pages with the local model, where not read already …")
             readings = maths_readings.read_all(pdfs, llm)
         else:
-            readings = maths_readings.load()
+            readings = maths_readings.kept_by(llm.reader().model_name)
         print("Scoring the model's readings …")
-        pages = score_readings(built, readings)
+        pages, kept_texts = score_readings(built, readings)
 
         results: dict = {
-            "run": run_details(llm.model_name),
+            "run": run_details(llm.reader().model_name),
             "corpus": stats,
             "typesetting_seconds": typeset_seconds,
             "truth": {"pages": len(truth), "accepted": len(passing), "rows": truth},
@@ -868,27 +919,9 @@ def main(argv: list[str] | None = None) -> int:
             for b in built:
                 for page in b.pages:
                     key = (b.lecture.filename, page)
-                    layer = parsing.page_layer(b.pdf, page)
+                    layer = page_layer(b.pdf, page)
                     texts["truth"][key] = stored_truth(b.truth(page), layer)
-            for p in pages:
-                choice = p["app"]["kept"]
-                if choice == "text layer":
-                    continue
-                parts = ("whole",) if choice == "whole" else ("top", "bottom")
-                answers = [
-                    r
-                    for r in readings
-                    if (r.lecture, r.page) == (p["lecture"], p["page"])
-                    and r.part in parts
-                ]
-                answers.sort(key=lambda r: maths_readings.PARTS.index(r.part))
-                b = next(x for x in built if x.lecture.filename == p["lecture"])
-                joined = "\n\n".join(
-                    transcription.without_chatter(r.answer).strip() for r in answers
-                )
-                texts["read"][(p["lecture"], p["page"])] = transcription.page_text(
-                    joined, parsing.page_layer(b.pdf, p["page"])
-                )
+            texts["read"] = kept_texts
             environments, variant_stats = {}, {}
             for variant in VARIANTS:
                 environments[variant], variant_stats[variant] = ingest(

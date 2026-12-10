@@ -105,6 +105,11 @@ class LLMProvider(Protocol):
         an answer that may differ, as a retry after a bad answer does."""
         ...
 
+    def reader(self) -> "LLMProvider":
+        """The provider that reads a page's text and maths from its image
+        (decision record 36): a model of its own, or this one."""
+        ...
+
     def check(self) -> str | None:
         """None if the model is ready to use, otherwise the reason it is not."""
         ...
@@ -118,7 +123,7 @@ class OllamaProvider:
     is validated again on arrival. Connection failures, timeouts, server
     errors and invalid answers are retried, with a pause between attempts; a
     model that is not downloaded is reported at once, since retrying cannot
-    fix it.
+    fix it. page_model, if given, reads pages (reader()), on the same Ollama.
     """
 
     def __init__(
@@ -130,6 +135,7 @@ class OllamaProvider:
         max_retries: int,
         transport: httpx2.BaseTransport | None = None,
         sleep: Callable[[float], None] = time.sleep,
+        page_model: str | None = None,
     ):
         self._base_url = base_url
         self._model = model
@@ -142,6 +148,20 @@ class OllamaProvider:
             timeout=httpx2.Timeout(timeout_seconds, connect=5.0),
             transport=transport,
         )
+        self._reader: OllamaProvider = self
+        if page_model and page_model != model:
+            self._reader = OllamaProvider(
+                base_url,
+                page_model,
+                context_tokens,
+                timeout_seconds,
+                max_retries,
+                transport,
+                sleep,
+            )
+
+    def reader(self) -> "OllamaProvider":
+        return self._reader
 
     @property
     def model_name(self) -> str:
@@ -277,8 +297,9 @@ class OllamaProvider:
             names = {model["name"] for model in response.json()["models"]}
         except (httpx2.HTTPError, ValueError, KeyError):
             return f"Ollama is not reachable at {self._base_url}."
-        if self._model not in names:
-            return f"The model {self._model} is not downloaded."
+        for model in dict.fromkeys([self._model, self._reader.model_name]):
+            if model not in names:
+                return f"The model {model} is not downloaded."
         return None
 
 
@@ -299,4 +320,5 @@ def default_provider() -> OllamaProvider:
         settings.llm_context_tokens,
         settings.llm_timeout_seconds,
         settings.llm_max_retries,
+        page_model=settings.page_model,
     )

@@ -11,6 +11,7 @@ from pathlib import Path
 import pymupdf
 import pytest
 
+from app import parsing
 from app.config import settings
 from app.parsing import ParseError, PyMuPDFParser
 from tests import pdfs
@@ -35,6 +36,16 @@ def test_each_page_keeps_its_number_and_text(tmp_path: Path):
     ]
     assert parsed.pages_with_text == 3
     assert parsed.repaired is False
+
+
+def test_the_pieces_of_a_drawn_bracket_are_not_text(tmp_path: Path):
+    # Decision record 36: a book set with the Symbol font draws a matrix's
+    # tall brackets from pieces the text layer reads as private codes, which
+    # the reader showed as columns of boxes.
+    [page] = parse(tmp_path, pdfs.bracket_pieces_pdf()).pages
+
+    assert page.text == "Column form u\n\n2 4 -2"
+    assert len(page.blocks) == 2  # no paragraph of pieces alone
 
 
 def test_a_blank_page_is_kept_with_empty_text(tmp_path: Path):
@@ -192,6 +203,22 @@ def test_a_compound_broken_at_its_own_hyphen_keeps_the_hyphen(tmp_path: Path):
     ).pages[0]
 
     assert "a well-defined lifecycle." in page.text
+
+
+def test_a_page_read_alone_joins_a_broken_word_the_document_has_whole(
+    tmp_path: Path,
+):
+    # Decision record 37: a piece of a page that keeps the PDF's text is
+    # taken from the page read alone, with the document's other pages' words.
+    path = tmp_path / "page.pdf"
+    path.write_bytes(pdfs.lines_pdf("The n equations will con-", "tain n unknowns."))
+
+    alone = parsing.text_layer_page(path, 1)
+    with_document = parsing.text_layer_page(path, 1, ["The rows contain numbers."])
+
+    assert "will con-tain n" in alone.text
+    assert "will contain n" in with_document.text
+    assert all(block.box is not None for block in with_document.blocks)
 
 
 def test_two_columns_are_read_one_column_at_a_time(tmp_path: Path):

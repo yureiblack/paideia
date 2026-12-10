@@ -196,13 +196,16 @@ class PageTranscription(Base):
 
     accepted: it agreed with the PDF's own text, and content (with blocks,
     its paragraphs as [start, end, is_heading]) replaces the page's text
-    layer whenever the document is read. rejected: it did not, even on the
-    second attempt, and reason says why; the page keeps its text layer.
+    layer whenever the document is read. A page read again in pieces
+    (decision record 37) is accepted when any piece agreed: the pieces that
+    did not keep the PDF's own text in content, and reason says which and
+    why. rejected: no reading agreed, and reason says why; the page keeps
+    its text layer.
 
     Rows are kept per file version (sha256), so a new version is never read
     with another version's pages, and a reading that was cancelled or
     failed carries on from the pages already done. attempts is 1, or 2 when
-    the page was read again in two halves.
+    the page was read again in pieces.
     """
 
     __tablename__ = "page_transcriptions"

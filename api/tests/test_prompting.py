@@ -33,6 +33,8 @@ RELEASED = {
     "exercise_types/v1": "aeac49e2a8705de3805fbc6d5afa41b2624d2703ae8db9a45dbd67cef434d187",
     # Record 35: each multiple-choice option judged alone.
     "option_check/v1": "d033ed8494ec01ea8c9ac3f5b10bac1d99f232e8e1e0ce6c9c921344a1afe229",
+    # Record 36: the page reader's own prompt, OvisOCR3's.
+    "page_transcription/v2": "130cebe25b428f2ad3ad973fc2d40e96547ae0bde603676d1adc5df3a0371cd6",
 }
 
 

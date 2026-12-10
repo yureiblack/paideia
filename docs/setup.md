@@ -92,12 +92,14 @@ Run each step from the repository root unless it says otherwise.
    pnpm dev
    ```
 
-6. **The language model.** Start Ollama and download the model once, about
-   6 GB:
+6. **The models.** Start Ollama and download its two models once: the
+   language model, about 6 GB, and the page reader that reads maths from a
+   page's image (decision record 36), about 1 GB, from Hugging Face:
 
    ```sh
    brew services start ollama
    ollama pull ministral-3:8b
+   ollama pull hf.co/mradermacher/OvisOCR3-GGUF:Q8_0
    ```
 
    Ollama runs on the machine itself rather than in Docker. On a Mac, Docker
@@ -171,7 +173,8 @@ default and what it does. The ones you are most likely to change:
 |---|---|---|
 | `DATABASE_URL` | none, required | Postgres, with the `+psycopg` driver |
 | `LOG_FORMAT` | `json` | `text` makes the API's and worker's logs readable while working locally |
-| `LLM_MODEL` | `ministral-3:8b` | The Ollama model that writes summaries, concepts, relationships, stage titles and practice |
+| `LLM_MODEL` | `ministral-3:8b` | The Ollama model that writes summaries, concepts, relationships, stage titles and practice, and reads figures |
+| `PAGE_MODEL` | `hf.co/mradermacher/OvisOCR3-GGUF:Q8_0` | The Ollama model that reads a page's text and maths from its image (decision record 36) |
 | `DATA_DIR` | `data` | Where uploaded PDFs are kept, one folder per environment |
 | `MAX_UPLOAD_MB`, `MAX_PAGES` | 50, 1000 | The largest file accepted, a PDF or a picture, in megabytes; the most pages a PDF may have |
 | `OCR`, `OCR_LANGUAGE` | `true`, `eng` | Whether Tesseract reads scanned pages and pictures, and in which languages (`eng+deu`) |
@@ -345,7 +348,9 @@ are kept.
 - **The masthead says the worker is down.** Start it (step 4). Uploads wait
   in the queue until a worker takes them.
 - **The masthead says the model is down.** Start Ollama, and check
-  that `ollama list` shows `ministral-3:8b`. Documents are still read,
+  that `ollama list` shows `ministral-3:8b` and
+  `hf.co/mradermacher/OvisOCR3-GGUF:Q8_0`; the message names the one
+  missing. Documents are still read,
   embedded and searchable without it. What the model writes fails, with the
   reason shown where it would appear. Once Ollama answers, use Try again on
   each section that failed.
