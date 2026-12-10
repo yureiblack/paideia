@@ -23,21 +23,21 @@ touched. It writes every number, question by question, to
 [`results.json`](results.json), and rewrites the tables below.
 
 Latency depends on the machine, and the summaries on the model, so a rerun
-elsewhere will not match these figures exactly. Retrieval scores vary a
-little too, for a reason that applies to the app as well: when two passages
-tie, keyword search and the fusion step order them by their ids, and ids are
-new for every upload. Each run therefore reads the corpus into a fresh
-database three times and reports the mean, with the lowest and highest build
-beside the main score.
+elsewhere will not match these figures exactly. Retrieval scores do not
+depend on the build: when two passages tie, keyword search and the fusion
+step order them by their place in the material, never by their ids, which
+are new for every upload (record 06, amended 2026-12-10). Each run reads the
+corpus into a fresh database three times to check that, and reports the
+mean, with the lowest and highest build beside the main score.
 
 ## The run
 
 <!-- results:run -->
 | | |
 |---|---|
-| Retrieval run | 2026-11-14T19:44:13+00:00, commit 21422c6 with uncommitted changes |
-| Inputs fingerprint | 0997b798e31b: the corpus, labels, app and benchmark code and pinned dependencies; a rerun on the same files prints the same |
-| Machine | Apple M3 Pro, 18 GB, macOS-26.5.2-arm64-arm-64bit-Mach-O |
+| Retrieval run | 2026-12-10T09:33:10+00:00, commit 3e608cb with uncommitted changes |
+| Inputs fingerprint | 643a46627380: the corpus, labels, app and benchmark code and pinned dependencies; a rerun on the same files prints the same |
+| Machine | Apple M3 Pro, 18 GB, macOS-27.2.1-arm64-arm-64bit-Mach-O |
 | Corpus | 10 documents, 29 pages, 10589 words, 92 passages |
 | Questions | 80, each asked 3 times per method, in each of 3 fresh builds of the database |
 | Models | embedding BAAI/bge-small-en-v1.5, reranker Xenova/ms-marco-MiniLM-L-6-v2 |
@@ -50,7 +50,7 @@ beside the main score.
 
 <!-- results:findings -->
 - Highest MRR@10: D. Hybrid + reranker (the app), 0.925.
-- Reranking the fused list raised MRR@10 from 0.848 to 0.925 and put the right passage first for 90% of questions instead of 77%, at a median 619 ms per search instead of 12 ms.
+- Reranking the fused list raised MRR@10 from 0.846 to 0.925 and put the right passage first for 90% of questions instead of 76%, at a median 600 ms per search instead of 12 ms.
 - Questions in other words: semantic search alone reached MRR@10 0.605, keyword search alone 0.704, the app 0.823.
 - Questions naming the term: semantic 1.000, keyword 0.933, the app 1.000.
 - The app put a labelled passage first for 72 of 80 questions; it missed some evidence in its top 10 for 1 (p01).
@@ -85,10 +85,10 @@ The scores:
 <!-- results:retrieval -->
 | Method | Recall@5 | Recall@10 | MRR@10 | MRR@10, lowest to highest build | Right passage first | Median time | 95th percentile |
 |---|---|---|---|---|---|---|---|
-| A. Semantic | 0.925 | 0.969 | 0.818 | 0.818 | 74% | 8.9 ms | 11.1 ms |
-| B. Lexical | 0.931 | 0.944 | 0.846 | 0.846 | 78% | 1.9 ms | 4.2 ms |
-| C. Hybrid (fused) | 0.956 | 0.981 | 0.848 | 0.845 to 0.852 | 77% | 12.3 ms | 14.6 ms |
-| D. Hybrid + reranker (the app) | 0.956 | 0.994 | 0.925 | 0.925 | 90% | 619.1 ms | 700.6 ms |
+| A. Semantic | 0.925 | 0.969 | 0.818 | 0.818 | 74% | 9.8 ms | 12.6 ms |
+| B. Lexical | 0.931 | 0.944 | 0.846 | 0.846 | 78% | 1.9 ms | 3.5 ms |
+| C. Hybrid (fused) | 0.956 | 0.981 | 0.846 | 0.846 | 76% | 12.4 ms | 16.6 ms |
+| D. Hybrid + reranker (the app) | 0.956 | 0.994 | 0.925 | 0.925 | 90% | 599.6 ms | 641.6 ms |
 <!-- /results:retrieval -->
 
 ### By kind of question
@@ -100,7 +100,7 @@ MRR@10:
 |---|---|---|---|---|
 | A. Semantic | 1.000 | 0.605 | 0.733 | 1.000 |
 | B. Lexical | 0.933 | 0.704 | 0.900 | 0.947 |
-| C. Hybrid (fused) | 0.967 | 0.689 | 0.912 | 0.922 |
+| C. Hybrid (fused) | 0.960 | 0.691 | 0.914 | 0.922 |
 | D. Hybrid + reranker (the app) | 1.000 | 0.823 | 1.000 | 0.956 |
 <!-- /results:mrr-by-kind -->
 

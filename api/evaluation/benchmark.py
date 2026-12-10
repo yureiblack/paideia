@@ -13,8 +13,8 @@ scripts/evaluate_retrieval.py; none is typed by hand. A run:
 3. finds each question's evidence among the stored passages by its quotes;
 4. asks every question through each method, ROUNDS times, and scores the
    first run's ranking (the rankings do not change between rounds) while
-   timing all of them; steps 1 to 4 are repeated BUILDS times, because a
-   fresh build can break ties between passages differently;
+   timing all of them; steps 1 to 4 are repeated BUILDS times, to check
+   that a fresh build ranks the same;
 5. with --generation, has the local language model write each document's
    summary as the app does, and judges it: the reranker scores each key
    point against each passage it cites, and a summary covers a key fact when
@@ -634,13 +634,12 @@ def run_details() -> dict:
 
 
 def combine(builds: list[tuple[dict, list[dict]]]) -> tuple[dict, list[dict]]:
-    """The builds' scores together. Passages that tie are ordered by their
-    ids, and ids are new for every upload, so a tie can fall either way in a
-    fresh build, as it can in the app. Each score is the mean over the
-    builds, with the lowest and highest build's overall score beside it;
-    latency is taken over every build's questions. The questions keep the
-    first build's rankings, and each method's reciprocal rank in every
-    build."""
+    """The builds' scores together. Ids are new for every upload, and no
+    longer break ties (record 06, amended), so every build should rank the
+    same. Each score is the mean over the builds, with the lowest and highest
+    build's overall score beside it to show that they do; latency is taken
+    over every build's questions. The questions keep the first build's
+    rankings, and each method's reciprocal rank in every build."""
     combined = {}
     for method, name in METHODS.items():
         entry: dict = {"name": name}
