@@ -116,6 +116,38 @@ def test_the_running_header_is_dropped_but_a_heading_like_it_is_kept():
     assert check(page, header).reason is None
 
 
+def test_a_page_number_is_dropped_though_a_formula_holds_the_number():
+    # The text layer sets the matrix an entry a line, and the exponent's -1
+    # as a block of its own, so its body reads "1" again and again; the
+    # transcription writes each formula whole.
+    numbered = layer(
+        "Determinants\n\nThe identity\n\n1\n0\n0\n1\n\nis its own inverse: I\n\n−1\n\n= I.",
+        optional="Matrices 1",
+        margins=("Matrices", "1", "Matrices 1"),
+    )
+    page = page_text(
+        "Matrices\n\n1\n\n# Determinants\n\nThe identity\n\n"
+        "$$\\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$$\n\n"
+        "is its own inverse: $I^{-1} = I$.",
+        numbered,
+    )
+
+    assert page.text.startswith("Determinants\n\nThe identity")
+    assert check(page, numbered).reason is None
+
+
+def test_only_the_ends_of_a_transcription_are_taken_for_the_margin():
+    # A formula written over lines has one that reads like page 2 once its
+    # signs are set aside; the page number is the last line.
+    footer = layer(
+        "The determinant is\n\ndet A = 4 −6\n\n= −2", optional="2", margins=("2",)
+    )
+    page = page_text("The determinant is\n\n$$\n\\det A = 4 - 6\n= -2\n$$\n\n2", footer)
+
+    assert page.text.endswith("-2\\]")
+    assert check(page, footer).reason is None
+
+
 def test_latex_outside_a_formula_is_unusable():
     with pytest.raises(Unusable, match="LaTeX outside a formula"):
         page_text(

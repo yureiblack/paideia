@@ -140,6 +140,24 @@ The rules:
     parser already uses.
   - Only surplus copies are dropped from the transcription. A section
     heading can read exactly like the running header.
+  - *Amended 2026-12-10.* The body's copies were counted line by line and
+    block by block, and a text layer sets a formula a fragment a line or a
+    block: a matrix's 1s, an exponent's "−1". On a page whose formulas held
+    its own number, the page number was never surplus and stayed. Six of
+    the maths benchmark's lectures opened with a passage that was only "1",
+    and 7 of 70 read pages of a real book began with their number. Now:
+    - Only the runs of lines at the start and end of a transcription that
+      read like a margin line can be the header or footer, since the model
+      follows the page down. A line within the page is never dropped: a
+      formula written over lines has its "= -2", which reads like page 2
+      once signs are set aside.
+    - Of those runs, surplus copies still go, outermost first, but the body's
+      copies count only as text: a block or a line with a letter.
+
+    Counting text alone, anywhere, dropped that "= -2". On the benchmark's
+    readings and the real book, the change drops every page number and
+    nothing else. A chapter's number set alone at the top of a page that
+    bears the same page number goes too.
 - **Figure labels are optional.** Short text, 60 characters at most, inside
   a large drawing or picture (at least 15% of the page wide and 8% high)
   may be left out. Longer text there is a framed box, and must be there.

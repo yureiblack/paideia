@@ -469,12 +469,12 @@ Retrieval, on those 80 questions:
 | Method | Recall@10 | MRR@10 | Right passage first | Median time |
 |---|---|---|---|---|
 | Keyword search alone | 0.944 | 0.846 | 78% | 1.9 ms |
-| Semantic search alone | 0.969 | 0.818 | 74% | 8.9 ms |
-| Both, fused | 0.981 | 0.848 | 77% | 12.3 ms |
-| **Fused and reranked (the app)** | **0.994** | **0.925** | **90%** | 619.1 ms |
+| Semantic search alone | 0.969 | 0.818 | 74% | 9.8 ms |
+| Both, fused | 0.981 | 0.846 | 76% | 12.4 ms |
+| **Fused and reranked (the app)** | **0.994** | **0.925** | **90%** | 599.6 ms |
 
 - **Reranking is the largest single gain.** It puts the right passage first
-  for 90% of questions instead of 77%, at about 0.6 s per search on a
+  for 90% of questions instead of 76%, at about 0.6 s per search on a
   laptop.
 - **Questions phrased in other words** than the material are where the
   methods differ most. MRR@10 is 0.605 for semantic search alone, 0.704 for
@@ -566,13 +566,13 @@ this phase's fixes:
 
 ([record 22](docs/architecture/22-testing-and-ci.md))
 
-- **Backend:** 1,121 tests with pytest, on a real Postgres with pgvector.
+- **Backend:** 1,124 tests with pytest, on a real Postgres with pgvector.
   - Each test is rolled back, and test PDFs are built in code.
   - The suite covers unit, API, database integration, ingestion,
     retrieval, scheduling and job tests.
   - Coverage, lines and branches, is 89%, reported but never enforced.
   - mypy checks `app/`.
-- **Frontend:** 129 tests with Vitest and Testing Library, most of them of
+- **Frontend:** 131 tests with Vitest and Testing Library, most of them of
   components.
   - They run the real API client, with each test supplying the API's
     answers.
