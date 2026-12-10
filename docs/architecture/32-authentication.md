@@ -164,6 +164,17 @@ The root layout wraps every page in a gate:
 Signing out loads `/sign-in` as a new page, so nothing of the library stays
 in memory. The masthead's Sign out shows who is signed in on hover.
 
+*Amended 2026-12-10.* Signing out ends the session only once no request
+that needs it is on its way. A page signed out the moment it opened still
+had its first requests in flight. The API refused them for want of a
+session, and the end-to-end test failed on one of two CI runs of the same
+code. Now, while signing out:
+- a new request waits, and is never sent once the page has gone;
+- the requests already sent are answered first;
+- if signing out fails, or a new session begins, what waited is sent.
+
+Requests to `/api/auth/` need no session, and never wait.
+
 The gate only spares the page from asking for what it would be refused.
 The API is what keeps the library closed.
 

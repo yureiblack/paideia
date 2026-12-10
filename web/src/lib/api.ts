@@ -71,7 +71,47 @@ async function errorMessage(response: Response): Promise<string> {
 // elsewhere. The session gate hears it and goes to the sign-in page.
 export const SIGNED_OUT_EVENT = "paideia-signed-out";
 
+// Signing out ends the session only once no request that needs it is on its
+// way: the API refuses one that arrives after (401), and the page, though
+// leaving, would hear the session end under it. So while signing out, a new
+// request waits, and is never sent once the page has gone to sign in; the
+// requests already sent are answered first. If signing out fails, or a new
+// session begins, the requests waiting are sent. Requests to /api/auth/ need
+// no session, and never wait.
+const inFlight = new Set<Promise<unknown>>();
+let hold: { over: Promise<void>; end: () => void } | null = null;
+
+function endHold() {
+  hold?.end();
+  hold = null;
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (path.startsWith("/api/auth/")) return send<T>(path, init);
+  while (hold) await hold.over;
+  const sent = send<T>(path, init);
+  inFlight.add(sent);
+  try {
+    return await sent;
+  } finally {
+    inFlight.delete(sent);
+  }
+}
+
+async function signOut(): Promise<void> {
+  let end = () => {};
+  const over = new Promise<void>((resolve) => (end = resolve));
+  hold = { over, end };
+  try {
+    await Promise.allSettled([...inFlight]);
+    await send<void>("/api/auth/sign-out", { method: "POST" });
+  } catch (error) {
+    endHold();
+    throw error;
+  }
+}
+
+async function send<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
   try {
     // credentials: the session's cookie goes with every request, to an API
@@ -136,10 +176,16 @@ export const api = {
   // and cleared by the API; the page never sees it.
   getSession: () => request<SessionState>("/api/auth/session"),
 
-  signIn: (input: SignInInput) =>
-    request<SessionState>("/api/auth/sign-in", withJson("POST", input)),
+  signIn: async (input: SignInInput) => {
+    const session = await request<SessionState>(
+      "/api/auth/sign-in",
+      withJson("POST", input),
+    );
+    endHold(); // a new session: what waited can be asked
+    return session;
+  },
 
-  signOut: () => request<void>("/api/auth/sign-out", { method: "POST" }),
+  signOut,
 
   listEnvironments: () => request<Environment[]>("/api/environments"),
 
