@@ -39,10 +39,12 @@ order has the same characters, as do a fraction turned upside down and an
 integral's bounds swapped. That is a known limit of the check.
 """
 
+import html
 import re
 import unicodedata
 from collections import Counter
-from dataclasses import dataclass
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 
 from app import maths
 from app.parsing import PARAGRAPH_BREAK, Mark, PageLayer, ParsedBlock
@@ -66,6 +68,23 @@ class PageText:
     blocks: tuple[ParsedBlock, ...]
 
 
+def joined(parts: Sequence[PageText]) -> PageText:
+    """Pieces of a page, in order, as one page: each piece's paragraphs its
+    own (decision record 37)."""
+    text, blocks = "", []
+    for part in parts:
+        if not part.text:
+            continue
+        if text:
+            text += PARAGRAPH_BREAK
+        blocks += [
+            replace(b, start=b.start + len(text), end=b.end + len(text))
+            for b in part.blocks
+        ]
+        text += part.text
+    return PageText(text, tuple(blocks))
+
+
 # "Here is the transcription of the page in Markdown": a sentence of the
 # model's own, sometimes written before the page despite the prompt.
 _CHATTER = re.compile(
@@ -86,6 +105,20 @@ _EMPHASIS = re.compile(
 # and once the paragraph is final their places become its marks.
 _OPEN = {"bold": "\ue000", "italic": "\ue002"}
 _CLOSE = {"bold": "\ue001", "italic": "\ue003"}
+# LaTeX's own ways of setting words in prose, which the page reader writes
+# when it sees a piece of a page (decision record 37): \textit{every},
+# \emph{every}, {\it every}, \textbf{Example}, {\bf Example}; and those that
+# only set words upright, \textrm{...}. They are emphasis as Markdown's is.
+_LATEX_STYLE = re.compile(
+    r"\\(textit|textsl|emph|textbf|textrm|textup|textnormal|text)\{([^{}]*)\}"
+    r"|\{\\(itshape|it|slshape|sl|em|bfseries|bf|rmfamily|rm|upshape)\b\s*([^{}]*)\}"
+)
+_LATEX_STYLES = {
+    **dict.fromkeys(
+        ("textit", "textsl", "emph", "itshape", "it", "slshape", "sl", "em"), "italic"
+    ),
+    **dict.fromkeys(("textbf", "bfseries", "bf"), "bold"),
+}
 _ESCAPED = re.compile(r"\\([*_#`>\[\]()!.+\-|{}])")
 _COMMAND = re.compile(r"\\[A-Za-z]+")
 # Formatting written as HTML, "L<sub>1</sub>", "i<sup>th</sup>": the text
@@ -98,6 +131,15 @@ _HTML_BREAK = re.compile(r"<br\s*/?>", re.IGNORECASE)
 # A picture's placeholder in Markdown, ![Figure 5.20](image_url): the model
 # marks where a figure is, which is not text on the page (decision record 30).
 _IMAGE = re.compile(r"!\[[^\]\n]*\]\([^)\n]*\)")
+# The page reader of record 36 marks a picture's place with an HTML image
+# tag, and writes a table in HTML.
+_HTML_IMAGE = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
+_HTML_TABLE = re.compile(r"<table\b[^>]*>(.*?)</table\s*>", re.IGNORECASE | re.DOTALL)
+_HTML_ROW = re.compile(r"<tr\b[^>]*>(.*?)</tr\s*>", re.IGNORECASE | re.DOTALL)
+_HTML_CELL = re.compile(r"<t[dh]\b[^>]*>(.*?)</t[dh]\s*>", re.IGNORECASE | re.DOTALL)
+_HTML_TAG = re.compile(
+    r"</?(?!(?:sub|sup|b|i|em|strong|u|small)\b)[a-z][^>]*>", re.IGNORECASE
+)
 _TABLE_ROW = re.compile(r"^\s*\|.*\|\s*$")
 _TABLE_SEPARATOR = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
 
@@ -126,6 +168,25 @@ def _without_margins(
             continue
         kept.append(line)
     return kept
+
+
+def _html_tables(markdown: str) -> str:
+    """Each HTML table as a Markdown table, a row a line: the rows the text
+    layer has. A cell's own tags go but for formatting, which _prose takes
+    out as it does elsewhere; a cell's entities are read."""
+
+    def table(match: re.Match) -> str:
+        rows = []
+        for row in _HTML_ROW.findall(match.group(1)):
+            cells = [
+                " ".join(html.unescape(_HTML_TAG.sub(" ", cell)).split())
+                for cell in _HTML_CELL.findall(row)
+            ]
+            if any(cells):
+                rows.append("| " + " | ".join(cells) + " |")
+        return "\n\n" + "\n".join(rows) + "\n\n"
+
+    return _HTML_TABLE.sub(table, markdown)
 
 
 def _table_rows(lines: list[str]) -> list[str]:
@@ -193,6 +254,7 @@ def _prose(text: str) -> str:
     while previous != prose:
         previous = prose
         prose = _EMPHASIS.sub(_emphasised, prose)
+        prose = _LATEX_STYLE.sub(_latex_styled, prose)
     prose = _ESCAPED.sub(r"\1", prose)
     if _COMMAND.search(prose):
         raise Unusable("It has LaTeX outside a formula.")
@@ -204,6 +266,13 @@ def _emphasised(match: re.Match) -> str:
         ("bold", match.group(2)) if match.group(1) else ("italic", match.group(4))
     )
     return f"{_OPEN[kind]}{words}{_CLOSE[kind]}"
+
+
+def _latex_styled(match: re.Match) -> str:
+    command = match.group(1) or match.group(3)
+    words = match.group(2) if match.group(1) else match.group(4)
+    kind = _LATEX_STYLES.get(command)
+    return f"{_OPEN[kind]}{words}{_CLOSE[kind]}" if kind else words
 
 
 def _marked(paragraph: str) -> tuple[str, tuple[Mark, ...]]:
@@ -226,8 +295,8 @@ def _marked(paragraph: str) -> tuple[str, tuple[Mark, ...]]:
 
 def without_chatter(markdown: str) -> str:
     """The model's answer without a first sentence of its own ("Here is the
-    transcription of the page"). A page read in halves is two answers, and
-    either may begin with one."""
+    transcription of the page"). Each piece of a page read in pieces is an
+    answer of its own, and may begin with one."""
     lines = markdown.replace("\r\n", "\n").split("\n")
     first = next((i for i, line in enumerate(lines) if line.strip()), None)
     if first is not None and _CHATTER.match(lines[first]):
@@ -237,8 +306,8 @@ def without_chatter(markdown: str) -> str:
 
 def page_text(markdown: str, layer: PageLayer) -> PageText:
     """The transcription as page text, or Unusable."""
-    lines = _IMAGE.sub("", without_chatter(markdown)).split("\n")
-    lines = _table_rows(lines)
+    markdown = _HTML_IMAGE.sub("", _IMAGE.sub("", without_chatter(markdown)))
+    lines = _table_rows(_html_tables(markdown).split("\n"))
     lines = [line for line in lines if not _RULE.match(line)]
     lines = _without_margins(lines, layer.margins, layer.required)
 
@@ -333,13 +402,15 @@ def _describe(missing: Counter, extra: Counter) -> str:
 
 
 def check(page: PageText, layer: PageLayer) -> Check:
-    """Compare a transcription, as page text, with the page's text layer."""
+    """Compare a transcription, as page text, with the page's text layer, or
+    with a piece of it."""
     required = _counts(layer.required)
     optional = _counts(layer.optional)
     found = _counts(page.text)
     # A symbol the layer never records on this page is drawn as a picture
-    # there, and cannot be compared (decision record 30).
-    recorded = required[2] + optional[2]
+    # there, and cannot be compared (decision record 30). For a piece of the
+    # page, that is the whole page's to say (record 37).
+    recorded = _counts(layer.page)[2] if layer.page else required[2] + optional[2]
     for symbol in [
         c for c in found[2] if c in maths.CHECKED_SYMBOLS and not recorded[c]
     ]:

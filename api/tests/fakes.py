@@ -248,6 +248,10 @@ class MockProvider:
             value=text, model=self.model_name, prompt_version=prompt.id, seconds=2.0
         )
 
+    def reader(self):
+        """It reads pages itself."""
+        return self
+
     def check(self):
         return self.problem
 

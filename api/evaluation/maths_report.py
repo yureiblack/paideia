@@ -16,7 +16,7 @@ QUESTION_KINDS = {
     "formula": "Asks for a formula",
     "notation": "Types the maths as words",
 }
-ATTEMPTS = {"whole": "Whole page", "halves": "In two halves"}
+ATTEMPTS = {"whole": "Whole page", "pieces": "In pieces"}
 
 
 def _share(part: float, whole: float) -> str:
@@ -132,19 +132,27 @@ def reading_table(results: dict) -> str:
 def app_table(results: dict) -> str:
     app = results["reading"]["summary"]["app"]
     kept = app["kept"]
+    in_part = app.get("in_part") or {}
     rows = [
         ("Pages read whole and accepted", kept.get("whole", 0)),
-        ("Pages accepted on the second attempt, in halves", kept.get("halves", 0)),
+        ("Pages read again in pieces, every piece accepted", kept.get("pieces", 0)),
+        (
+            "Pages read again in pieces, some pieces keeping the PDF's text",
+            (
+                f"{kept.get('in part', 0)}: {in_part.get('pieces_kept', 0)} of "
+                f"their {in_part.get('pieces', 0)} pieces keep it"
+            ),
+        ),
         ("Pages that kept the PDF's text layer", kept.get("text layer", 0)),
         (
-            "Formulas right on the pages read",
+            "Formulas right on the pages read, those in pieces that keep the PDF's text counted wrong",
             (
                 f"{app['right_in_read_pages']} of {app['formulas_in_read_pages']} "
                 f"({_precise(app['right_in_read_pages'], app['formulas_in_read_pages'])})"
             ),
         ),
         (
-            "Pages read with a wrong formula the check let through",
+            "Pages accepted throughout with a wrong formula the check let through",
             app["read_pages_with_a_wrong_formula"],
         ),
         (
@@ -182,7 +190,7 @@ def notation_table(results: dict) -> str:
     counts = results["corpus"]["notation"]
     lines = [
         (
-            "| Notation | Formulas in the corpus | Read right, whole page | Read right, in halves "
+            "| Notation | Formulas in the corpus | Read right, whole page | Read right, in pieces "
             "| Right among the formulas the app keeps |"
         ),
         "|---|---|---|---|---|",
@@ -192,7 +200,7 @@ def notation_table(results: dict) -> str:
         lines.append(
             f"| {kind.label} | {counts.get(kind.name, 0)} "
             f"| {_share(r.get('whole_right', 0), r.get('whole_formulas', 0))} "
-            f"| {_share(r.get('halves_right', 0), r.get('halves_formulas', 0))} "
+            f"| {_share(r.get('pieces_right', 0), r.get('pieces_formulas', 0))} "
             f"| {_share(r.get('kept_right', 0), r.get('kept_formulas', 0))} |"
         )
     return "\n".join(lines)
@@ -370,7 +378,7 @@ def findings(results: dict) -> str:
         f"- The check accepted the perfect reading of {truth['accepted']} of {truth['pages']} pages."
     )
     s = results["reading"]["summary"]
-    for name, label in (("whole", "Read whole"), ("halves", "Read in halves")):
+    for name, label in (("whole", "Read whole"), ("pieces", "Read in pieces")):
         a = s[name]
         out.append(
             f"- {label}, the model got {a['right']} of {a['formulas']} formulas right "
@@ -378,11 +386,13 @@ def findings(results: dict) -> str:
             f"{a['pages_all_right']} of {a['usable']} pages."
         )
     app = s["app"]
-    read = app["kept"].get("whole", 0) + app["kept"].get("halves", 0)
+    read = sum(app["kept"].get(k, 0) for k in ("whole", "pieces", "in part"))
+    in_part = app["kept"].get("in part", 0)
     out.append(
-        f"- The app would keep the model's reading of {read} of {app['pages']} pages, "
-        f"and {app['right_in_read_pages']} of their {app['formulas_in_read_pages']} formulas are right; "
-        f"the check let a differing formula through on {app['read_pages_with_a_wrong_formula']} of them."
+        f"- The app would keep the model's reading of {read} of {app['pages']} pages"
+        + (f", {in_part} of them in part" if in_part else "")
+        + f", and {app['right_in_read_pages']} of their {app['formulas_in_read_pages']} formulas are right; "
+        f"the check let a differing formula through on {app['read_pages_with_a_wrong_formula']} of the pages it accepted throughout."
     )
     check = results["reading"]["check"]
     wrong_refused = sum(check[n].get("wrong_refused", 0) for n in ATTEMPTS)
@@ -493,11 +503,12 @@ def headline(results: dict) -> str:
         f"Perfect readings accepted by the check: {results['truth']['accepted']} of {results['truth']['pages']} pages",
         (
             f"Formulas read right: whole {_precise(s['whole']['right'], s['whole']['formulas'])}, "
-            f"halves {_precise(s['halves']['right'], s['halves']['formulas'])}"
+            f"in pieces {_precise(s['pieces']['right'], s['pieces']['formulas'])}"
         ),
         (
             f"Pages the app would keep read: "
-            f"{app['kept'].get('whole', 0) + app['kept'].get('halves', 0)} of {app['pages']}, "
+            f"{sum(app['kept'].get(k, 0) for k in ('whole', 'pieces', 'in part'))} of {app['pages']}"
+            f" ({app['kept'].get('in part', 0)} in part), "
             f"{app['read_pages_with_a_wrong_formula']} with a wrong formula let through"
         ),
     ]

@@ -655,8 +655,11 @@ def _drawn(latex: str, symbols: bool = False) -> str:
     """The characters a formula draws that a text layer would have, and with
     symbols, those of _SYMBOL_DRAWS too."""
     draws = {**_DRAWS, **_SYMBOL_DRAWS} if symbols else _DRAWS
-    # Words inside a formula, \text{-axis}, hyphenate as words do.
-    latex = _TEXT_GROUP.sub(lambda m: m.group().replace("-", " "), latex)
+    # Words inside a formula, \text{-axis} or \operatorname{Ill-conditioned},
+    # hyphenate as words do. \operatorname*'s star only places its limits.
+    latex = _TEXT_GROUP.sub(
+        lambda m: m.group().replace("-", " ").replace("*{", "{", 1), latex
+    )
     # Row breaks first: a row break followed by v is a break and a letter,
     # not a backslash and a command named v.
     text = _LAYOUT.sub(" ", _without_rules(latex)).replace("\\\\", " ")
@@ -669,10 +672,18 @@ def _drawn(latex: str, symbols: bool = False) -> str:
     return text.replace("'", "′") if symbols else text
 
 
-_TEXT_GROUP = re.compile(r"\\(?:text|textrm|textit|textbf|mbox)\{[^{}]*\}")
-# A hyphen right after a formula, before a word, joins them: "the \(n\)-th
-# term", "a \(p\)-series" (decision record 30).
-_FORMULA_HYPHEN = re.compile(r"(\\\))-(?=[^\W\d_])")
+# A name set as an operator draws its hyphen as a hyphen, in LaTeX (amsmath
+# sets its mathcode so) and in KaTeX alike: \operatorname{Ill-conditioned}
+# shows "Ill-conditioned", where \mathrm{a-b} shows a minus (decision
+# record 37).
+_TEXT_GROUP = re.compile(
+    r"\\(?:text|textrm|textit|textbf|mbox|operatorname\*?)\{[^{}]*\}"
+)
+# A hyphen right after a formula, before a word or another formula, is the
+# prose's own, and joins them: "the \(n\)-th term", "a \(p\)-series"
+# (decision record 30), "the \(x\)-\(y\) plane" (record 37). A minus is set
+# inside a formula.
+_FORMULA_HYPHEN = re.compile(r"(\\\))-(?=[^\W\d_]|\\\()")
 
 
 def _plain(text: str, symbols: bool = False) -> str:

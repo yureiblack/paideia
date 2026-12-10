@@ -16,9 +16,10 @@ from collections import Counter
 
 import pytest
 
-from app import maths
+from app import maths, transcription
 from app.llm import Generated
 from app.parsing import PageLayer
+from app.services import maths_reading
 from evaluation import (
     maths_benchmark,
     maths_compare,
@@ -29,6 +30,7 @@ from evaluation import (
     maths_report,
     notation,
 )
+from tests import pdfs as test_pdfs
 
 # --- the lectures --------------------------------------------------------------------
 
@@ -431,16 +433,6 @@ def test_a_word_or_a_whole_display_can_be_left_out():
 # --- kept readings -------------------------------------------------------------------
 
 
-class _TwoPages:
-    page_count = 2
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        return False
-
-
 class _Model:
     model_name = "test-model"
 
@@ -456,27 +448,64 @@ class _Model:
             seconds=1.0,
         )
 
+    def reader(self):
+        return self
 
-def test_readings_are_asked_for_once_and_kept(tmp_path, monkeypatch):
-    monkeypatch.setattr(
-        maths_readings,
-        "image",
-        lambda pdf, page, part: f"{pdf.name}:{page}:{part}".encode(),
+
+def test_readings_are_asked_for_once_and_kept(tmp_path):
+    # Each page as the app reads it (decision record 37): whole, then in
+    # pieces; page 1 holds a paragraph and a formula, page 2 a paragraph.
+    pdf = tmp_path / "a.pdf"
+    pdf.write_bytes(
+        test_pdfs.maths_pdf(("Some prose.", "l2 - 6l + 1 = 0"), "Only prose.")
     )
-    monkeypatch.setattr(maths_readings.pymupdf, "open", lambda path: _TwoPages())
     store = tmp_path / "readings.json"
-    pdfs = {"a.pdf": tmp_path / "a.pdf"}
     model = _Model()
+    stale = maths_readings.Reading(
+        "a.pdf", 1, "piece 9", "old", "test-model", maths_readings.PROMPT_ID, 1.0, ""
+    )
+    maths_readings.save([stale], store)
 
-    first = maths_readings.read_all(pdfs, model, store, progress=lambda s: None)
-    again = maths_readings.read_all(pdfs, model, store, progress=lambda s: None)
+    first = maths_readings.read_all(
+        {"a.pdf": pdf}, model, store, progress=lambda s: None
+    )
+    again = maths_readings.read_all(
+        {"a.pdf": pdf}, model, store, progress=lambda s: None
+    )
 
-    assert model.asked == 6  # two pages, three parts each, asked once
+    assert model.asked == 5  # each part asked once
     assert [(r.page, r.part) for r in first] == [
-        (1, "whole"), (1, "top"), (1, "bottom"), (2, "whole"), (2, "top"), (2, "bottom"),
+        (1, "whole"), (1, "piece 1"), (1, "piece 2"), (2, "whole"), (2, "piece 1"),
     ]  # fmt: skip
     assert again == first
+    # A part the page no longer has is dropped.
     assert maths_readings.load(store) == first
+    # And the kept answers stand in for the model, by the image it saw.
+    ask = maths_readings.answers(first)
+    assert maths_reading.read_whole(pdf, 2, ask).seconds == 1.0
+    with pytest.raises(maths_readings.NotRead):
+        maths_reading.read_whole(pdf, 1, maths_readings.answers(first[3:]))
+
+
+def test_a_run_without_reading_scores_only_the_page_readers_readings(tmp_path):
+    # Decision record 36: the file keeps an earlier reader's readings of the
+    # same pages, which must not stand in for the current one's.
+    store = tmp_path / "readings.json"
+    kept = [
+        maths_readings.Reading(
+            "a.pdf", 1, "whole", "img", model, prompt, 1.0, f"by {model}"
+        )
+        for model, prompt in (
+            ("old-reader", "page_transcription/v1"),
+            ("page-reader", maths_readings.PROMPT_ID),
+            ("page-reader", "page_transcription/v1"),
+        )
+    ]
+    maths_readings.save(kept, store)
+
+    [reading] = maths_readings.kept_by("page-reader", store)
+
+    assert (reading.model, reading.prompt) == ("page-reader", maths_readings.PROMPT_ID)
 
 
 # --- the report ----------------------------------------------------------------------
@@ -502,82 +531,127 @@ def test_the_report_rewrites_only_its_marked_tables(monkeypatch):
 
 TRUTH = "Some prose with $x^2 = 1$.\n\n$$\\alpha + b = 2$$"
 LAYER = PageLayer("Some prose with x2 = 1.\nα + b = 2", "", ())
+RIGHT = TRUTH
+KEPT_TEXT = "Some prose with $x^2 = 1$.\n\nα + b = 2"  # a piece keeps its text
 
 
-def _parts(whole: str, top: str, bottom: str) -> dict:
-    def reading(part: str, answer: str) -> maths_readings.Reading:
-        return maths_readings.Reading("a.pdf", 1, part, "sha", "m", "p", 10.0, answer)
-
-    return {
-        "whole": reading("whole", whole),
-        "top": reading("top", top),
-        "bottom": reading("bottom", bottom),
-    }
+def _attempt(
+    reading: str,
+    reason: str | None = None,
+    seconds: float = 10.0,
+    shown: str | None = None,
+    pieces: int = 0,
+    kept: int = 0,
+    nothing_kept: bool = False,
+) -> maths_reading.Attempt:
+    """An attempt whose reading is the Markdown given, and whose page is
+    the reading, or what is shown, or nothing when refused whole or when
+    nothing is kept."""
+    read = transcription.page_text(reading, LAYER)
+    if nothing_kept or (reason is not None and not pieces):
+        page = None
+    else:
+        page = transcription.page_text(shown, LAYER) if shown else read
+    return maths_reading.Attempt(read, page, reason, seconds, pieces, kept)
 
 
 @pytest.fixture(scope="module")
 def pages() -> list[dict]:
     truth = maths_benchmark.stored_truth(TRUTH).text
-    right_top, right_bottom = "Some prose with $x^2 = 1$.", "$$\\alpha + b = 2$$"
+    digit = TRUTH.replace("= 1", "= 7")
     cases = [
-        _parts(TRUTH, right_top, right_bottom),  # read right whole
-        _parts(
-            TRUTH.replace("= 1", "= 7"), right_top, right_bottom
-        ),  # a digit: halves kept
-        _parts(
-            TRUTH.replace("x^2", "y^2"), "garbage $x^2 = 9$", right_bottom
-        ),  # a letter, let through
-        _parts(
-            TRUTH.replace("+", "-"), right_top, "$$\\beta + b = 2$$"
-        ),  # refused both ways
+        # Read right whole.
+        (_attempt(RIGHT), _attempt(RIGHT, seconds=20.0, pieces=2)),
+        # A digit, refused whole; right in pieces.
+        (_attempt(digit, "digits"), _attempt(RIGHT, seconds=20.0, pieces=2)),
+        # A letter, let through whole.
+        (
+            _attempt(TRUTH.replace("x^2", "y^2")),
+            _attempt(RIGHT, seconds=20.0, pieces=2),
+        ),
+        # A sign, refused whole; in pieces, the formula's piece is refused
+        # and keeps the PDF's text.
+        (
+            _attempt(TRUTH.replace("+", "-"), "operators"),
+            _attempt(
+                TRUTH.replace("+", "-"),
+                "1 of 2 pieces",
+                20.0,
+                shown=KEPT_TEXT,
+                pieces=2,
+                kept=1,
+            ),
+        ),
+        # Refused whole and every piece.
+        (
+            _attempt(TRUTH.replace("+", "-"), "operators"),
+            _attempt(
+                TRUTH.replace("\\alpha", "\\beta"),
+                "Piece 1",
+                20.0,
+                pieces=2,
+                kept=2,
+                nothing_kept=True,
+            ),
+        ),
     ]
     return [
         {
             "lecture": "a.pdf",
             "page": n,
-            **maths_benchmark.score_page(parts, truth, LAYER),
+            **maths_benchmark.score_page(whole, pieces, truth),
         }
-        for n, parts in enumerate(cases, start=1)
+        for n, (whole, pieces) in enumerate(cases, start=1)
     ]
 
 
-def test_the_app_keeps_the_whole_reading_then_the_halves_then_the_text_layer(pages):
+def test_the_app_keeps_the_whole_reading_then_the_pieces_then_the_text_layer(pages):
     assert [p["app"]["kept"] for p in pages] == [
         "whole",
-        "halves",
+        "pieces",
         "whole",
+        "in part",
         "text layer",
     ]
-    assert [p["app"]["seconds"] for p in pages] == [10.0, 30.0, 10.0, 30.0]
+    assert [p["app"]["seconds"] for p in pages] == [10.0, 30.0, 10.0, 30.0, 30.0]
 
 
 def test_the_readings_are_summed_up(pages):
     summary = maths_benchmark.reading_summary(pages)
 
-    assert (summary["whole"]["right"], summary["whole"]["formulas"]) == (5, 8)
+    assert (summary["whole"]["right"], summary["whole"]["formulas"]) == (6, 10)
     assert summary["whole"]["pages_all_right"] == 1
-    assert summary["app"]["kept"] == {"whole": 2, "halves": 1, "text layer": 1}
+    assert (summary["pieces"]["right"], summary["pieces"]["formulas"]) == (8, 10)
+    assert summary["app"]["kept"] == {
+        "whole": 2, "pieces": 1, "in part": 1, "text layer": 1,
+    }  # fmt: skip
+    # What the app shows: the kept piece's formula, as the PDF's text, is
+    # not right; the letter let through whole is not either.
     assert (
         summary["app"]["right_in_read_pages"],
         summary["app"]["formulas_in_read_pages"],
-    ) == (5, 6)
+    ) == (6, 8)
     assert summary["app"]["read_pages_with_a_wrong_formula"] == 1
+    assert summary["app"]["in_part"] == {"pages": 1, "pieces": 2, "pieces_kept": 1}
     assert maths_benchmark.check_on_readings(pages)["whole"] == {
-        "right_accepted": 1, "wrong_refused": 2, "wrong_accepted": 1,
+        "right_accepted": 1, "wrong_refused": 3, "wrong_accepted": 1,
+    }  # fmt: skip
+    assert maths_benchmark.check_on_readings(pages)["pieces"] == {
+        "right_accepted": 3, "wrong_refused": 2,
     }  # fmt: skip
     notation_rows = maths_benchmark.notation_table(pages)
     assert (
         notation_rows["superscript"]["whole_right"],
         notation_rows["superscript"]["whole_formulas"],
-    ) == (2, 4)
+    ) == (3, 5)
     assert (
         notation_rows["greek"]["kept_right"],
         notation_rows["greek"]["kept_formulas"],
-    ) == (3, 3)
+    ) == (3, 4)
     assert maths_benchmark.change_kinds(pages) == {
-        "digit": 2,
+        "digit": 1,
         "letter": 1,
-        "sign": 1,
+        "sign": 3,
         "Greek letter": 1,
     }
 
@@ -638,8 +712,13 @@ def test_every_report_table_is_made_from_the_results(pages):
     assert all(table.strip() for table in tables.values())
     findings = tables["findings"]
     assert "accepted the perfect reading of 3 of 4 pages" in findings
-    assert "got 5 of 8 formulas right (62.5%)" in findings
-    assert "the check let a differing formula through on 1 of them" in findings
+    assert "Read whole, the model got 6 of 10 formulas right (60.0%)" in findings
+    assert "Read in pieces, the model got 8 of 10 formulas right (80.0%)" in findings
+    assert "keep the model's reading of 4 of 5 pages, 1 of them in part" in findings
+    assert (
+        "the check let a differing formula through on 1 of the pages it accepted throughout"
+        in findings
+    )
     assert "Never caught: a fraction turned upside down." in findings
     assert "Always caught: a sign flipped." in findings
     assert "| a | 4 | Its digits differ. |" in tables["truth"]
@@ -659,8 +738,8 @@ def test_the_results_file_keeps_only_the_formulas_read_wrong(pages):
     kept = [
         f
         for p in written["reading"]["pages"]
-        for n in ("whole", "halves")
-        for f in p[n]["results"]
+        for n in ("whole", "pieces", "app")
+        for f in p[n].get("results", [])
     ]
     assert kept and not any(f["right"] for f in kept)
     assert written["reading"]["summary"] == results["reading"]["summary"]

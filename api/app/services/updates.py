@@ -258,6 +258,12 @@ def _describe_maths(session, update, result, llm):
     if not found:
         return "done", "No page was read."
     detail = f"{len(read)} of {_count(found, 'page')} read."
+    # Read with pieces that keep the PDF's own text (record 37).
+    in_part = sorted(int(p) for p in result.get("in_part", {}))
+    if len(in_part) == 1:
+        detail += f" Page {in_part[0]} keeps the PDF's own text in places."
+    elif in_part:
+        detail += f" Pages {_pages(in_part)} keep the PDF's own text in places."
     if len(kept) == 1:
         detail += f" Page {kept[0]} keeps the PDF's own text."
     elif kept:

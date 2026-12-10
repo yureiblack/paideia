@@ -135,6 +135,10 @@ class Settings(BaseSettings):
     # failed requests are retried up to llm_max_retries times.
     llm_base_url: str = "http://localhost:11434"
     llm_model: str = "ministral-3:8b"
+    # The model that reads a page's text and maths from its image, served by
+    # the same Ollama (decision record 36): a small model made for reading
+    # documents, pulled from Hugging Face. Figures are read by llm_model.
+    page_model: str = "hf.co/mradermacher/OvisOCR3-GGUF:Q8_0"
     llm_context_tokens: int = Field(default=16384, gt=0)
     llm_timeout_seconds: float = Field(default=300, gt=0)
     llm_max_retries: int = Field(default=2, ge=0)

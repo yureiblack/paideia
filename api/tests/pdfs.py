@@ -154,6 +154,32 @@ def maths_pdf(*pages: tuple[str, str] | str, header: str | None = None) -> bytes
     return data
 
 
+FIGURE = (150, 400, 450, 600)  # where labelled_figure_pdf draws its figure
+
+
+def labelled_figure_pdf(
+    prose: str, formula: str, inside: str, beside: tuple[str, ...] = ()
+) -> bytes:
+    """One page of maths, as maths_pdf sets it, and below it a figure at
+    FIGURE: a drawing with a short label inside, and, set to its left one
+    beside the next and each higher than the one after it, the
+    labels beside (decision record 36)."""
+    document = pymupdf.open(stream=maths_pdf((prose, formula)))
+    page = document[0]
+    figure = pymupdf.Rect(FIGURE)
+    page.draw_rect(figure)
+    page.draw_line(figure.tl, figure.br)
+    page.insert_text((300, 470), inside)
+    right, baseline = figure.x0 - 3, 500
+    for label in reversed(beside):
+        width = pymupdf.get_text_length(label, fontsize=11)
+        page.insert_text((right - width, baseline), label)
+        right, baseline = right - width - 4, baseline - 40
+    data = document.tobytes()
+    document.close()
+    return data
+
+
 def figure_pdf(label: str, framed: str) -> bytes:
     """One page with a figure, a large drawing holding a short label, and a
     framed box of text, a large drawing holding a long paragraph."""
@@ -279,3 +305,35 @@ def photo(text: str, orientation: int = 1) -> bytes:
     buffer = io.BytesIO()
     stored.save(buffer, "JPEG", exif=exif.tobytes(), quality=90)
     return buffer.getvalue()
+
+
+def bracket_pieces_pdf() -> bytes:
+    """One page with a column vector whose tall brackets are drawn from
+    pieces, as a book set with the Symbol font draws them: a font naming
+    the pieces' glyphs, which a text layer reads as Adobe's private codes
+    (decision record 36)."""
+    document = pymupdf.open()
+    page = document.new_page()
+    page.insert_text((72, 100), "Column form u", fontsize=11)
+    page.insert_text((160, 112), "2 4 -2", fontsize=11)
+    font = document.get_new_xref()
+    document.update_object(
+        font,
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Symbol /Encoding << /Type "
+        "/Encoding /Differences [65 /bracketlefttp /bracketleftex /bracketleftbt "
+        "/bracketrighttp /bracketrightex /bracketrightbt] >> >>",
+    )
+    resources = int(document.xref_get_key(page.xref, "Resources")[1].split()[0])
+    document.xref_set_key(resources, "Font/FS", f"{font} 0 R")
+    pieces = document.get_new_xref()
+    document.update_object(pieces, "<< >>")
+    document.update_stream(
+        pieces,
+        b"BT /FS 11 Tf 150 700 Td (A) Tj 0 -12 Td (BC) Tj ET "
+        b"BT /FS 11 Tf 200 700 Td (D) Tj 0 -12 Td (EF) Tj ET",
+    )
+    contents = document.xref_get_key(page.xref, "Contents")[1]
+    document.xref_set_key(page.xref, "Contents", f"{contents[:-1]} {pieces} 0 R]")
+    data = document.tobytes()
+    document.close()
+    return data

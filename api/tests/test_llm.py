@@ -29,7 +29,7 @@ def ok(content: dict | str) -> httpx2.Response:
     )
 
 
-def provider(*replies, retries: int = 2):
+def provider(*replies, retries: int = 2, page_model: str | None = None):
     """An OllamaProvider whose Ollama answers each request with the next
     reply: a response, or an exception to raise. Returns the provider, the
     requests it sent and the pauses it took."""
@@ -51,6 +51,7 @@ def provider(*replies, retries: int = 2):
         max_retries=retries,
         transport=httpx2.MockTransport(handle),
         sleep=pauses.append,
+        page_model=page_model,
     )
     return llm, sent, pauses
 
@@ -191,6 +192,36 @@ def test_check_reports_whether_the_model_is_ready(reply, problem):
 
     assert llm.check() == problem
     assert sent[0].url.path == "/api/tags"
+
+
+def test_pages_are_read_by_the_page_model_on_the_same_ollama():
+    # Decision record 36: a small model made for reading documents reads
+    # pages; figures and everything else stay with the language model.
+    llm, sent, _ = provider(ok("page"), ok("figure"), page_model="ovis-ocr")
+
+    assert llm.reader().model_name == "ovis-ocr"
+    assert llm.reader().transcribe(PROMPT, b"png").value == "page"
+    assert llm.transcribe(PROMPT, b"png").value == "figure"
+    assert [body(request)["model"] for request in sent] == [
+        "ovis-ocr",
+        "ministral-3:8b",
+    ]
+    assert {request.url.host for request in sent} == {"ollama.test"}
+
+
+def test_without_a_page_model_the_model_reads_pages_itself():
+    none, _, _ = provider()
+    same, _, _ = provider(page_model="ministral-3:8b")
+
+    assert none.reader() is none
+    assert same.reader() is same
+
+
+def test_check_reports_a_page_model_not_downloaded():
+    tags = httpx2.Response(200, json={"models": [{"name": "ministral-3:8b"}]})
+    llm, _, _ = provider(tags, page_model="ovis-ocr")
+
+    assert llm.check() == "The model ovis-ocr is not downloaded."
 
 
 def test_asking_again_for_a_transcription_gives_a_little_randomness():

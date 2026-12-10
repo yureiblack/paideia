@@ -40,7 +40,8 @@ import re
 import threading
 import unicodedata
 from collections import Counter
-from dataclasses import dataclass, field
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Protocol
 
@@ -213,6 +214,22 @@ class PyMuPDFParser:
         return ParsedDocument(pages=_build_pages(raw_pages, read), repaired=repaired)
 
 
+# The pieces a PDF draws a tall bracket, brace or parenthesis with, one
+# above another: Adobe's Symbol font gives them private codes, U+F8E5 to
+# U+F8FE, which no font draws as text, and Unicode codes of its own, U+239B
+# to U+23AE. They are part of a drawing, not text, and are left out: a page
+# kept as its text layer showed a matrix's brackets as columns of boxes
+# (decision record 36). The same private range holds the Symbol font's
+# sans-serif ®, © and ™, which are text.
+_DRAWN_PIECES: dict[int, str | None] = {
+    **dict.fromkeys(range(0xF8E5, 0xF8FF)),
+    **dict.fromkeys(range(0x239B, 0x23AF)),
+    0xF8E8: "®",
+    0xF8E9: "©",
+    0xF8EA: "™",
+}
+
+
 def _raw_blocks(
     page: pymupdf.Page, textpage: pymupdf.TextPage | None = None
 ) -> list[_RawBlock]:
@@ -222,29 +239,30 @@ def _raw_blocks(
     for block in found["blocks"]:
         if block.get("type") != 0:
             continue
-        spans = [span for line in block["lines"] for span in line["spans"]]
-        visible = [span for span in spans if span["text"].strip()]
+        lines = [
+            [(span, span["text"].translate(_DRAWN_PIECES)) for span in line["spans"]]
+            for line in block["lines"]
+        ]
+        spans = [pair for line in lines for pair in line]
+        visible = [(span, text) for span, text in spans if text.strip()]
         if not visible:
             continue
         top, bottom = block["bbox"][1], block["bbox"][3]
         sizes: Counter[float] = Counter()
-        for span in visible:
-            sizes[round(span["size"] * 2) / 2] += len(span["text"].strip())
+        for span, text in visible:
+            sizes[round(span["size"] * 2) / 2] += len(text.strip())
         blocks.append(
             _RawBlock(
-                lines=tuple(
-                    "".join(span["text"] for span in line["spans"])
-                    for line in block["lines"]
-                ),
-                size=max(span["size"] for span in visible),
-                bold=all(span["flags"] & _BOLD for span in visible),
+                lines=tuple("".join(text for _, text in line) for line in lines),
+                size=max(span["size"] for span, _ in visible),
+                bold=all(span["flags"] & _BOLD for span, _ in visible),
                 in_margin=(
                     bottom <= height * BOILERPLATE_MARGIN
                     or top >= height * (1 - BOILERPLATE_MARGIN)
                 ),
                 chars_by_size=tuple(sizes.items()),
                 bbox=tuple(block["bbox"]),
-                spans=tuple((span["text"], span["flags"]) for span in spans),
+                spans=tuple((text, span["flags"]) for span, text in spans),
             )
         )
     return blocks
@@ -253,16 +271,15 @@ def _raw_blocks(
 def _build_pages(
     raw_pages: list[list[_RawBlock]],
     read: set[int] = frozenset(),  # type: ignore[assignment]
+    words: set[str] = frozenset(),  # type: ignore[assignment]
 ) -> list[ParsedPage]:
-    """Clean every block and assemble each page's text and block positions."""
+    """Clean every block and assemble each page's text and block positions.
+    A word broken at a line's end is joined when the document has it
+    whole, there or in words."""
     body_size = _body_font_size(raw_pages)
     boilerplate = _boilerplate_signatures(raw_pages)
-    vocabulary = {
-        word
-        for blocks in raw_pages
-        for block in blocks
-        for line in block.lines
-        for word in re.findall(r"[a-z]+", line.lower())
+    vocabulary = words | {
+        word for blocks in raw_pages for block in blocks for word in _words(block.lines)
     }
 
     pages = []
@@ -404,6 +421,23 @@ def _boilerplate_signatures(raw_pages: list[list[_RawBlock]]) -> set[str]:
     return {signature for signature, count in pages_with.items() if count >= needed}
 
 
+def _words(texts: Iterable[str]) -> set[str]:
+    return {word for text in texts for word in re.findall(r"[a-z]+", text.lower())}
+
+
+def text_layer_page(
+    path: Path, page_number: int, texts: Iterable[str] = ()
+) -> ParsedPage:
+    """One page as the parser reads it, alone: its paragraphs, each with
+    where it lies (decision record 37). A word broken at a line's end is
+    joined when the page or texts, as the document's other pages, have it
+    whole. Margin blocks are kept: one page cannot tell a running header."""
+    with _PYMUPDF_LOCK, _open(path) as document:
+        blocks = _raw_blocks(document[page_number - 1])
+    [page] = _build_pages([blocks], words=_words(texts))
+    return replace(page, number=page_number)
+
+
 _HYPHENATED_END = re.compile(r"([A-Za-z]+)-$")
 _LOWERCASE_START = re.compile(r"^([a-z]+)")
 
@@ -467,11 +501,31 @@ _EXTENSION_FONT = re.compile(r"cmex|-Ex\b|extension", re.IGNORECASE)
 # calligraphic letters.
 _SYMBOL_FONT = re.compile(r"cmsy|-Sy\b", re.IGNORECASE)
 
-# The model scales every image to the same budget of about 1,600 tokens, so
-# a whole page gains nothing above 110 dpi. A half page at 150 dpi is seen
-# about twice as large, which is what a second attempt needs.
+# A whole page is shown at 110 dpi: the page reader reads it in about ten
+# seconds (decision record 36). A piece of a page, read again on its own, is
+# shown larger, at 200 dpi (record 37).
 PAGE_DPI = 110
-HALF_PAGE_DPI = 150
+PIECE_DPI = 200
+
+# Cutting a page into pieces (decision record 37): along rows of the page,
+# drawn at INK_DPI, with no ink in them, a grey this dark or darker being
+# ink. A line drawn, as a fraction's bar, and ink with no text in it belong
+# with ink this close above or below them, in points. A piece is shown with
+# this much white around its ink, in points.
+INK_DPI = 144
+INK_GREY = 160
+DRAWN_GAP = 4.0
+PIECE_PAD = 3.0
+# Rows of ink holding maths this close, in points, are one formula: TeX sets
+# a big operator's limits about 1 to 2 points above and below it, and the
+# rows of an aligned display about as close.
+MATHS_GAP = 3.0
+# A drawing taller than this share of the page is a frame around it, or a
+# rule down its side, not part of a formula: it joins nothing.
+DRAWN_MAX_HEIGHT = 1 / 3
+
+# An area of a page in PDF points: x0, y0, x1, y1.
+Box = tuple[float, float, float, float]
 
 # Text inside a large drawing or picture belongs to a figure: its labels may
 # be left out of a transcription. Large means at least this share of the
@@ -496,6 +550,10 @@ class PageLayer:
     # lines joined: a running header or footer, to drop from the
     # transcription, or a book's own first or last line (decision record 29).
     margins: tuple[str, ...]
+    # For a piece of the page (decision record 37): the whole page's text,
+    # required and optional, since which symbols a page's layer records at
+    # all is the whole page's to say (record 30). Empty for a whole page.
+    page: str = ""
 
 
 # An equation's number at the end of its line, "(2.1)", and a footnote mark
@@ -543,34 +601,254 @@ def maths_pages(path: Path) -> dict[int, int]:
     return found
 
 
-def _split_at(page: pymupdf.Page) -> float:
-    """Where to cut a page in two: the gap between text blocks nearest its
-    middle, so no line is cut through."""
-    middle = page.rect.height / 2
-    gaps, bottom = [], None
-    for top, low in sorted(
-        (block[1], block[3]) for block in page.get_text("blocks") if block[6] == 0
-    ):
-        if bottom is not None and top > bottom:
-            gaps.append((bottom + top) / 2)
-        bottom = low if bottom is None else max(bottom, low)
-    return min(gaps, key=lambda y: abs(y - middle)) if gaps else middle
-
-
-def page_image(path: Path, page_number: int, half: str | None = None) -> bytes:
-    """A page as a PNG for the vision model: whole, or its "top" or "bottom"
-    half, cut between two blocks of text."""
+def page_image(
+    path: Path,
+    page_number: int,
+    clip: Box | None = None,
+    hidden: Sequence[Box] = (),
+) -> bytes:
+    """A page as a PNG for the vision model: whole, or the area clip, in PDF
+    points, seen larger; with the hidden areas painted white."""
     with _PYMUPDF_LOCK, _open(path) as document:
         page = document[page_number - 1]
-        if half is None:
-            return page.get_pixmap(dpi=PAGE_DPI).tobytes("png")
-        cut, rect = _split_at(page), page.rect
-        clip = (
-            pymupdf.Rect(rect.x0, rect.y0, rect.x1, cut)
-            if half == "top"
-            else pymupdf.Rect(rect.x0, cut, rect.x1, rect.y1)
+        area, dpi = page.rect, PAGE_DPI
+        if clip is not None:
+            area, dpi = pymupdf.Rect(clip) & page.rect, PIECE_DPI
+        pixmap = page.get_pixmap(dpi=dpi, clip=area)
+        _paint_out(pixmap, dpi, hidden, (255, 255, 255))
+        return pixmap.tobytes("png")
+
+
+def _paint_out(
+    pixmap: pymupdf.Pixmap, dpi: int, hidden: Sequence[Box], white: tuple
+) -> None:
+    """Paint the hidden areas, in PDF points, white. A pixmap of part of a
+    page keeps the page's pixel coordinates."""
+    scale = pymupdf.Matrix(dpi / 72, dpi / 72)
+    for box in hidden:
+        painted = (pymupdf.Rect(box) * scale).irect & pixmap.irect
+        if not painted.is_empty:
+            pixmap.set_rect(painted, white)
+
+
+@dataclass(frozen=True)
+class Piece:
+    """A piece of a page, read on its own when the page read whole is
+    refused (decision record 37): a band across the page."""
+
+    # The band that is the piece's: a block of text whose centre lies in it
+    # is the piece's. The bands of a page's pieces cover it, top to bottom.
+    area: Box
+    # What the page reader is shown: the piece's ink, with a little white
+    # around it.
+    view: Box
+
+
+# Each grey level: 1 if it is ink, else 0.
+_INKED = bytes(1 if grey < INK_GREY else 0 for grey in range(256))
+
+
+def page_pieces(
+    path: Path, page_number: int, hidden: Sequence[Box] = ()
+) -> tuple[Piece, ...]:
+    """The page cut into pieces, top to bottom, its hidden areas left out
+    (decision record 37). It is cut only along rows of the drawn page with
+    no ink in them, so no line of text, formula or tall bracket is cut
+    through; never between two lines of one block of text, so a paragraph
+    stays whole; never across a line drawn, as a fraction's bar or a
+    bracket, nor between it and the ink just above or below it; and never
+    between rows of maths set close, as a sum and its limits."""
+    with _PYMUPDF_LOCK, _open(path) as document:
+        page = document[page_number - 1]
+        pixmap = page.get_pixmap(dpi=INK_DPI, colorspace=pymupdf.csGRAY)
+        blocks = page.get_text("dict", flags=_TEXT_FLAGS)["blocks"]
+        width, height = page.rect.width, page.rect.height
+        # Lines and shapes drawn in ink, smaller than a page's frame.
+        drawn = [
+            rect
+            for d in page.get_drawings()
+            if _inked(d)
+            and (rect := pymupdf.Rect(d["rect"])).height <= height * DRAWN_MAX_HEIGHT
+            and not in_hidden(rect, hidden)
+        ]
+    # A hidden figure's outline is stroked half its width beyond it.
+    grown = [tuple(pymupdf.Rect(box) + (-1, -1, 1, 1)) for box in hidden]
+    _paint_out(pixmap, INK_DPI, grown, (255,))
+    scale, stride = INK_DPI / 72, pixmap.stride
+    ink = pixmap.samples.translate(_INKED)
+
+    # Runs of rows with ink, in points, and how far across each reaches.
+    runs: list[list[float]] = []  # [top, bottom, left, right]
+    for row in range(pixmap.height):
+        start = row * stride
+        left = ink.find(1, start, start + pixmap.width)
+        if left == -1:
+            continue
+        right = ink.rfind(1, start, start + pixmap.width)
+        x0, x1 = (left - start) / scale, (right - start + 1) / scale
+        if runs and runs[-1][1] == row / scale:
+            run = runs[-1]
+            run[1], run[2], run[3] = (row + 1) / scale, min(run[2], x0), max(run[3], x1)
+        else:
+            runs.append([row / scale, (row + 1) / scale, x0, x1])
+    if not runs:
+        return ()
+
+    together = [False] * (len(runs) - 1)
+    has_text = [False] * len(runs)
+    has_maths = [False] * len(runs)
+
+    def join(low: float, high: float) -> None:
+        """The runs from low to high, in points, are one piece."""
+        reached = [i for i, run in enumerate(runs) if run[0] < high and run[1] > low]
+        for i in range(min(reached, default=0), max(reached, default=0)):
+            together[i] = True
+
+    # Runs that one block's lines reach are one piece; so are those a line
+    # drawn reaches or nearly does; so are runs of maths close together, as
+    # a big operator and its limits; so is a run without text, as an image
+    # or a bracket's piece, and the runs close above and below it.
+    for rect in drawn:
+        join(rect.y0 - DRAWN_GAP, rect.y1 + DRAWN_GAP)
+    for block in blocks:
+        if block.get("type") != 0 or in_hidden(block["bbox"], hidden):
+            continue
+        reached = []
+        for line in block["lines"]:
+            text = "".join(
+                _span_text(span["text"].translate(_DRAWN_PIECES), span["font"])
+                for span in line["spans"]
+            )
+            if not text.strip():
+                continue
+            maths = any(
+                MATHS_FONT.search(span["font"]) and span["text"].strip()
+                for span in line["spans"]
+            )
+            top, bottom = line["bbox"][1], line["bbox"][3]
+            # The middle half of the line: its letters, not the room above
+            # and below them that its box takes in.
+            low, high = top + (bottom - top) / 4, bottom - (bottom - top) / 4
+            for i, run in enumerate(runs):
+                if run[0] < high and run[1] > low:
+                    reached.append(i)
+                    has_text[i] = True
+                    has_maths[i] = has_maths[i] or maths
+        for i in range(min(reached, default=0), max(reached, default=0)):
+            together[i] = True
+    for i in range(len(runs) - 1):
+        if (
+            has_maths[i]
+            and has_maths[i + 1]
+            and runs[i + 1][0] - runs[i][1] <= MATHS_GAP
+        ):
+            together[i] = True
+    for i, run in enumerate(runs):
+        if has_text[i]:
+            continue
+        if i > 0 and run[0] - runs[i - 1][1] <= DRAWN_GAP:
+            together[i - 1] = True
+        if i < len(runs) - 1 and runs[i + 1][0] - run[1] <= DRAWN_GAP:
+            together[i] = True
+
+    groups: list[list[list[float]]] = [[runs[0]]]
+    for i in range(1, len(runs)):
+        if together[i - 1]:
+            groups[-1].append(runs[i])
+        else:
+            groups.append([runs[i]])
+    pieces = []
+    for k, group in enumerate(groups):
+        top, bottom = group[0][0], group[-1][1]
+        above = 0.0 if k == 0 else (groups[k - 1][-1][1] + top) / 2
+        below = height if k == len(groups) - 1 else (bottom + groups[k + 1][0][0]) / 2
+        left = min(run[2] for run in group)
+        right = max(run[3] for run in group)
+        pieces.append(
+            Piece(
+                area=(0.0, above, width, below),
+                view=(
+                    max(0.0, left - PIECE_PAD),
+                    max(above, top - PIECE_PAD),
+                    min(width, right + PIECE_PAD),
+                    min(below, bottom + PIECE_PAD),
+                ),
+            )
         )
-        return page.get_pixmap(dpi=HALF_PAGE_DPI, clip=clip).tobytes("png")
+    return tuple(pieces)
+
+
+def _inked(drawing: dict) -> bool:
+    """Whether a drawing shows: it strokes or fills in a colour, not white."""
+    return any(
+        colour is not None and min(colour, default=1.0) < 0.99
+        for colour in (drawing.get("color"), drawing.get("fill"))
+    )
+
+
+def centre(box: Box | pymupdf.Rect) -> pymupdf.Point:
+    rect = pymupdf.Rect(box)
+    return (rect.tl + rect.br) / 2
+
+
+def in_hidden(box: Box | pymupdf.Rect, hidden: Sequence[Box]) -> bool:
+    """Whether the box's centre lies in a hidden area."""
+    return any(centre(box) in pymupdf.Rect(area) for area in hidden)
+
+
+def hidden_figures(path: Path, page_number: int) -> tuple[Box, ...]:
+    """The figures of the page a page reader is not shown (decision record
+    36): those the finder finds there whose text is labels only, painted out
+    with their labels and the labels set beside them. What a figure draws is
+    not in the PDF's text, so a reader that writes it out is refused by the
+    check; the figure is read on its own (record 29). Left in view: a table,
+    whose cells are the PDF's text and which a reader writes as rows the
+    check compares; a drawing holding a sentence or more, as a framed box of
+    text, whose text must not be lost; and a picture that is the page
+    itself."""
+    with _PYMUPDF_LOCK, _open(path) as document:
+        page = document[page_number - 1]
+        area = page.rect.width * page.rect.height
+        found = _page_figures(page, document.page_count == 1)
+        texts = [
+            (pymupdf.Rect(block[:4]), block[4].strip())
+            for block in page.get_text("blocks", flags=_TEXT_FLAGS)
+            if block[6] == 0
+        ]
+
+    def labels_only(rect: pymupdf.Rect) -> bool:
+        return all(
+            len(text) <= FIGURE_LABEL_CHARS
+            for box, text in texts
+            if (box.tl + box.br) / 2 in rect
+        )
+
+    def with_labels(rect: pymupdf.Rect) -> Box:
+        # A label beside the figure, within its height, and the labels
+        # beside that one: "b =" before a vector's bracket, which a cut
+        # through would leave for the reader to make sense of.
+        grown = True
+        while grown:
+            grown = False
+            for box, text in texts:
+                centre = (box.tl + box.br) / 2
+                if (
+                    centre not in rect
+                    and len(text) <= FIGURE_LABEL_CHARS
+                    and rect.y0 <= centre.y <= rect.y1
+                    and _gap(box, rect) <= LABELS_BESIDE
+                ):
+                    rect |= box
+                    grown = True
+        return (rect.x0, rect.y0, rect.x1, rect.y1)
+
+    return tuple(
+        with_labels(rect)
+        for f in found
+        if not f.is_table
+        and (rect := pymupdf.Rect(f.rect)).width * rect.height < area * PAGE_PICTURE
+        and labels_only(rect)
+    )
 
 
 # TeX's extension fonts (the OMX layout) hold big operators and radicals in
@@ -601,10 +879,18 @@ def _span_text(text: str, font: str) -> str:
     return text
 
 
-def page_layer(path: Path, page_number: int) -> PageLayer:
+def page_layer(
+    path: Path,
+    page_number: int,
+    hidden: Sequence[Box] = (),
+    within: Box | None = None,
+) -> PageLayer:
     """The page's text layer, split as a transcription is checked against
     it: the running header and footer apart, figure labels apart, the
-    extension fonts' big symbols left out."""
+    extension fonts' big symbols left out. Text in the hidden areas, which
+    the reader was not shown, may be left out. With within, a piece's area
+    (decision record 37): only the blocks of text whose centre lies in it,
+    and the whole page's text as page."""
     with _PYMUPDF_LOCK, _open(path) as document:
         page = document[page_number - 1]
         width, height = page.rect.width, page.rect.height
@@ -623,7 +909,7 @@ def page_layer(path: Path, page_number: int) -> PageLayer:
             pymupdf.Rect(f.rect) for f in _page_figures(page, document.page_count == 1)
         ]
         blocks = page.get_text("dict", flags=_TEXT_FLAGS)["blocks"]
-    required, optional, margins = [], [], []
+    required, optional, margins, whole = [], [], [], []
     for block in blocks:
         if block.get("type") != 0:
             continue
@@ -636,7 +922,11 @@ def page_layer(path: Path, page_number: int) -> PageLayer:
         lines = [line for line in lines if line]
         if not lines:
             continue
+        whole.append("\n".join(lines))
         x0, top, x1, bottom = block["bbox"]
+        centre = pymupdf.Point((x0 + x1) / 2, (top + bottom) / 2)
+        if within is not None and centre not in pymupdf.Rect(within):
+            continue
         if bottom <= height * BOILERPLATE_MARGIN or top >= height * (
             1 - BOILERPLATE_MARGIN
         ):
@@ -651,13 +941,18 @@ def page_layer(path: Path, page_number: int) -> PageLayer:
         if not lines:
             continue
         text = "\n".join(lines)  # line ends kept: a hyphen there joins a word
-        centre = pymupdf.Point((x0 + x1) / 2, (top + bottom) / 2)
         in_figure = any(centre in rect for rect in figures)
-        if in_figure and len(text) <= FIGURE_LABEL_CHARS:
+        hidden_here = any(centre in pymupdf.Rect(box) for box in hidden)
+        if hidden_here or (in_figure and len(text) <= FIGURE_LABEL_CHARS):
             optional.append(text)
         else:
             required.append(text)
-    return PageLayer("\n\n".join(required), "\n\n".join(optional), tuple(margins))
+    return PageLayer(
+        "\n\n".join(required),
+        "\n\n".join(optional),
+        tuple(margins),
+        page="\n\n".join(whole) if within is not None else "",
+    )
 
 
 # --- figures (decision record 29) -----------------------------------------------
