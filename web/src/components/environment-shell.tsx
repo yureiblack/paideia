@@ -258,7 +258,7 @@ function EnvironmentHeader({ environment }: { environment: Environment }) {
       <Link href="/" className="label w-fit text-ink-2 hover:text-ink">
         <span aria-hidden>← </span>All environments
       </Link>
-      <h1 className="display text-[30px] leading-none tracking-[-0.015em] tab:text-[34px] desk:text-[30px]">
+      <h1 className="display text-[30px] leading-none tracking-[-0.015em] break-words tab:text-[34px] desk:text-[30px]">
         {environment.name}
       </h1>
       <div className="flex items-center gap-3">
