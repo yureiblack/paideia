@@ -38,7 +38,7 @@ from sqlalchemy.orm import Session
 
 from app import figure_reading, ocr, parsing, prompting, storage
 from app.db import SessionFactory
-from app.llm import LLMError, LLMProvider
+from app.llm import LLMError, LLMProvider, UnusableAnswer
 from app.models import Document, DocumentPage, FigureReading, MaterialUpdate
 
 logger = logging.getLogger(__name__)
@@ -218,7 +218,10 @@ def own_text(path: Path, figure: parsing.Figure, image: bytes) -> str:
 
 def _read(llm: LLMProvider, path: Path, figure: parsing.Figure) -> _Outcome:
     """Read a figure, and if its reading disagrees with the figure's own
-    text, once more. An LLMError is left to the job, which tries again."""
+    text, once more. A reader that answered nothing usable, as when it kept
+    repeating itself, has that reading refused like any other. Any other
+    LLMError, the model unreachable or too slow, is left to the job, which
+    tries again: every figure would fail alike."""
     image = parsing.figure_image(path, figure)
     own = own_text(path, figure, image)
     # A table's reading must give most of the numbers its PDF text sets.
@@ -226,7 +229,11 @@ def _read(llm: LLMProvider, path: Path, figure: parsing.Figure) -> _Outcome:
     prompt = prompting.render(*PROMPT)
     seconds, reason = 0.0, None
     for attempt, again in enumerate((False, True)):
-        answer = llm.transcribe(prompt, image, again=again)
+        try:
+            answer = llm.transcribe(prompt, image, again=again)
+        except UnusableAnswer as exc:
+            reason = str(exc)
+            continue
         seconds += answer.seconds
         try:
             reading = figure_reading.parse(answer.value, figure.caption)

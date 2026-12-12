@@ -178,6 +178,7 @@ default and what it does. The ones you are most likely to change:
 | `DATA_DIR` | `data` | Where uploaded PDFs are kept, one folder per environment |
 | `MAX_UPLOAD_MB`, `MAX_PAGES` | 50, 1000 | The largest file accepted, a PDF or a picture, in megabytes; the most pages a PDF may have |
 | `OCR`, `OCR_LANGUAGE` | `true`, `eng` | Whether Tesseract reads scanned pages and pictures, and in which languages (`eng+deu`) |
+| `KEEP_AWAKE` | `true` | While the worker runs a job, the Mac is kept from sleeping because it is idle (decision record 38); `false` lets it sleep mid-job. A laptop's closed lid on battery still sleeps it |
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Where the browser finds the API; read when the frontend is built or `pnpm dev` starts |
 | `CORS_ORIGINS` | `http://localhost:3000` | The page's address, comma-separated if several; never `*`, which the API refuses |
 | `SESSION_DAYS` | 30 | How long a sign-in lasts |

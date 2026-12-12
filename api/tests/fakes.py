@@ -233,7 +233,7 @@ class MockProvider:
         )
 
     def transcribe(self, prompt, image, again=False):
-        from app.llm import Generated, LLMError
+        from app.llm import Generated, UnusableAnswer
 
         self.images.append(image)
         self.agains.append(again)
@@ -242,8 +242,8 @@ class MockProvider:
             if callable(self.transcription)
             else self.transcription
         )
-        if text is None:
-            raise LLMError("The language model's answer was empty.")
+        if text is None:  # as Ollama's client reports an empty answer
+            raise UnusableAnswer("The language model's answer was empty.")
         return Generated(
             value=text, model=self.model_name, prompt_version=prompt.id, seconds=2.0
         )

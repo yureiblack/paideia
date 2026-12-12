@@ -17,7 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import storage
-from app.llm import ONE_AT_A_TIME
+from app.llm import ONE_AT_A_TIME, LLMError, TooLong, UnusableAnswer
 from app.models import (
     Concept,
     ConceptEvidence,
@@ -317,7 +317,7 @@ def test_deleting_a_document_leaves_shared_concepts_and_removes_its_own(
 def test_a_long_document_is_read_in_sections_and_merged(
     session: Session, session_factory, monkeypatch
 ):
-    monkeypatch.setattr(summaries, "SECTION_TOKENS", 600)
+    monkeypatch.setattr(summaries, "SECTION_TOKENS", 1200)
     env = environment(session)
     long = add(
         session,
@@ -401,3 +401,74 @@ def test_the_schema_bounds_every_list_and_string():
     # 300 characters of prose and 300 of LaTeX (decision record 24).
     assert item["definition"]["maxLength"] == 600
     assert item["aliases"]["maxItems"] == 5
+
+
+def test_an_extraction_stopped_part_way_resumes_and_a_stubborn_section_is_left_out(
+    session: Session, session_factory, monkeypatch
+):
+    monkeypatch.setattr(summaries, "SECTION_TOKENS", 1200)
+    env = environment(session)
+    long = add(
+        session,
+        session_factory,
+        env,
+        "long.pdf",
+        document(*[[H(f"Topic {n}"), P(words(950, f"w{n}"))] for n in range(6)]),
+    )
+    asked: list[list[int]] = []
+
+    def per_section(fail_on: list[int], error: Exception):
+        def answer(prompt, schema):
+            numbers = allowed_numbers_of(schema)
+            asked.append(numbers)
+            if numbers[0] in fail_on:
+                raise error
+            return {"concepts": [concept(f"Topic {numbers[0]}", [numbers[0]])]}
+
+        return MockProvider(answer=answer)
+
+    unreachable = LLMError("Could not reach Ollama. Is it running?")
+    failed = extract(session, session_factory, long, per_section([5], unreachable))
+    assert failed.status == "failed"
+    asked.clear()
+
+    stubborn = UnusableAnswer("The model kept repeating itself.")
+    artifact = extract(session, session_factory, long, per_section([5], stubborn))
+
+    assert artifact.status == "ready"
+    assert asked == [[5, 6]]  # sections 1 and 2 were kept
+    assert sorted(by_name(session, env)) == ["topic 1", "topic 3"]
+    assert artifact.metadata_json[summaries.SET_ASIDE] == [
+        {"passages": [5, 6], "reason": "The model kept repeating itself."}
+    ]
+    assert summaries.KEPT not in artifact.metadata_json
+
+
+def test_a_part_that_fills_the_models_context_is_asked_in_halves(
+    session: Session, session_factory, monkeypatch
+):
+    monkeypatch.setattr(summaries, "SECTION_TOKENS", 1200)
+    env = environment(session)
+    long = add(
+        session,
+        session_factory,
+        env,
+        "long.pdf",
+        document(*[[H(f"Topic {n}"), P(words(950, f"w{n}"))] for n in range(4)]),
+    )
+    asked: list[list[int]] = []
+
+    def one_passage_at_a_time(prompt, schema):
+        numbers = allowed_numbers_of(schema)
+        asked.append(numbers)
+        if len(numbers) > 1:
+            raise TooLong("The text given filled the model's context.")
+        return {"concepts": [concept(f"Topic {numbers[0]}", numbers)]}
+
+    artifact = extract(
+        session, session_factory, long, MockProvider(answer=one_passage_at_a_time)
+    )
+
+    assert artifact.status == "ready"
+    assert asked == [[1, 2], [1], [2], [3, 4], [3], [4]]
+    assert sorted(by_name(session, env)) == [f"topic {n}" for n in range(1, 5)]

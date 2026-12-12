@@ -109,6 +109,11 @@ class Settings(BaseSettings):
     ocr_language: str = "eng"
     ocr_dpi: int = Field(default=300, gt=0)
 
+    # While the worker runs a job, the Mac is kept from sleeping because it
+    # is idle (app/awake.py): a sleeping Mac runs nothing. false lets it
+    # sleep; where macOS's caffeinate is not found, nothing is done anyway.
+    keep_awake: bool = True
+
     # The local embedding model and the size of the vectors it produces. The
     # database column is vector(384), so a model of another size needs a
     # migration as well as these two settings.

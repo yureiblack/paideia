@@ -347,6 +347,13 @@ changed is redone. It takes about ten seconds a page of maths and a quarter
 of a minute a figure: a 76-page chapter in about a quarter of an hour.
 Cancelling it keeps what was read and goes on to the summary.
 
+A long book is most of an hour of the model's writing: a 262-page book's
+summary took 38 minutes (record 38). Every answer is kept as it comes, so
+work stopped part way resumes where it stopped. A page or a section the
+model gives nothing usable for keeps the PDF's text, or is left out and the
+update says so, instead of failing the whole document. While the worker has
+a job, it keeps the Mac awake.
+
 ## Incremental updates
 
 Adding, replacing or deleting a document redoes only what it changes
@@ -566,7 +573,7 @@ this phase's fixes:
 
 ([record 22](docs/architecture/22-testing-and-ci.md))
 
-- **Backend:** 1,124 tests with pytest, on a real Postgres with pgvector.
+- **Backend:** 1,150 tests with pytest, on a real Postgres with pgvector.
   - Each test is rolled back, and test PDFs are built in code.
   - The suite covers unit, API, database integration, ingestion,
     retrieval, scheduling and job tests.
@@ -808,10 +815,13 @@ Known limits, each stated in its decision record:
   [21](docs/architecture/21-reliability.md)).
 - **A scan is a program's reading.** Tesseract reads prose almost without
   fault, but loses a formula's subscripts and some table cells. Figures are
-  found by their captions and drawings, not on scanned pages, and a figure's
+  found by their captions and drawings, and a table by its rules, not on
+  scanned pages; a table set apart by space alone, with no rules, stays
+  text. A figure's
   description cannot be checked, so it is never shown or used
   ([29](docs/architecture/29-figures-and-scans.md),
-  [31](docs/architecture/31-one-reading.md)). Keyword search uses an
+  [31](docs/architecture/31-one-reading.md),
+  [39](docs/architecture/39-a-small-table-is-a-figure.md)). Keyword search uses an
   English dictionary.
 - **The chunker splits a paragraph that crosses a page break** into two
   passages. The benchmark found one citation harmed by it. The fix is to be

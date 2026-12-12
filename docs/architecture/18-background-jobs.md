@@ -1,7 +1,7 @@
 # 18. Background processing
 
 Date: 2026-11-14
-Status: accepted
+Status: accepted; the computer kept awake while a job runs by [38](38-a-long-book-read-to-the-end.md)
 
 ## Context
 
@@ -103,6 +103,10 @@ update still record themselves on it.
   keeps its running jobs' heartbeats fresh every ten seconds, so a long
   model step is never taken for a stopped one. It looks for stopped
   workers' jobs every minute.
+- *Amended 2026-12-11 (record 38).* While any job runs, the worker keeps
+  the Mac from sleeping because it is idle, with macOS's caffeinate. A
+  262-page book's update, about an hour of work, took a night: the Mac
+  slept a minute after it began and advanced only in the seconds it woke.
 
 ### Stopping and cancelling
 

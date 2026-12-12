@@ -35,7 +35,7 @@ from sqlalchemy.orm import Session
 from app import concepts as naming
 from app import maths, prompting
 from app.db import SessionFactory
-from app.llm import ONE_AT_A_TIME, LLMError, LLMProvider
+from app.llm import ONE_AT_A_TIME, LLMError, LLMProvider, TooLong, UnusableAnswer
 from app.models import (
     Concept,
     ConceptEvidence,
@@ -110,17 +110,11 @@ def current_extraction(
 
 
 def _problem(plan: summaries.Plan) -> str | None:
-    """Why a document's concepts cannot be extracted, if they cannot: the
-    same limits as summaries, in words about concepts."""
+    """Why a document's concepts cannot be extracted, if they cannot: it has
+    no text. No document is too long (decision record 38)."""
     if plan.problem is None:
         return None
-    if not plan.chunks:
-        return "This document has no text to extract concepts from."
-    return (
-        f"This document is too long to extract concepts from: it has "
-        f"{len(plan.sections)} sections' worth of text, and at most "
-        f"{summaries.MAX_SECTIONS} are read."
-    )
+    return "This document has no text to extract concepts from."
 
 
 def request_extraction(
@@ -163,28 +157,64 @@ def request_extraction(
 
 
 def _propose(
-    filename: str, sections: list[list[tuple[int, str]]], llm: LLMProvider
-) -> tuple[list, set[int], float]:
-    """Ask the model for each section's concepts. Returns every proposal, the
-    passage numbers given, and the seconds the model took."""
-    proposals, given, seconds = [], set(), 0.0
-    for section in sections:
+    filename: str,
+    sections: list[list[tuple[int, str]]],
+    llm: LLMProvider,
+    kept: summaries.Kept | None = None,
+) -> tuple[list, set[int], float, list[dict]]:
+    """Ask the model for each section's concepts, keeping each answer as it
+    comes and not asking again for a part kept already. A part that fills
+    the model's context is split in two. A section the model answers nothing
+    usable for, after its tries, is set aside: the other sections' concepts
+    still count (decision record 38). Returns every proposal, the passage
+    numbers given, the seconds the model took and the parts set aside."""
+    proposals, given, seconds, set_aside = [], set(), 0.0, []
+    todo = [list(section) for section in sections]
+    while todo:
+        section = todo.pop(0)
         numbers = [n for n, _ in section]
-        prompt = prompting.render(
-            *PROMPT,
-            filename=filename,
-            passages=maths.for_model(
-                "\n\n".join(f"[{n}] {text}" for n, text in section)
-            ),
-            max_concepts=MAX_CONCEPTS,
-        )
-        generated = llm.generate_structured(prompt, answer_schema(numbers))
+        key = summaries.part_key(numbers)
+        schema = answer_schema(numbers)
+        before = kept.get(key) if kept is not None else None
+        if before is not None:
+            # Plain fields, validated as they were the first time.
+            answer, took = schema.model_validate(before[0]), before[1]
+        else:
+            prompt = prompting.render(
+                *PROMPT,
+                filename=filename,
+                passages=maths.for_model(
+                    "\n\n".join(f"[{n}] {text}" for n, text in section)
+                ),
+                max_concepts=MAX_CONCEPTS,
+            )
+            try:
+                generated = llm.generate_structured(prompt, schema)
+            except TooLong as exc:
+                if len(section) > 1:
+                    todo[:0] = summaries.split(section)
+                else:
+                    set_aside.append(summaries.set_aside_entry(numbers, str(exc)))
+                continue
+            except UnusableAnswer as exc:
+                set_aside.append(summaries.set_aside_entry(numbers, str(exc)))
+                continue
+            answer, took = generated.value, generated.seconds
+            if kept is not None:
+                kept.keep(key, answer.model_dump(mode="json"), took)
         # answer_schema builds its classes at run time, so the checker knows
         # only that the answer is a BaseModel, not which fields it has.
-        proposals += generated.value.concepts  # type: ignore[attr-defined]
+        proposals += answer.concepts  # type: ignore[attr-defined]
         given.update(numbers)
-        seconds += generated.seconds
-    return proposals, given, seconds
+        seconds += took
+    if not given:
+        reason = set_aside[0]["reason"]
+        raise UnusableAnswer(
+            reason
+            if len(set_aside) == 1
+            else f"No part of the document gave a usable answer: {reason}"
+        )
+    return proposals, given, seconds, set_aside
 
 
 def write_extraction(
@@ -225,14 +255,20 @@ def write_extraction(
                 [(n, sources.with_heading(chunk)) for n, chunk in section]
                 for section in plan.sections
             ]
+            answered = summaries.Kept(
+                session_factory, artifact.id, artifact.metadata_json.get(summaries.KEPT)
+            )
             artifact.status = "generating"
             session.commit()
 
         problem: str | None = None
         kept: list[naming.ValidConcept] = []
         proposed_count, dropped, seconds = 0, 0, 0.0
+        set_aside: list[dict] = []
         try:
-            proposals, given, seconds = _propose(filename, sections, llm)
+            proposals, given, seconds, set_aside = _propose(
+                filename, sections, llm, answered
+            )
             kept, dropped = naming.validate(
                 proposals,
                 given,
@@ -274,8 +310,13 @@ def write_extraction(
                 ]
             }
             artifact.metadata_json = {
-                **artifact.metadata_json,
+                **{
+                    k: v
+                    for k, v in artifact.metadata_json.items()
+                    if k != summaries.KEPT
+                },
                 "seconds": round(seconds, 1),
+                summaries.SET_ASIDE: set_aside,
                 # How much of what the model proposed survived validation:
                 # proposed = kept + dropped + duplicates merged into others.
                 "proposed": proposed_count,

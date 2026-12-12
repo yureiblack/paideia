@@ -13,7 +13,15 @@ import httpx2
 import pytest
 from pydantic import BaseModel, Field
 
-from app.llm import REPLY_TOKENS, LLMError, OllamaProvider, Prompt
+from app.llm import (
+    REPLY_TOKENS,
+    LLMError,
+    OllamaProvider,
+    Prompt,
+    TooLong,
+    UnusableAnswer,
+    estimated_tokens,
+)
 
 PROMPT = Prompt(name="test_prompt", version="v1", system="Be brief.", user="Hello?")
 
@@ -163,8 +171,74 @@ def test_an_invalid_answer_is_retried_with_a_little_randomness():
 def test_answers_that_stay_invalid_are_reported():
     llm, _, _ = provider(*[ok("not json")] * 3)
 
-    with pytest.raises(LLMError, match="did not have the expected form"):
+    with pytest.raises(UnusableAnswer, match="did not have the expected form"):
         llm.generate_structured(PROMPT, Answer)
+
+
+def test_a_model_that_keeps_repeating_itself_gave_an_unusable_answer():
+    stopped = httpx2.Response(
+        500, json={"error": "prediction aborted, token repeat limit reached"}
+    )
+    llm, _, _ = provider(stopped, stopped, stopped)
+
+    with pytest.raises(UnusableAnswer, match="kept repeating itself"):
+        llm.generate_structured(PROMPT, Answer)
+
+
+def cut_off(prompt_tokens: int, answer_tokens: int) -> httpx2.Response:
+    """An answer Ollama stopped for length, half written."""
+    return httpx2.Response(
+        200,
+        json={
+            "message": {"role": "assistant", "content": '{"words": ["h'},
+            "done_reason": "length",
+            "prompt_eval_count": prompt_tokens,
+            "eval_count": answer_tokens,
+        },
+    )
+
+
+def test_an_answer_cut_off_by_a_full_context_is_not_asked_again():
+    # Found on a combinatorics book: 16,170 tokens of passages left 214 for
+    # the answer, and every try was cut off alike (decision record 38).
+    llm, sent, _ = provider(cut_off(16_170, 214))
+
+    with pytest.raises(TooLong, match="filled the model's context"):
+        llm.generate_structured(PROMPT, Answer)
+    assert len(sent) == 1
+
+
+def test_an_answer_cut_off_by_its_own_length_is_asked_again():
+    # The context had room: a shorter answer may come with a little
+    # randomness, as after any invalid answer.
+    llm, sent, _ = provider(cut_off(3_000, REPLY_TOKENS), ok({"words": ["hi"]}))
+
+    assert llm.generate_structured(PROMPT, Answer).value.words == ["hi"]
+    assert len(sent) == 2
+
+
+def test_digits_and_symbols_count_as_a_token_each():
+    assert estimated_tokens("four words of prose") == 19 // 4 + 1
+    # 10 letters and spaces; the digits 1, 2 and 0, and = and the four
+    # braces, a token each.
+    assert estimated_tokens("binom {n}{k} = 120") == 10 // 4 + 8 + 1
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        pytest.param(httpx2.Response(503, json={"error": "busy"}), id="server"),
+        pytest.param(httpx2.ConnectError("refused"), id="unreachable"),
+        pytest.param(httpx2.ReadTimeout("slow"), id="too slow"),
+    ],
+)
+def test_a_model_that_could_not_answer_gave_no_unusable_answer(reply):
+    # Every request would fail alike: the caller must not set one aside.
+    llm, _, _ = provider(reply, reply, reply)
+
+    with pytest.raises(LLMError) as raised:
+        llm.generate_structured(PROMPT, Answer)
+    assert not isinstance(raised.value, UnusableAnswer)
 
 
 @pytest.mark.parametrize(

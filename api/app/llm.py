@@ -16,6 +16,7 @@ setting below.
 """
 
 import base64
+import re
 import threading
 import time
 from collections.abc import Callable
@@ -61,6 +62,35 @@ REPEATING = "repeat limit"
 class LLMError(Exception):
     """The language model could not produce an answer. The message says why,
     in words a user can act on."""
+
+
+class UnusableAnswer(LLMError):
+    """The model answered every time it was asked, but nothing usable came
+    back: it kept repeating itself, or its answers did not have the expected
+    form. That is about what it was asked, not about the model being
+    unavailable, so the caller may set that one thing aside and go on."""
+
+
+class TooLong(UnusableAnswer):
+    """What the model was given filled its context, leaving too little room
+    for the answer, which was cut off. Asking again cannot help, so it is
+    not asked again; the caller may give it less at a time."""
+
+
+# Letters and spaces, read about four to a token; anything else, a digit or a
+# symbol, the tokenizer splits off one by one.
+_WORDS = re.compile(r"[^\W\d_]|\s")
+
+
+def estimated_tokens(text: str) -> int:
+    """About how many tokens the model reads the text as: one for every four
+    letters or spaces, and one for every digit and every other character.
+    Four characters a token, the usual rule, holds for prose but undercounts
+    maths by a third, which filled the context of a combinatorics book's
+    sections and cut every answer off (decision record 38); this came within
+    3% of the model's own count on them."""
+    words = len(_WORDS.findall(text))
+    return words // 4 + (len(text) - words) + 1
 
 
 @dataclass(frozen=True)
@@ -266,22 +296,29 @@ class OllamaProvider:
                     f"Run: ollama pull {self._model}"
                 )
             if response.status_code >= 500:
-                problem = LLMError(
-                    f"Ollama failed ({response.status_code}): {_error(response)}"
-                )
                 # Ollama stops a model that repeats itself. At temperature 0
                 # the same request repeats the same loop, so it is asked
                 # again as after an invalid answer (decision record 29).
                 if REPEATING in _error(response):
                     bad_answers += 1
+                    problem = UnusableAnswer("The model kept repeating itself.")
+                else:
+                    problem = LLMError(
+                        f"Ollama failed ({response.status_code}): {_error(response)}"
+                    )
                 continue
             if response.status_code >= 400:
                 raise LLMError(f"Ollama refused the request: {_error(response)}")
+            if self._context_full(response):
+                raise TooLong(
+                    "The text given filled the model's context, leaving too "
+                    "little room for its answer."
+                )
             try:
                 value = read(response.json()["message"]["content"])
             except (KeyError, ValueError, ValidationError):
                 bad_answers += 1
-                problem = LLMError(invalid)
+                problem = UnusableAnswer(invalid)
                 continue
             return Generated(
                 value=value,
@@ -290,6 +327,18 @@ class OllamaProvider:
                 seconds=time.perf_counter() - started,
             )
         raise problem
+
+    def _context_full(self, response: httpx2.Response) -> bool:
+        """Whether the answer stopped because the context was full: Ollama
+        says it stopped for length, and what it read and wrote fill it."""
+        try:
+            data = response.json()
+            used = int(data.get("prompt_eval_count", 0)) + int(
+                data.get("eval_count", 0)
+            )
+            return data.get("done_reason") == "length" and used >= self._context_tokens
+        except (ValueError, TypeError, AttributeError):
+            return False
 
     def check(self) -> str | None:
         try:

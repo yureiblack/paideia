@@ -25,6 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import parsing
+from app.llm import UnusableAnswer
 from app.main import app
 from app.models import Document, Job, PageTranscription
 from app.parsing import PyMuPDFParser
@@ -194,6 +195,50 @@ def test_a_piece_that_disagrees_keeps_the_pdfs_text_there_and_only_there(
     assert maths_step(last_update(client, document))["detail"] == (
         "1 of 1 page read. Page 1 keeps the PDF's own text in places."
     )
+
+
+def loops(prompt, image):
+    """The page reader caught in a loop, as Ollama stops it."""
+    raise UnusableAnswer("The model kept repeating itself.")
+
+
+def test_a_part_the_reader_loops_on_keeps_the_pdfs_text_there(client, llm, session):
+    # The whole page loops, then its prose; its formula is read.
+    answers = iter([loops, loops, lambda prompt, image: "$$l^2 - 6l + 1 = 0$$"])
+    llm.transcription = lambda prompt, image: next(answers)(prompt, image)
+
+    document = upload(client)
+
+    assert page(client, document, 1) == READ
+    [reading] = session.scalars(select(PageTranscription)).all()
+    assert reading.reason == (
+        "1 of 2 pieces keep the PDF's own text. "
+        "Piece 1: The model kept repeating itself."
+    )
+    assert ("vision", "succeeded") in chain(session, last_update(client, document))
+
+
+def test_a_page_the_reader_loops_on_never_stops_the_pages_after_it(
+    client, llm, session
+):
+    asked = iter(range(100))
+    llm.transcription = lambda prompt, image: (
+        loops(prompt, image) if next(asked) < 3 else FAITHFUL
+    )  # page 1 whole, then its two pieces
+
+    document = uploaded(
+        client,
+        new_environment(client),
+        pdfs.maths_pdf((PROSE, FORMULA), (PROSE, FORMULA)),
+    )
+
+    assert page(client, document, 1) == f"{PROSE}\n\n{FORMULA}"
+    assert page(client, document, 2) == READ
+    update = last_update(client, document)
+    assert maths_step(update)["detail"] == (
+        "1 of 2 pages read. Page 1 keeps the PDF's own text."
+    )
+    assert ("vision", "succeeded") in chain(session, update)
 
 
 def test_a_page_read_in_part_is_asked_again_but_a_refusal_keeps_its_pieces(

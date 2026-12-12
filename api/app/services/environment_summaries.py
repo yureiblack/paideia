@@ -34,7 +34,7 @@ from sqlalchemy.orm import Session
 
 from app import maths, prompting
 from app.db import SessionFactory
-from app.llm import ONE_AT_A_TIME, LLMError, LLMProvider
+from app.llm import ONE_AT_A_TIME, LLMError, LLMProvider, estimated_tokens
 from app.models import Document, Environment, GeneratedArtifact
 from app.schemas import (
     EnvironmentSummaryRead,
@@ -220,7 +220,7 @@ def _compose(
     groups: list[list[_Part]] = [[]]
     size = 0
     for part in parts:
-        tokens = len(part.text()) // summaries.CHARS_PER_TOKEN + 1
+        tokens = estimated_tokens(part.text())
         if groups[-1] and size + tokens > NOTES_TOKENS:
             groups.append([])
             size = 0
