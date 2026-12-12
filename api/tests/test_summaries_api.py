@@ -16,7 +16,6 @@ from sqlalchemy.orm import Session
 from app.main import app
 from app.models import Document, GeneratedArtifact
 from app.routers.deps import get_llm
-from app.services import summaries
 from tests import pdfs
 from tests.fakes import FailingProvider, MockProvider
 
@@ -164,18 +163,6 @@ def test_a_document_not_read_yet_has_no_summary_and_cannot_be_asked_for_one(
     response = ask(client, document["id"])
     assert response.status_code == 409
     assert response.json()["detail"] == "This document has not been read yet."
-
-
-def test_a_document_too_long_is_a_422_with_the_reason(client: TestClient, monkeypatch):
-    monkeypatch.setattr(summaries, "SECTION_TOKENS", 5)
-    monkeypatch.setattr(summaries, "MAX_SECTIONS", 1)
-    document = uploaded(client)
-    assert summary(client, document["id"]).json()["status"] == "failed"
-
-    response = ask(client, document["id"])
-
-    assert response.status_code == 422
-    assert "too long to summarize" in response.json()["detail"]
 
 
 def test_an_unknown_document_is_a_404(client: TestClient):

@@ -61,7 +61,7 @@ export function BackgroundWork({ environmentId }: { environmentId: string }) {
             <span className="pt-1.5">
               <Mark />
             </span>
-            <span>
+            <span className="min-w-0 break-words">
               <span className="label">{job.title} failed:</span> {job.error}
             </span>
           </li>
@@ -97,7 +97,8 @@ function ActiveJob({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="label">{job.title}</span>
+        {/* A file's name can be one long word; it wraps inside the panel. */}
+        <span className="label min-w-0 break-words">{job.title}</span>
         <span className="label flex items-center gap-3 text-ink-3">
           {job.status === "running" && <span className="tabular-nums">{job.progress}%</span>}
           {!job.cancel_requested && (

@@ -1,7 +1,7 @@
 # 09. Automatic document summaries
 
 Date: 2026-11-09
-Status: accepted
+Status: accepted; the 20-section limit removed by [38](38-a-long-book-read-to-the-end.md)
 
 ## Context
 
@@ -103,6 +103,13 @@ In the background no one waits, so a summary may take up to 20 sections.
 That limit comes from the combining step: the 20 sections' notes, about 450
 tokens each, must fit in the request that combines them. A longer document,
 roughly beyond 300 dense pages, gets a failed summary with the reason.
+
+*Amended 2026-12-11 (record 38).* A maths book's notes run 540 to 850
+tokens, not 450, so 20 of them did not fit either. There is no limit now:
+notes that do not fit one request are combined in rounds, a group that fits
+at a time, then the results. Each section's answer is kept as it comes, so
+a summary stopped part way resumes where it stopped, and a section the
+model answers nothing usable for is left out, and the update says so.
 
 ### History is never overwritten
 

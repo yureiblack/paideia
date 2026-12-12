@@ -1,7 +1,7 @@
 # 37. A page kept piece by piece
 
 Date: 2026-12-10
-Status: accepted
+Status: accepted; a part the reader answers nothing usable for is refused like one the check refuses, by [38](38-a-long-book-read-to-the-end.md)
 
 ## Context
 
@@ -115,6 +115,13 @@ A page with pieces that keep the PDF's text is asked again whenever the
 document is read, as a refused page is (record 36). Its new reading
 replaces the old, unless the new one is refused outright: then the pieces
 read before stay. A page read throughout is never asked again.
+
+*Amended 2026-12-11 (record 38).* A page or piece the reader answers
+nothing usable for, as when it keeps repeating itself until Ollama stops
+it, is refused as one the check refuses: the page is read in pieces, the
+piece keeps the PDF's text. It no longer fails the document's whole
+reading, which on a 262-page book ended at its first such page, three
+times.
 
 ### The benchmark reads as the app does
 

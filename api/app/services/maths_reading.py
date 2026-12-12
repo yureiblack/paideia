@@ -28,6 +28,7 @@ again later reads the rest.
 """
 
 import logging
+import time
 import uuid
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
@@ -40,7 +41,7 @@ from sqlalchemy.orm import Session
 
 from app import parsing, prompting, storage, transcription
 from app.db import SessionFactory
-from app.llm import LLMError, LLMProvider
+from app.llm import LLMError, LLMProvider, UnusableAnswer
 from app.models import Document, DocumentPage, MaterialUpdate, PageTranscription
 
 logger = logging.getLogger(__name__)
@@ -115,6 +116,8 @@ def _waiting(session: Session, document: Document) -> list[int]:
 # The page reader asked about an image of the page, and which part of the
 # page it is ("whole", "piece 3"): its answer, and the seconds it took. The
 # app asks the model; the maths benchmark answers from the readings it keeps.
+# UnusableAnswer when the reader answered nothing usable, as when it kept
+# repeating itself: that part is refused, as an answer the check refuses.
 Ask = Callable[[bytes, str], tuple[str, float]]
 
 
@@ -154,13 +157,29 @@ def _judged(
     return page, transcription.check(page, layer).reason
 
 
+def _asked(
+    ask: Ask, image: bytes, part: str, layer: parsing.PageLayer
+) -> tuple[transcription.PageText | None, str | None, float]:
+    """The part asked of the reader and judged: its page text, why it is
+    refused if it is, and the seconds it took. A reader that answered
+    nothing usable has that part refused, never the whole document's
+    reading failed: one page the model loops on must not stop the rest."""
+    started = time.perf_counter()
+    try:
+        answer, seconds = ask(image, part)
+    except UnusableAnswer as exc:
+        return None, str(exc), time.perf_counter() - started
+    page, reason = _judged(answer, layer)
+    return page, reason, seconds
+
+
 def read_whole(path: Path, page_number: int, ask: Ask) -> Attempt:
     """The page read whole, its figures painted out of what the reader sees
     and not asked of it (record 36), and checked."""
     hidden = parsing.hidden_figures(path, page_number)
     layer = parsing.page_layer(path, page_number, hidden)
-    answer, seconds = ask(parsing.page_image(path, page_number, None, hidden), "whole")
-    page, reason = _judged(answer, layer)
+    image = parsing.page_image(path, page_number, None, hidden)
+    page, reason, seconds = _asked(ask, image, "whole", layer)
     return Attempt(page, page if reason is None else None, reason, seconds)
 
 
@@ -187,9 +206,8 @@ def read_in_pieces(
             continue
         read += 1
         image = parsing.page_image(path, page_number, piece.view, hidden)
-        answer, took = ask(image, f"piece {number}")
+        page, reason, took = _asked(ask, image, f"piece {number}", layer)
         seconds += took
-        page, reason = _judged(answer, layer)
         readings.append(page)
         if page is not None and reason is None:
             parts.append(page)
@@ -256,8 +274,10 @@ def _read(
 ) -> _Reading:
     """Read a page whole, and if the check refuses that, again in pieces
     (record 37): accepted when anything read is kept, even if some pieces
-    keep the PDF's text, and reason then says which. An LLMError is left to
-    the job, which tries again later."""
+    keep the PDF's text, and reason then says which. A part the reader
+    answered nothing usable for is refused like any other. Any other
+    LLMError, the model unreachable or too slow, is left to the job, which
+    tries again later: every page would fail alike."""
     prompt = prompting.render(*PROMPT)
 
     def ask(image: bytes, part: str) -> tuple[str, float]:

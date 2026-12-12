@@ -24,6 +24,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from app import parsing, storage
+from app.llm import UnusableAnswer
 from app.models import Document, DocumentPage, FigureReading, Job
 from app.parsing import PyMuPDFParser
 from app.services import figures as figure_service
@@ -229,6 +230,24 @@ def test_a_made_up_number_is_asked_again_then_the_page_keeps_its_text(client, ll
     before = first["content"]
     client.post(f"/api/documents/{document['id']}/reprocess")
     assert pages(client, document)[0]["content"] == before
+
+
+def test_a_figure_the_reader_loops_on_keeps_its_text_and_the_rest_are_read(client, llm):
+    answer = by_figure(CAPTIONS)
+
+    def answers(prompt, image):
+        found = answer(prompt, image)
+        if found == FIGURE_1:
+            raise UnusableAnswer("The model kept repeating itself.")
+        return found
+
+    llm.transcription = answers
+    document = uploaded(client, new_environment(client), pdfs.figures_pdf())
+
+    assert figures_step(last_update(client, document))["detail"] == (
+        "3 of 4 figures read. One keeps the PDF's own text."
+    )
+    assert "p1" in pages(client, document)[0]["content"].split("\n\n")
 
 
 def test_a_figure_read_right_the_second_time_is_kept(client, llm):

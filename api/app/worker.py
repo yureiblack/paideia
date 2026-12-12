@@ -16,7 +16,8 @@ table again every POLL seconds whatever Redis says. A third thread keeps the
 worker's running jobs alive (their heartbeat) and its key in Redis, every
 RECOVER seconds runs again the jobs a stopped worker left running, and at
 start and every SWEEP seconds removes files no document accounts for
-(app/storage.py, decision record 21).
+(app/storage.py, decision record 21). While any job runs, the computer is
+kept awake (app/awake.py).
 """
 
 import logging
@@ -30,6 +31,7 @@ import redis
 from sqlalchemy import select
 
 from app import logs, storage
+from app.awake import Awake, caffeinate
 from app.config import settings
 from app.db import SessionLocal
 from app.embedding import default_embedder
@@ -50,8 +52,15 @@ STOP_WAIT = 300.0  # seconds to wait for the steps running when stopping
 
 
 class Worker:
-    def __init__(self, tools: jobs.Tools, redis_url: str, name: str | None = None):
+    def __init__(
+        self,
+        tools: jobs.Tools,
+        redis_url: str,
+        name: str | None = None,
+        awake: Awake | None = None,
+    ):
         self.tools = tools
+        self.awake = awake or Awake(start=None)
         self.name = (
             name or f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:6]}"
         )
@@ -73,7 +82,8 @@ class Worker:
         with self._running_lock:
             self.running[lane] = job_id
         try:
-            jobs.run(self.tools, job_id)
+            with self.awake.held():
+                jobs.run(self.tools, job_id)
         finally:
             with self._running_lock:
                 self.running.pop(lane, None)
@@ -184,7 +194,11 @@ def main() -> None:
         parser=PyMuPDFParser(),
         reranker=default_reranker(),
     )
-    worker = Worker(tools, settings.redis_url)
+    worker = Worker(
+        tools,
+        settings.redis_url,
+        awake=Awake(start=caffeinate if settings.keep_awake else None),
+    )
     # Ctrl+C or a stop signal: finish the steps running now, put their jobs
     # back in the queue, then stop. A worker that is killed instead leaves
     # its jobs running; the next worker finds them once their heartbeat is

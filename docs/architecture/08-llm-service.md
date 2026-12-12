@@ -1,7 +1,7 @@
 # 08. The language model as a service
 
 Date: 2026-11-09
-Status: accepted
+Status: accepted; how long documents are cut into sections and their notes combined amended by [38](38-a-long-book-read-to-the-end.md)
 
 ## Context
 
@@ -133,6 +133,12 @@ to seven key points.
   is summarized with the document-wide passage numbers, and a second prompt,
   `combine_summaries/v1`, joins the sections' notes into one summary, citing
   only numbers the notes cited.
+  - *Amended 2026-12-11 (record 38).* Four characters a token undercounts
+    maths by a third, and filled the context of a combinatorics book's
+    sections. Tokens are now estimated as letters and spaces at four a
+    token and every other character at one, within 3% of the model's own
+    count there; a part that fills the context all the same is split in
+    two.
 - **Size limit.** On request, at most four sections are summarized, about
   five minutes. A longer document is refused with a 422 and the reason.
 - **Not stored.** The summary is generated afresh on each request.

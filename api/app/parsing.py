@@ -53,6 +53,8 @@ from app.config import settings
 # MuPDF prints its complaints about damaged files straight to the console.
 # Problems are reported through the document's status instead.
 pymupdf.TOOLS.mupdf_display_errors(False)
+# Finding a table prints, once, an advertisement for another package.
+pymupdf.no_recommend_layout()
 
 # PyMuPDF's documentation: it "does not support running on multiple threads -
 # doing so may cause incorrect behaviour or even crash Python itself." Parsing
@@ -989,6 +991,10 @@ LABEL_MAX_CHARS = 24
 LINE_FIGURE_MIN_HEIGHT = 0.08
 # The resolution of a figure's picture for the model and for the reader.
 FIGURE_DPI = 200
+# A drawn table is a figure however small (decision record 39): rules that
+# make a grid of at least two rows and two columns, every word within it
+# inside one of its cells, give or take this many points.
+TABLE_CELL_SLACK = 1.5
 
 
 @dataclass(frozen=True)
@@ -1111,7 +1117,8 @@ def _merged(rects: list[pymupdf.Rect]) -> list[pymupdf.Rect]:
 
 
 def _candidates(page: pymupdf.Page, one_page: bool) -> list[pymupdf.Rect]:
-    """What is drawn or pictured on the page, large enough to be a figure."""
+    """What is drawn or pictured on the page, large enough to be a figure,
+    and each drawn table, however small (decision record 39)."""
     width, height = page.rect.width, page.rect.height
     area = width * height
     # cluster_drawings leaves out whatever is not wholly inside its clip, so
@@ -1119,21 +1126,48 @@ def _candidates(page: pymupdf.Page, one_page: bool) -> list[pymupdf.Rect]:
     # its edges, and with them the table. Each cluster is cut back to the
     # page below.
     reach = page.rect + (-width, -height, width, height)
-    found = []
-    for rect in [
-        *page.cluster_drawings(clip=reach),
-        *(pymupdf.Rect(image["bbox"]) for image in page.get_image_info()),
+    found, tables = [], []
+    for rect, drawn in [
+        *((r, True) for r in page.cluster_drawings(clip=reach)),
+        *((pymupdf.Rect(image["bbox"]), False) for image in page.get_image_info()),
     ]:
         rect &= page.rect
+        if rect.is_empty:
+            continue
         if (
             rect.width < width * FIGURE_MIN_WIDTH
             or rect.height < height * FIGURE_MIN_HEIGHT
         ):
+            if drawn and _is_table(page, rect):
+                tables.append(rect)
             continue
         if rect.width * rect.height >= area * PAGE_PICTURE and not one_page:
             continue  # the page itself, scanned
         found.append(rect)
-    return _merged(found)
+    found = _merged(found)
+    # A small table is a figure of its own, never joined to the figure or
+    # framed box beside it; one inside a figure is part of that figure.
+    found += [t for t in tables if not any(centre(t) in f for f in found)]
+    return sorted(found, key=lambda r: (r.y0, r.x0))
+
+
+def _is_table(page: pymupdf.Page, rect: pymupdf.Rect) -> bool:
+    """Whether what is drawn there is a table: its rules make a grid of at
+    least two rows and two columns, and every word within it lies inside
+    one of its cells. A plot's axes or a matrix's brackets also make a
+    grid, but not one that holds their text cell by cell."""
+    s = TABLE_CELL_SLACK
+    words = [pymupdf.Rect(w[:4]) for w in page.get_text("words", flags=_TEXT_FLAGS)]
+    for table in page.find_tables(clip=rect + (-1, -1, 1, 1)).tables:
+        if table.row_count < 2 or table.col_count < 2:
+            continue
+        cells = [
+            pymupdf.Rect(c) + (-s, -s, s, s) for r in table.rows for c in r.cells if c
+        ]
+        inside = [w for w in words if centre(w) in pymupdf.Rect(table.bbox)]
+        if inside and all(any(w in cell for cell in cells) for w in inside):
+            return True
+    return False
 
 
 def _overlap(a: pymupdf.Rect, b: pymupdf.Rect) -> float:
@@ -1297,10 +1331,12 @@ def _page_figures(page: pymupdf.Page, one_page: bool) -> list[Figure]:
     found += [(r, None) for r in free]
 
     figures = []
-    for rect, cap in found:
+    for n, (rect, cap) in enumerate(found):
         # Labels and part titles: short blocks within the figure's band,
         # inside or alongside its drawings, or just above them; and beside
-        # them, within LABELS_BESIDE of their side.
+        # them, within LABELS_BESIDE of their side. Never what is inside
+        # another figure, as the last row of a table just above a small one.
+        others = [r for m, (r, _) in enumerate(found) if m != n]
         if cap is not None and cap.rect.y0 >= rect.y1 - 4:
             band = (rect.y0 - LABELS_ABOVE, cap.rect.y0)
         elif cap is not None:
@@ -1310,6 +1346,8 @@ def _page_figures(page: pymupdf.Page, one_page: bool) -> list[Figure]:
         reach = rect | cap.rect if cap is not None else rect
         for b in blocks:
             if b.is_paragraph or b in captions:
+                continue
+            if any(centre(b.rect) in other for other in others):
                 continue
             beside = (
                 _gap(b.rect, reach) <= LABELS_BESIDE and len(b.text) <= LABEL_MAX_CHARS

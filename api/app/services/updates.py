@@ -300,7 +300,10 @@ def _describe_document_summary(session, update, result, llm):
     before = update.before.get("document_summaries", {}).get(str(document.id))
     if before == str(summary.id):
         return "done", "Kept: its text is unchanged."
-    return "done", "Written for this text."
+    left_out = summary_service.set_aside_text(
+        (summary.metadata_json or {}).get(summary_service.SET_ASIDE, [])
+    )
+    return "done", " ".join(filter(None, ["Written for this text.", left_out]))
 
 
 def _changed(session, update, key, llm) -> tuple[GeneratedArtifact | None, str]:
@@ -351,9 +354,13 @@ def _describe_concepts(session, update, result, llm):
         select(Concept.id).where(Concept.environment_id == update.environment_id)
     ).all()
     added = sum(str(i) not in known for i in new)
-    return "done", (
+    left_out = summary_service.set_aside_text(
+        (extraction.metadata_json or {}).get(summary_service.SET_ASIDE, [])
+    )
+    found = (
         f"{_count(kept, 'concept')} in this document, {added} new to the environment."
     )
+    return "done", " ".join(filter(None, [found, left_out]))
 
 
 def _describe_graph(session, update, result, llm):

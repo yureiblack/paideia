@@ -17,7 +17,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app import storage
-from app.llm import ONE_AT_A_TIME
+from app.llm import ONE_AT_A_TIME, LLMError, TooLong, UnusableAnswer
 from app.models import Document, DocumentChunk, Environment, GeneratedArtifact
 from app.schemas import EnvironmentCreate
 from app.services import documents as document_service
@@ -165,9 +165,9 @@ def test_a_passage_cited_twice_by_one_point_is_listed_once(
 def test_a_long_document_is_read_in_sections_then_combined(
     session: Session, session_factory, monkeypatch
 ):
-    # Six passages of about 1000 characters, sections of about 600 tokens:
-    # two passages fit in each section, so three sections.
-    monkeypatch.setattr(summaries, "SECTION_TOKENS", 600)
+    # Six passages of about 480 tokens ("w0 w0 ...": each digit a token),
+    # sections of 1,200: two passages fit in each, so three sections.
+    monkeypatch.setattr(summaries, "SECTION_TOKENS", 1200)
     lecture = processed(session, session_factory, SIX_LONG_TOPICS)
     llm = MockProvider()
 
@@ -190,10 +190,114 @@ def test_a_long_document_is_read_in_sections_then_combined(
     assert summary.seconds == 4 * 1.5
 
 
+class Failing(MockProvider):
+    """Answers as MockProvider, but for the section allowed these numbers,
+    which raises the error given."""
+
+    def __init__(self, numbers: list[int], error: Exception):
+        super().__init__()
+        self.numbers, self.error = numbers, error
+
+    def generate_structured(self, prompt, schema):
+        if (
+            prompt.name == "document_summary"
+            and allowed_numbers(schema) == self.numbers
+        ):
+            self.calls.append((prompt, schema))
+            raise self.error
+        return super().generate_structured(prompt, schema)
+
+
+def test_a_summary_stopped_part_way_resumes_at_the_section_it_stopped_at(
+    session: Session, session_factory, monkeypatch
+):
+    monkeypatch.setattr(summaries, "SECTION_TOKENS", 1200)
+    lecture = processed(session, session_factory, SIX_LONG_TOPICS)
+    unreachable = Failing([5, 6], LLMError("Could not reach Ollama. Is it running?"))
+
+    failed = summarize(session, session_factory, lecture, unreachable)
+
+    assert failed.status == "failed"
+    assert sorted(failed.metadata_json[summaries.KEPT]) == ["1-2", "3-4"]
+    llm = MockProvider()
+    artifact = summarize(session, session_factory, lecture, llm)
+
+    assert artifact.status == "ready"
+    # Only the third section and the combining call were asked again.
+    assert [allowed_numbers(s) for _, s in llm.calls] == [[5, 6], [1, 2, 3, 4, 5, 6]]
+    assert summaries.KEPT not in artifact.metadata_json
+    assert artifact.metadata_json["seconds"] == 4 * 1.5  # the kept ones' too
+
+
+def test_a_section_the_model_cannot_answer_is_left_out_and_said(
+    session: Session, session_factory, monkeypatch
+):
+    monkeypatch.setattr(summaries, "SECTION_TOKENS", 1200)
+    lecture = processed(session, session_factory, SIX_LONG_TOPICS)
+    llm = Failing([3, 4], UnusableAnswer("The model kept repeating itself."))
+
+    artifact = summarize(session, session_factory, lecture, llm)
+
+    assert artifact.status == "ready"
+    combine, combine_schema = llm.calls[-1]
+    assert "Section 1 (passages 1 to 2)" in combine.user
+    assert "Section 2 (passages 5 to 6)" in combine.user
+    assert "(passages 3 to 4)" not in combine.user
+    assert allowed_numbers(combine_schema) == [1, 2, 5, 6]
+    left_out = artifact.metadata_json[summaries.SET_ASIDE]
+    assert left_out == [
+        {"passages": [3, 4], "reason": "The model kept repeating itself."}
+    ]
+    assert summaries.set_aside_text(left_out) == (
+        "Left out, as the model gave no usable answer: "
+        "passages 3 to 4 (the model kept repeating itself)."
+    )
+
+
+def test_the_update_says_what_its_summary_left_out(
+    session: Session, session_factory, monkeypatch
+):
+    from types import SimpleNamespace
+
+    from app.services import updates
+
+    monkeypatch.setattr(summaries, "SECTION_TOKENS", 1200)
+    lecture = processed(session, session_factory, SIX_LONG_TOPICS)
+    llm = Failing([3, 4], UnusableAnswer("The model kept repeating itself."))
+    summarize(session, session_factory, lecture, llm)
+    update = SimpleNamespace(document_id=lecture.id, before={})
+
+    assert updates._describe_document_summary(session, update, None, llm) == (
+        "done",
+        (
+            "Written for this text. Left out, as the model gave no usable answer: "
+            "passages 3 to 4 (the model kept repeating itself)."
+        ),
+    )
+
+
+def test_a_summary_fails_when_no_section_gives_a_usable_answer(
+    session: Session, session_factory, monkeypatch
+):
+    monkeypatch.setattr(summaries, "SECTION_TOKENS", 1200)
+    lecture = processed(session, session_factory, SIX_LONG_TOPICS)
+
+    class Never(MockProvider):
+        def generate_structured(self, prompt, schema):
+            raise UnusableAnswer("The model kept repeating itself.")
+
+    artifact = summarize(session, session_factory, lecture, Never())
+
+    assert artifact.status == "failed"
+    assert artifact.error == (
+        "No part of the document gave a usable answer: The model kept repeating itself."
+    )
+
+
 def test_the_combining_call_may_cite_only_what_the_notes_cited(
     session: Session, session_factory, monkeypatch
 ):
-    monkeypatch.setattr(summaries, "SECTION_TOKENS", 600)
+    monkeypatch.setattr(summaries, "SECTION_TOKENS", 1200)
     lecture = processed(session, session_factory, SIX_LONG_TOPICS)
 
     def first_of_each_section(prompt, schema):
@@ -469,23 +573,52 @@ def test_a_summary_abandoned_while_generating_can_be_tried_again(
     assert (again.id, write_now, again.status) == (artifact.id, True, "pending")
 
 
-def test_a_document_too_long_gets_a_failed_summary_and_no_model_call(
+def test_notes_too_long_for_one_request_are_combined_in_rounds(
     session: Session, session_factory, monkeypatch
 ):
-    # Each of the lecture's three passages becomes a section of its own, one
-    # more than allowed.
+    # Each of the lecture's three passages is a section of its own, and no
+    # more than two sections' notes fit one combining request: the first two
+    # are combined, then that with the third. No document is too long.
     monkeypatch.setattr(summaries, "SECTION_TOKENS", 20)
-    monkeypatch.setattr(summaries, "MAX_SECTIONS", 2)
     lecture = processed(session, session_factory)
     llm = MockProvider()
 
     artifact = summarize(session, session_factory, lecture, llm)
-    again, write_now = summaries.request_summary(session, lecture, llm)
 
-    assert artifact.status == "failed"
-    assert "too long to summarize" in artifact.error
-    assert (again.id, write_now) == (artifact.id, False)
-    assert llm.calls == []
+    assert artifact.status == "ready"
+    assert [p.id for p, _ in llm.calls] == ["document_summary/v2"] * 3 + [
+        "combine_summaries/v2"
+    ] * 2
+    first, last = llm.calls[3][0].user, llm.calls[4][0].user
+    assert "(passages 1 to 1)" in first and "(passages 2 to 2)" in first
+    assert "(passages 3 to 3)" not in first
+    assert "Section 1 (passages 1 to 2)" in last
+    assert "Section 2 (passages 3 to 3)" in last
+
+
+def test_a_part_that_fills_the_models_context_is_asked_in_halves(
+    session: Session, session_factory, monkeypatch
+):
+    monkeypatch.setattr(summaries, "SECTION_TOKENS", 1200)
+    lecture = processed(session, session_factory, SIX_LONG_TOPICS)
+
+    class Full(MockProvider):
+        """Its context holds one passage at a time."""
+
+        def generate_structured(self, prompt, schema):
+            if prompt.name == "document_summary" and len(allowed_numbers(schema)) > 1:
+                self.calls.append((prompt, schema))
+                raise TooLong("The text given filled the model's context.")
+            return super().generate_structured(prompt, schema)
+
+    llm = Full()
+    artifact = summarize(session, session_factory, lecture, llm)
+
+    assert artifact.status == "ready"
+    asked = [allowed_numbers(s) for p, s in llm.calls if p.name == "document_summary"]
+    # Each section of two, then its halves, in the document's order.
+    assert asked == [[1, 2], [1], [2], [3, 4], [3], [4], [5, 6], [5], [6]]
+    assert artifact.metadata_json[summaries.SET_ASIDE] == []
 
 
 def test_a_document_without_text_gets_a_failed_summary(
