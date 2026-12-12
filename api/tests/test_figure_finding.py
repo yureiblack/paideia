@@ -5,7 +5,9 @@ Purpose: prove that a figure is found with its labels and its caption, that
 the parts of one figure are one figure, that a table's caption above it is
 its own, that a figure of thin lines is found by its caption, and that
 neither a paragraph about a figure, a framed box of text, nor a scanned
-page is taken for one.
+page is taken for one. A drawn table is a figure however small, but a
+small grid that cuts through its words is none, and a figure never takes
+another's text for its label (decision record 39).
 """
 
 from pathlib import Path
@@ -167,3 +169,98 @@ def test_labels_just_beside_a_figure_are_its_own(tmp_path):
     text = parsing.figure_text(path, figure).split()
     assert all(n in text for n in ("10", "15", "20", "25", "30"))
     assert "Note" not in text
+
+
+def ruled(page: pymupdf.Page, x: list[float], y: list[float]) -> None:
+    """A grid of rules: a line along each y, from the first x to the last,
+    and down each x."""
+    for at in y:
+        page.draw_line((x[0], at), (x[-1], at))
+    for at in x:
+        page.draw_line((at, y[0]), (at, y[-1]))
+
+
+def small_table(tmp_path: Path, row: float) -> Path:
+    """A page with a framed box and, 4 points below it, a table of three
+    rows each row points high: n, n! and 2n for 0 and 1."""
+    document = pymupdf.open()
+    page = document.new_page()
+    page.insert_textbox(pymupdf.Rect(72, 60, 540, 140), pdfs.PROSE, fontsize=10)
+    page.draw_rect(pymupdf.Rect(72, 300, 540, 396), fill=(0.9, 0.95, 0.95))
+    page.insert_text((80, 320), "DEFINITION", fontsize=9)
+    x, y = [72.0, 150.0, 230.0, 310.0], [400 + n * row for n in range(4)]
+    ruled(page, x, y)
+    for n, cells in enumerate((("n", "0", "1"), ("n!", "1", "1"), ("2n", "1", "2"))):
+        for left, cell in zip(x, cells):
+            # A 10-point word's box is 13.7 points high, 10.75 of them above
+            # its baseline: centred in its row.
+            page.insert_text((left + 6, y[n] + row / 2 + 4.0), cell, fontsize=10)
+    page.insert_textbox(pymupdf.Rect(72, 480, 540, 560), pdfs.PROSE, fontsize=10)
+    return saved(tmp_path, document.tobytes())
+
+
+def test_a_small_drawn_table_is_a_figure_of_its_own(tmp_path):
+    # Combinatorics From Zero, page 10: a table of n, n! and 2ⁿ, three rows
+    # and 60 points high, under the height a drawing needs to be a figure,
+    # just below a framed box. It was left as text, three rows of numbers,
+    # while the book's taller tables were each shown as a picture.
+    path = small_table(tmp_path, row=20)
+    assert 60 < pymupdf.open(path)[0].rect.height * parsing.FIGURE_MIN_HEIGHT
+
+    box, table = parsing.figures(path)
+
+    assert pymupdf.Rect(box.rect).y1 < 400  # the box alone
+    assert pymupdf.Rect(table.rect).y0 >= 399 and pymupdf.Rect(table.rect).y1 <= 461
+    assert table.caption is None
+    assert parsing.figure_text(path, table).split() == [
+        "n", "0", "1", "n!", "1", "1", "2n", "1", "2",
+    ]  # fmt: skip
+
+
+def test_a_table_ruled_tight_around_its_words_is_one(tmp_path):
+    # LaTeX rules a table's rows 12 points apart for 10-point text, closer
+    # than its words' boxes are high: each word reaches a point past its
+    # cell, and is in it all the same.
+    path = small_table(tmp_path, row=12)
+
+    _, table = parsing.figures(path)
+
+    assert pymupdf.Rect(table.rect).y0 >= 399
+    assert "n!" in parsing.figure_text(path, table)
+
+
+def test_a_small_grid_through_its_words_or_a_ruled_line_is_no_table(tmp_path):
+    # Rules that cross a line of text, as a plot's axes or a matrix's
+    # brackets do: a grid, but its words are not each in one cell. And a
+    # line of text in a frame with a rule down it: one row, no table.
+    document = pymupdf.open()
+    page = document.new_page()
+    page.insert_textbox(pymupdf.Rect(72, 60, 540, 140), pdfs.PROSE, fontsize=10)
+    ruled(page, [72.0, 150.0, 300.0], [200.0, 222.0])
+    page.insert_text((80, 215), "Ramsey", fontsize=10)
+    page.insert_text((158, 215), "R(3,3) = 6", fontsize=10)
+    ruled(page, [72.0, 186.0, 300.0], [400.0, 430.0, 460.0])
+    page.insert_text((120, 418), "a long label across", fontsize=10)
+    page.insert_text((80, 448), "x", fontsize=10)
+    path = saved(tmp_path, document.tobytes())
+
+    assert parsing.figures(path) == []
+
+
+def test_a_figure_takes_no_label_from_the_figure_above_it(tmp_path):
+    # Combinatorics From Zero, page 51: a table's last row, "7 1 63 301",
+    # lies within reach of the labels set above the framed box under it,
+    # and the box took it for its own.
+    document = pymupdf.open()
+    page = document.new_page()
+    page.draw_rect(pymupdf.Rect(150, 100, 450, 300))
+    page.insert_text((160, 296), "7 63 301", fontsize=9)
+    page.draw_rect(pymupdf.Rect(150, 312, 450, 420), fill=(0.95, 0.9, 1.0))
+    page.insert_text((160, 330), "WORKED EXAMPLE", fontsize=9)
+    path = saved(tmp_path, document.tobytes())
+
+    above, box = parsing.figures(path)
+
+    assert "301" in parsing.figure_text(path, above)
+    assert pymupdf.Rect(box.rect).y0 >= 311
+    assert "301" not in parsing.figure_text(path, box)

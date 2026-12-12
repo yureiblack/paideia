@@ -1,7 +1,7 @@
 # 29. Reading figures, tables and scans
 
 Date: 2026-11-23
-Status: accepted; changed by [31](31-one-reading.md): figures read with the document, shown as their pictures, and what is written in them a source, their descriptions in no passage
+Status: accepted; changed by [31](31-one-reading.md): figures read with the document, shown as their pictures, and what is written in them a source, their descriptions in no passage; a drawn table found however small, and no label taken from another figure, by [39](39-a-small-table-is-a-figure.md)
 
 ## Context
 
@@ -96,6 +96,11 @@ a paragraph about a figure and is no caption.
   pictures at least 15% of the page wide and 8% high, joined when they
   touch. A picture covering most of its page is the page itself, scanned,
   unless the document is one page: an uploaded picture.
+  - *Amended 2026-12-11* (record 39). A drawn table shorter than 8% of the
+    page, as page 10 of *Combinatorics From Zero* sets a table of n, n! and
+    2ⁿ, was left as text. A drawing too small to be a figure is one when
+    its rules make a grid of at least two rows and two columns holding its
+    words cell by cell. It is never joined to a figure beside it.
 - **A framed box of text** is a drawing mostly filled by a paragraph, and
   is no figure. A paragraph is 25 words or more, most of them words: a
   table's cells and a sequence of letters are not one, however long.
